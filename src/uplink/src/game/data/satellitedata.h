@@ -122,7 +122,7 @@ extern SatelliteJobDef const SATELLITE_JOBS [6];		// In the order of SatelliteJo
 #define PHASED_ARRAY			"Phased Array"
 #define DISH_MOVE_PRICE			2000
 #define DISH_MOVE_SECONDS		86400
-#define TRACE_TO_SATELLITE		60						// Seconds of a live trace, whatever else is done
+#define TRACE_TO_SATELLITE		63						// Seconds of a live trace, whatever else is done. 3 of them are for the command key
 #define TRACE_TO_PLACE			90
 
 extern int const SCRAMBLER_SECONDS [2];

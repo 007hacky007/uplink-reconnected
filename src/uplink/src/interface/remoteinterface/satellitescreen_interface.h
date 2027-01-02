@@ -17,6 +17,8 @@
 
 #include "interface/remoteinterface/remoteinterfacescreen.h"
 
+class Data;
+
 
 class SatelliteScreenInterface : public RemoteInterfaceScreen
 {
@@ -27,6 +29,17 @@ protected:
 	std::vector <std::string> parts;						// Its buttons
 	std::string answer;										// To the last click, why it did not work
 	int lastupdate;
+
+	// The page for the command key
+
+	std::vector <Data const *> files;						// In the rows, only to be compared
+	std::vector <std::string> titles;
+	int firstfile;
+	Data *handed;											// A copy of what the satellite is trying
+	int ending, began, from;								// Of the animation.  Began is 0 before the first file
+	int answered, ticks;
+	std::string keytitle;
+	std::string keysays;
 
 protected:
 
@@ -40,6 +53,10 @@ protected:
 	void SetText ( std::string const &name, std::string const &text );
 	void UpdatePlaces ();
 	void UpdateTexts ();
+	void UpdateFiles ();
+	void UpdateKey ();
+	void ForgetKey ();
+	int KeyTime () const;									// Of the animation, -1 = there is none
 
 	static void TabDraw     ( EclButton *button, bool highlighted, bool clicked );
 	static void TabClick    ( EclButton *button );
@@ -58,6 +75,10 @@ protected:
 	static void PowerDraw   ( EclButton *button, bool highlighted, bool clicked );
 	static void PowerClick  ( EclButton *button );
 	static void CloseClick  ( EclButton *button );
+	static void FileDraw    ( EclButton *button, bool highlighted, bool clicked );
+	static void FileClick   ( EclButton *button );
+	static void KeyDraw     ( EclButton *button, bool highlighted, bool clicked );
+	static void FilesScroll ( char const *name, int value );
 
 public:
 

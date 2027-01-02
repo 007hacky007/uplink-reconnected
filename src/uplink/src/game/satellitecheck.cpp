@@ -58,6 +58,8 @@
 #include "world/computer/computerscreen/genericscreen.h"
 #include "app/opengl_interface.h"
 #include "interface/remoteinterface/hwsalesscreen_interface.h"
+#include "game/activetime.h"
+#include "interface/remoteinterface/keyanimation.h"
 #include "interface/remoteinterface/satellitescreen_interface.h"
 #include "interface/localinterface/worldmap/satellitemap.h"
 #include "interface/localinterface/worldmap/worldmap_layout.h"
@@ -1225,6 +1227,20 @@ static Data *TakeKey ( int slot )
 
 }
 
+// As somebody who has it and selects it on the Key page
+
+static void SelectKey ( int slot )
+{
+
+	Satellites &sats = TheSatellites ();
+	for ( size_t i = 0; i < Files ().GetDataSize () && !sats.KeyAccepted ( slot ); ++i ) {
+		Data const *file = Files ().GetDataFile (i);
+		if ( file && sats.CheckKey ( slot, file ) == KeyAnimation::ACCEPTED ) sats.UseKey ( slot, file );
+	}
+	if ( !sats.KeyAccepted ( slot ) ) sats.UseKey ( slot, TakeKey ( slot ) );
+
+}
+
 static void Wait ( int seconds )
 {
 
@@ -1328,7 +1344,7 @@ static void ControlSteps ( std::string const &step )
 		for ( int i = 0; i < 5; ++i ) {
 			Enter ( SLOTS [i] );
 			std::string text;
-			for ( int j = 0; j < 6; ++j ) {
+			for ( int j = 0; j < 7; ++j ) {
 				char tab [32];
 				UplinkSnprintf ( tab, sizeof ( tab ), "satellite_tab %d", j );
 				if ( EclGetButton ( tab ) ) text += std::string ( " " ) + EclGetButton ( tab )->caption;
@@ -1345,14 +1361,17 @@ static void ControlSteps ( std::string const &step )
 		bool const internal = home->TYPE == COMPUTER_TYPE_INTERNALSERVICESMACHINE && strcmp ( home->companyname, sats.Comp ( 6 )->companyname ) == 0;
 		Data *copy = TakeKey ( 6 );
 		copy->SetEncryption ( level );
+		sats.UseKey ( 6, copy );
 		std::string const locked = Opened ( 6 );
 		copy->SetEncryption ( 0 );
+		sats.UseKey ( 6, copy );
 		std::string const with = Opened ( 6 );
 		Leave ();
 		SetClock ( sats.satellites [6].keyuntil + 5 );
 		sats.nextcheck = 0;
 		sats.Update ();
 		Enter ( 6 );
+		sats.UseKey ( 6, copy );
 		printf ( "Driver: check satellite key %s;%d GB;level %d;%s;%s;%s;%s\n", internal ? "on the internal server" : "elsewhere", size, level, nokey.c_str (), locked.c_str (), with.c_str (), Opened ( 6 ).c_str () );
 	}
 	else if ( name == "picture" ) {
@@ -1368,7 +1387,7 @@ static void ControlSteps ( std::string const &step )
 				if ( Orbits::Distance ( sats.PlaceSpot ( (int) j, Now () ), sats.Position ( 6, Now () + 90 ) ) < 40 ) place = (int) j;
 		}
 		sats.Update ();
-		TakeKey ( 6 );
+		SelectKey ( 6 );
 		Orbits::Spot const spot = sats.PlaceSpot ( place, Now () );
 		sats.Aim ( 6, spot.x, spot.y );
 		int const first = sats.PictureLines ( 6 ), before = PicturesIn ( Files () );
@@ -1380,6 +1399,7 @@ static void ControlSteps ( std::string const &step )
 		Wait ( 2 );
 		bool const stays = half > 0 && sats.PictureLines ( 6 ) == half;
 		OpenTo ( chosen );
+		SelectKey ( 6 );
 		sats.Aim ( 6, spot.x + 1, spot.y );
 		sats.TakePicture ( 6 );
 		Wait ( 1 );
@@ -1392,7 +1412,7 @@ static void ControlSteps ( std::string const &step )
 	}
 	else if ( name == "full" ) {
 		Enter ( 6 );
-		if ( !sats.HasKey ( 6 ) ) TakeKey ( 6 );
+		SelectKey ( 6 );
 		SetClock ( Now () + 60 );
 		Data *filler = new Data ();
 		filler->SetTitle ( "filler" );
@@ -1441,7 +1461,7 @@ static void ControlSteps ( std::string const &step )
 	}
 	else if ( name == "power" ) {
 		Chosen const chosen = Enter ( 6 );
-		if ( !sats.HasKey ( 6 ) ) TakeKey ( 6 );
+		SelectKey ( 6 );
 		float const normal = sats.Speed ();
 		sats.SetPower ( 6, Satellites::POWER_LINK );
 		float const link = sats.Speed ();
@@ -1481,7 +1501,7 @@ static void ControlSteps ( std::string const &step )
 	}
 	else if ( name == "shift" ) {
 		Chosen const chosen = Enter ( 0 );
-		TakeKey ( 0 );
+		SelectKey ( 0 );
 		Orbits::Spot const here = sats.ReceiverSpot ( chosen.station );
 		Orbits::Pass two [2], five [2];
 		Orbits::NextPass ( sats.satellites [0].orbit, here, here, SATELLITE_RADIUS, SATELLITE_LEAST_PASS, Now () + 2 * 86400, Now () + 4 * 86400, two [0] );
@@ -1522,7 +1542,7 @@ static void ControlSteps ( std::string const &step )
 	else if ( name == "secret" ) printf ( "Driver: check satellite secret lantern %s, numbers %s\n", sats.BringDown ( 8 ) ? "yes" : "no", sats.BringDown ( 9 ) ? "yes" : "no" );
 	else if ( name == "noticed" ) {
 		Enter ( 6 );
-		TakeKey ( 6 );
+		SelectKey ( 6 );
 		Orbits::Spot const spot = sats.Position ( 6, Now () );
 		sats.Aim ( 6, spot.x, spot.y );
 		sats.ChangeOrbit ( 6, 20 );
@@ -1536,7 +1556,7 @@ static void ControlSteps ( std::string const &step )
 		NoticedOne ( sats.Comp ( 6 ) );
 		double const at = Orbits::Delay ( sats.satellites [6].orbit, Now () ), half = Orbits::Delay ( sats.satellites [6].orbit, Now () + 1800 ), after = Orbits::Delay ( sats.satellites [6].orbit, Now () + 3600 );
 		printf ( "Driver: check satellite noticed %s;%s;%s;%s;%s\n", before == 1200 && at == 1200 && half == 600 && after == 0 ? "orbit back in an hour" : "orbit is wrong", sats.satellites [6].aimuntil == 0 ? "camera back" : "camera stays",
-				 sats.Power ( 6 ) == Satellites::POWER_NORMAL ? "power back" : "power stays", sats.HasKey ( 6 ) ? "old key still works" : "old key is worth nothing",
+				 sats.Power ( 6 ) == Satellites::POWER_NORMAL ? "power back" : "power stays", sats.KeyAccepted ( 6 ) ? "old key still works" : "old key is worth nothing",
 				 KeyFile ( sats.KeyPlace ( 6 )->databank, sats.Name ( 6 ) ) ? "new key on the server" : "no new key" );
 	}
 	else if ( name == "lostkey" ) {
@@ -1595,7 +1615,7 @@ static void ControlSteps ( std::string const &step )
 					if ( reached >= 2 && Me ()->IsConnected () ) break;
 				}
 				for ( int i = 0; i < 50; ++i ) game->GetWorld ()->scheduler.Update ();
-				TakeKey ( 6 );
+				SelectKey ( 6 );
 				RoomFor ( 4 );
 			}
 			if ( Inside () ) Inside ()->Show ( control );
@@ -2711,7 +2731,7 @@ static Data *DoJob ( Mission *mission, int kind, bool dish )
 	else if ( kind == SatelliteJobs::PICTURE ) {
 		int const camera = GoTo ( -1, place, dish, Satellites::CAMERA );
 		if ( camera == -1 ) return NULL;
-		TakeKey ( camera );
+		SelectKey ( camera );
 		Orbits::Spot const spot = sats.PlaceSpot ( place, Now () );
 		sats.Aim ( camera, spot.x, spot.y );
 		sats.TakePicture ( camera );
@@ -2751,7 +2771,7 @@ static Data *DoJob ( Mission *mission, int kind, bool dish )
 		PassOfJob ( mission, middle, start, end );
 		SetClock ( start - 9 * 3600 );
 		GoTo ( slot, -1, dish, 0 );
-		TakeKey ( slot );
+		SelectKey ( slot );
 		Orbits::Spot const now = sats.Position ( slot, Now () ), spot = sats.PlaceSpot ( sats.PlaceOf ( mission->completionB ), middle );
 		sats.Aim ( slot, Orbits::Distance ( now, spot ) > 2 * PICTURE_WIDTH ? now.x : now.x + 2.5f * PICTURE_WIDTH, now.y );
 		Leave ();
@@ -2759,7 +2779,7 @@ static Data *DoJob ( Mission *mission, int kind, bool dish )
 	}
 	else {
 		GoTo ( slot, -1, dish, 0 );
-		TakeKey ( slot );
+		SelectKey ( slot );
 		sats.BringDown ( slot );
 	}
 	return NULL;
@@ -3198,8 +3218,8 @@ static void JobSteps ( std::string const &step )
 		}
 		bool const key = sats.KeyPlace ( slot ) == sats.Comp ( slot ) && KeyFile ( sats.Comp ( slot )->databank, sats.Name ( slot ) );
 		GoTo ( slot, -1, false, 0 );
-		TakeKey ( slot );
-		bool const works = sats.HasKey ( slot );
+		SelectKey ( slot );
+		bool const works = sats.KeyAccepted ( slot );
 		sats.BringDown ( slot );
 		printf ( "Driver: check satellite operator %s, %s, %s\n", mission ? "offered" : "not offered", key && works ? "key in the satellite" : "no key", mission && Report ( mission, NULL ) ? "paid" : "not paid" );
 		Restore ();
@@ -3992,6 +4012,196 @@ static void TesterSteps ( std::string const &name )
 }
 
 // ============================================================================
+// The page where the command key is selected
+
+
+static Chosen keyline;
+
+static void KeyState ( std::string const &when )
+{
+
+	Satellites &sats = TheSatellites ();
+	SatelliteScreenInterface *page = Inside ();
+	int const slot = sats.LineSlot ();
+	if ( !page || slot == -1 ) {
+		printf ( "Driver: check satellite state %s: outside\n", when.c_str () );
+		return;
+	}
+	int const ms = page->KeyTime ();
+	std::string const text = page->control == Satellites::KEY && EclGetButton ( "satellite_text" ) ? OneLine ( EclGetButton ( "satellite_text" )->caption ) : "";
+	printf ( "Driver: check satellite state %s: %s; %s; %s\n", when.c_str (), ms < 0 ? "no file" : ms < KeyAnimation::LENGTH ? "loading" : KeyAnimation::Word ( page->ending ), sats.KeyAccepted ( slot ) ? "open" : "closed", text.c_str () );
+
+}
+
+// Copies of files with this key, in all states
+
+static Data *KeyCopy ( int slot, std::string const &kind )
+{
+
+	Satellites &sats = TheSatellites ();
+	int const other = slot == 6 ? 5 : 6;
+	bool const foreign = kind.find ( "foreign" ) != std::string::npos;
+	if ( kind.find ( "inside" ) != std::string::npos ) {		// Without the server of the operator
+		sats.KeyPlace ( slot )->SetIsRunning ( false );
+		sats.CheckKeys ();
+	}
+	Data *copy = TakeKey ( foreign ? other : slot );
+	if ( kind.find ( "old" ) != std::string::npos ) sats.NewKey ( slot );
+	if ( kind.find ( "locked" ) != std::string::npos ) copy->SetEncryption ( 3 );
+	if ( kind.find ( "zipped" ) != std::string::npos ) copy->SetCompression ( 1 );
+	if ( kind.find ( "damaged" ) != std::string::npos ) copy->SetCorrupt ( 1 );
+	if ( kind.find ( "nokey" ) != std::string::npos ) copy->SetContents ( "somebody has written this" );
+	if ( kind.find ( "nothing" ) != std::string::npos ) copy->SetContents ( NULL );
+	return copy;
+
+}
+
+static int stripending = 0;
+
+static void StripDraw ( EclButton *button, bool highlighted, bool clicked )
+{
+
+	static int const TIMES [] = { 300, 900, 1500, 2100, 2500 };
+	for ( int i = 0; i < 5; ++i ) KeyAnimation::Draw ( button->x + i * 190, button->y, 180, TIMES [i], stripending, 3, 40, "command_ASTRA-4.key", "ASTRA-4" );
+
+}
+
+static void KeySteps ( std::string const &step )
+{
+
+	Satellites &sats = TheSatellites ();
+	std::string const name = step.substr ( 0, step.find ( ':' ) ), value = step.find ( ':' ) == std::string::npos ? "" : step.substr ( step.find ( ':' ) + 1 );
+
+	if ( name == "state" ) KeyState ( value );
+	else if ( name == "enter" ) {								// A satellite, and this is the only file in the memory
+		int const slot = value.find ( "relay" ) != std::string::npos ? 0 : value.find ( "weather" ) != std::string::npos ? 4 : value.find ( "spy" ) != std::string::npos ? 7 : 6;
+		sats.KeyPlace ( slot );
+		sats.CheckKeys ();
+		keyline = Enter ( slot );
+		for ( size_t i = Files ().GetDataSize (); i-- > 0; ) if ( Files ().GetDataFile (i) ) Files ().RemoveDataFile (i);
+		if ( value != "empty" ) KeyCopy ( slot, value );
+		printf ( "Driver: check satellite enter %s: %s of %s\n", value.c_str (), sats.Name ( slot ).c_str (), sats.Comp ( slot )->companyname );
+		printf ( "Driver: check satellite keyplace %s: %s\n", value.c_str (), sats.KeyPlace ( slot ) == sats.Comp ( slot ) ? "satellite" : sats.KeyPlace ( slot )->name );
+	}
+	else if ( name == "controls" ) printf ( "Driver: check satellite controls %s: %s\n", value.c_str (), Opened ( sats.LineSlot () ).c_str () );
+	else if ( name == "again" ) {								// The line ends in some way, and there is a new one
+		int const slot = 6;
+		if ( value == "disconnect" )		Leave ();
+		else if ( value == "signal" )		sats.Cut ( "The signal is gone." );
+		else if ( value == "link" || value == "hop" ) {
+			for ( int i = 0; i < (int) sats.places.size () && sats.LinePlace () == -1; ++i ) sats.OpenLink ( sats.places [i].ip.c_str () );
+			if ( sats.LinePlace () == -1 ) printf ( "Driver: check satellite no place in reach\n" );
+			if ( value == "hop" ) {
+				Connection *connection = Line ();
+				connection->ReplaceVLocation ( connection->vlocations.size () - 2, sats.satellites [5].ip.c_str () );
+				connection->ReplaceVLocation ( connection->vlocations.size () - 2, sats.satellites [slot].ip.c_str () );
+			}
+		}
+		bool const during = sats.KeyAccepted ( slot );
+		if ( sats.Locked () == -1 ) sats.Lock ( keyline.station, slot, 3 );
+		OpenTo ( keyline );
+		game->GetInterface ()->GetRemoteInterface ()->SetSecurity ( "admin", 1 );
+		game->GetInterface ()->GetRemoteInterface ()->RunScreen ( 1, sats.Comp ( slot ) );
+		std::string const before = Opened ( slot );
+		SelectKey ( slot );
+		printf ( "Driver: check satellite again %s: %s, %s, %s\n", value.c_str (), during ? "open" : "closed", before.substr ( 0, 19 ).c_str (), Opened ( slot ).c_str () );
+	}
+	else if ( name == "place" ) {								// A time when a place is in reach, for the links
+		for ( int i = 0; i < 400; ++i ) {
+			keyline = Enter ( 6 );
+			SetClock ( ( keyline.pass.start + keyline.pass.end ) / 2 - 60 );
+			sats.Update ();
+			int reached = 0;
+			for ( size_t j = 0; j < sats.places.size (); ++j ) reached += sats.InReach ( 6, sats.PlaceSpot ( (int) j, Now () ), 60 );
+			if ( reached && Me ()->IsConnected () ) break;
+		}
+		SelectKey ( 6 );
+		printf ( "Driver: check satellite place %s\n", Opened ( 6 ).c_str () );
+	}
+	else if ( name == "change" ) {								// During the line
+		int const slot = sats.LineSlot ();
+		if ( value == "noticed" )		sats.Noticed ( sats.satellites [slot].ip.c_str () );
+		else if ( value == "days" )		{ sats.satellites [slot].keyuntil = Now () - 1; sats.CheckKeys (); }
+		else if ( value == "deleted" )	{ for ( size_t i = Files ().GetDataSize (); i-- > 0; ) if ( Files ().GetDataFile (i) ) Files ().RemoveDataFile (i); }
+		else if ( value == "cut" )		{ sats.Cut ( "The signal is gone." ); }
+		else if ( value == "decrypted" ) { for ( size_t i = 0; i < Files ().GetDataSize (); ++i ) if ( Files ().GetDataFile (i) ) Files ().GetDataFile (i)->SetEncryption ( 0 ); }
+		else if ( value == "first" )	Files ().RemoveDataFile ( 0 );
+		else if ( value == "new" )		KeyCopy ( slot, "nokey" )->SetTitle ( "aa-new" );
+		else if ( value == "many" )		for ( int i = 0; i < 14; ++i ) {
+			char title [32];
+			UplinkSnprintf ( title, sizeof ( title ), "file-%02d", i );
+			RoomFor ( 2 );
+			KeyCopy ( slot, "nokey" )->SetTitle ( title );
+		}
+		else if ( value == "program" )	{
+			Data *tool = new Data ();
+			tool->SetTitle ( "Decrypter" );
+			tool->SetDetails ( DATATYPE_PROGRAM, 1, 0, 0, 0, 1, SOFTWARETYPE_FILEUTIL );
+			RoomFor ( 1 );
+			Files ().insert ( tool );
+		}
+		printf ( "Driver: check satellite change %s\n", value.c_str () );
+	}
+	else if ( name == "logs" ) {
+		static size_t before = 0;
+		Computer *comp = sats.Comp ( 6 );
+		if ( value == "before" ) before = comp->logbank.logs.used ();
+		else printf ( "Driver: check satellite logs %d new, %s\n", (int) ( comp->logbank.logs.used () - before ), Line ()->TraceInProgress () ? "trace" : "no trace" );
+	}
+	else if ( name == "rows" ) {
+		std::string text;
+		for ( int i = 0; i < 20; ++i ) {
+			char row [32];
+			UplinkSnprintf ( row, sizeof ( row ), "satellite_file %d", i );
+			if ( EclGetButton ( row ) && EclGetButton ( row )->caption [0] ) text += std::string ( EclGetButton ( row )->caption ) + "|";
+		}
+		printf ( "Driver: check satellite rows %s: %s %s; %s\n", value.c_str (), text.c_str (), ScrollBox::GetScrollBox ( "satellite_files" ) ? "scrolls" : "", EclGetButton ( "satellite_nofiles" ) ? EclGetButton ( "satellite_nofiles" )->caption : "" );
+	}
+	else if ( name == "scroll" ) {
+		ScrollBox *box = ScrollBox::GetScrollBox ( "satellite_files" );
+		if ( box ) box->ScrollDown ( 3 );
+	}
+	else if ( name == "stale" ) {								// The file of the first row goes, and somebody clicks before the page has seen it
+		Files ().RemoveDataFile ( 0 );
+		SatelliteScreenInterface::FileClick ( EclGetButton ( "satellite_file 0" ) );
+		printf ( "Driver: check satellite stale %s\n", Inside ()->KeyTime () == -1 ? "nothing handed over" : "another file" );
+	}
+	else if ( name == "pass" ) {								// The shortest pass of a job, the slowest tools and the time at the keyboard
+
+		int const slot = 6;
+		keyline = Enter ( slot, 1 );
+		long const rise = keyline.pass.start;
+		SetClock ( rise + TUNER_LOCK [0] + 30 );
+		sats.Update ();
+		TakeKey ( slot );
+		SetClock ( Now () + KeyAnimation::LENGTH / 1000 + 1 );
+		SelectKey ( slot );
+		Orbits::Spot const spot = sats.Position ( slot, Now () );
+		sats.Aim ( slot, spot.x, spot.y );
+		sats.TakePicture ( slot );
+		RoomFor ( 4 );
+		int const before = PicturesIn ( Files () );
+		while ( Now () < rise + SATELLITE_LEAST_PASS && PicturesIn ( Files () ) == before && Me ()->IsConnected () ) Wait ( 1 );
+		printf ( "Driver: check satellite pass picture %s, %d seconds left, trace %d\n", PicturesIn ( Files () ) > before ? "there" : "missing", (int) ( rise + SATELLITE_LEAST_PASS - Now () ), TRACE_TO_SATELLITE );
+
+	}
+	else if ( name == "frame" ) {								// For a film: the animation as it is after so many milliseconds
+		SatelliteScreenInterface *page = Inside ();
+		if ( !page || !page->began ) return;
+		ActiveTime::SetPaused ( true );
+		page->began = ActiveTime::Now () - atoi ( value.c_str () );
+		page->answered = page->began + KeyAnimation::LENGTH;
+	}
+	else if ( name == "strip" ) {								// Pictures of one ending, side by side
+		stripending = atoi ( value.c_str () );
+		EclRemoveButton ( "satellite_strip" );
+		EclRegisterButton ( 20, 420, 950, 190, "", "", "satellite_strip" );
+		EclRegisterButtonCallbacks ( "satellite_strip", StripDraw, NULL, NULL, NULL );
+	}
+
+}
+
+// ============================================================================
 
 
 void SatelliteCheck ( char const *what, char const *step )
@@ -4003,6 +4213,7 @@ void SatelliteCheck ( char const *what, char const *step )
 	else if ( name == "link" )		LinkSteps ( step );
 	else if ( name == "screen" )	ScreenSteps ( step );
 	else if ( name == "control" )	ControlSteps ( step );
+	else if ( name == "select" )	KeySteps ( step );
 	else if ( name == "copy" )		CopySteps ( step );
 	else if ( name == "dish" )		DishSteps ( step );
 	else if ( name == "tools" )		ToolSteps ( step );

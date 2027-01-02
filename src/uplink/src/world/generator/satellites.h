@@ -37,7 +37,8 @@ public:
 	enum { RELAY, WEATHER, COMMUNICATION, SPY, LANTERN, NUMBERS };					// Kinds of satellites
 	enum { PLATFORM, POLAR, SHIP, BUNKER };											// Kinds of places
 	enum { POWER_NORMAL, POWER_LINK, POWER_CAMERA };
-	enum { TRANSPONDER = 1, CAMERA = 2, ORBIT = 4, POWER = 8, MEMORY = 16, LOG = 32 };	// What can be done in one
+	enum { TRANSPONDER = 1, CAMERA = 2, ORBIT = 4, POWER = 8, MEMORY = 16, LOG = 32,
+		   KEY = 64 };																// What can be done in one. The key has a page, but is none of its controls
 
 	struct Satellite
 	{
@@ -106,6 +107,11 @@ protected:
 	long lastsecond;
 	bool shooting;																	// The camera sends a picture
 	std::string camerasays;
+
+	// The command key that the satellite has accepted, for this line only.  Not saved
+
+	int keyslot, keynumber;
+	unsigned long keyline;
 
 	long nextcheck;
 	int explained;																	// One bit for each kind of job
@@ -220,8 +226,12 @@ public:
 	// Inside a satellite.  Those with a text say why it does not work, empty = it has worked
 
 	Computer *KeyPlace ( int slot ) const;											// Who has the command key
-	bool HasKey ( int slot ) const;													// Decrypted, in the memory of the gateway
-	std::string NeedsKey ( int slot ) const;										// The sentence, empty = it is there
+	int CheckKey ( int slot, Data const *file ) const;								// How KeyAnimation ends with it.  Changes nothing
+	std::string UseKey ( int slot, Data const *file );								// Why it is refused, empty = accepted
+	bool KeyAccepted ( int slot ) const;											// On this line, and it is still the right one
+	std::string OldKey ( int slot ) const;
+	std::string NeedsKey ( int slot ) const;										// The sentence, empty = it is accepted
+	static std::string KeyOpens ( int slot );										// What is open with it
 	std::string Aim ( int slot, float x, float y );
 	std::string TakePicture ( int slot );											// It comes as long as the line holds, and goes on later
 	int PictureLines ( int slot ) const;											// That are there, of Pictures::LINES

@@ -55,6 +55,7 @@
 
 #include "interface/interface.h"
 #include "interface/localinterface/hud_interface.h"
+#include "interface/remoteinterface/keyanimation.h"
 #include "interface/remoteinterface/remoteinterface.h"
 #include "interface/taskmanager/linkbooster.h"
 
@@ -282,6 +283,9 @@ Satellites::Satellites ()
 	budget = 0;
 	lastsecond = nextcheck = dishready = 0;
 	explained = 0;
+	keyslot = -1;
+	keynumber = 0;
+	keyline = 0;
 
 }
 
@@ -891,6 +895,8 @@ std::string Satellites::PictureTitle ( std::string const &name, long when )
 
 }
 
+static std::string const NO_CONTROL = "There is no such control here.";
+
 static std::string KeyTitle ( std::string const &name )
 {
 
@@ -986,24 +992,81 @@ void Satellites::CheckKeys ()
 
 }
 
-bool Satellites::HasKey ( int slot ) const
+int Satellites::CheckKey ( int slot, Data const *file ) const
 {
 
-	std::string const contents = KeyContents ( satellites [slot].ip, satellites [slot].key );
-	DataBank const &memory = Me ()->GetGateway ( GATEWAYSTATUS_FILES )->databank;
-	for ( size_t i = 0; i < memory.GetDataSize (); ++i ) {
-		Data const *file = memory.GetDataFile (i);
-		if ( file && file->contents && contents == file->contents && !file->encrypted && !file->compressed && !file->corrupt ) return true;
+	// The first thing that stands in the way, so nobody decrypts a key that is too old anyway
+
+	static std::string const KIND = "COMMANDKEY;";
+	std::string const contents = file && file->contents ? file->contents : "";
+	if ( contents.compare ( 0, KIND.size (), KIND ) != 0 )										return KeyAnimation::NOKEY;
+	if ( contents.compare ( KIND.size (), satellites [slot].ip.size () + 1, satellites [slot].ip + ";" ) != 0 )	return KeyAnimation::FOREIGN;
+	if ( contents != KeyContents ( satellites [slot].ip, satellites [slot].key ) )				return KeyAnimation::OLD;
+	if ( file->corrupt )		return KeyAnimation::DAMAGED;
+	if ( file->encrypted )		return KeyAnimation::ENCRYPTED;
+	if ( file->compressed )		return KeyAnimation::COMPRESSED;
+	return KeyAnimation::ACCEPTED;
+
+}
+
+std::string Satellites::OldKey ( int slot ) const
+{
+
+	return "This command key is no longer valid. " + ( KeyPlace ( slot ) == Comp ( slot ) ? std::string ( "The new one is kept in the memory of this satellite." ) :
+		   std::string ( Comp ( slot )->companyname ) + " keeps the new one on their internal server. It changes every 14 days, and when they notice a visit." );
+
+}
+
+std::string Satellites::UseKey ( int slot, Data const *file )
+{
+
+	if ( !InControl ( slot ) || !( Controls ( slot ) & ( CAMERA | ORBIT | POWER ) ) ) return NO_CONTROL;
+
+	std::string answer;
+	switch ( CheckKey ( slot, file ) ) {
+		case KeyAnimation::NOKEY:		answer = "This is not a command key. Look for " + KeyTitle ( Name ( slot ) ) + "."; break;
+		case KeyAnimation::FOREIGN:		answer = "This command key belongs to another satellite."; break;
+		case KeyAnimation::OLD:			answer = OldKey ( slot ); break;
+		case KeyAnimation::DAMAGED:		answer = "The command key is damaged. Copy it again."; break;
+		case KeyAnimation::ENCRYPTED:	answer = "The command key is still encrypted. Use the Decrypter on it."; break;
+		case KeyAnimation::COMPRESSED:	answer = "The command key is still compressed. Use the Decompressor on it."; break;
+		default:
+			keyslot = slot;
+			keynumber = satellites [slot].key;
+			keyline = Me ()->GetConnection ()->bounceid;
 	}
-	return false;
+	Diary::Write ( "satellite", "key for " + Name ( slot ) + ": " + ( answer.empty () ? "accepted" : answer ) );
+	return answer;
+
+}
+
+std::string Satellites::KeyOpens ( int slot )
+{
+
+	std::vector <std::string> names;
+	if ( Controls ( slot ) & CAMERA )	names.push_back ( "camera" );
+	if ( Controls ( slot ) & ORBIT )	names.push_back ( "orbit" );
+	if ( Controls ( slot ) & POWER )	names.push_back ( "power" );
+	std::string text;
+	for ( size_t i = 0; i < names.size (); ++i ) text += ( i == 0 ? "" : i + 1 == names.size () ? " and " : ", " ) + names [i];
+	if ( !text.empty () ) text [0] = (char) toupper ( text [0] );
+	return text;
+
+}
+
+bool Satellites::KeyAccepted ( int slot ) const
+{
+
+	return slot != -1 && keyslot == slot && keyline == Me ()->GetConnection ()->bounceid && InControl ( slot ) && keynumber == satellites [slot].key;
 
 }
 
 std::string Satellites::NeedsKey ( int slot ) const
 {
 
-	if ( HasKey ( slot ) ) return "";
-	return "Command key needed. " + ( KeyPlace ( slot ) == Comp ( slot ) ? "It is kept in the memory of this satellite." : std::string ( Comp ( slot )->companyname ) + " keeps it on their internal server." );
+	if ( KeyAccepted ( slot ) ) return "";
+	if ( keyslot == slot && keyline == Me ()->GetConnection ()->bounceid && InControl ( slot ) ) return OldKey ( slot );		// It was changed in the meantime
+	return "Command key needed. Select it under Key. " + ( KeyPlace ( slot ) == Comp ( slot ) ? "It is kept in the memory of this satellite." : std::string ( Comp ( slot )->companyname ) + " keeps it on their internal server." );
 
 }
 
@@ -1024,7 +1087,6 @@ void Satellites::AddLog ( int slot, std::string const &action )
 
 }
 
-static std::string const NO_CONTROL = "There is no such control here.";
 
 // ----------------------------------------------------------------------------
 // Camera
@@ -1033,7 +1095,7 @@ std::string Satellites::Aim ( int slot, float x, float y )
 {
 
 	if ( !InControl ( slot ) || !( Controls ( slot ) & CAMERA ) ) return NO_CONTROL;
-	if ( !HasKey ( slot ) ) return NeedsKey ( slot );
+	if ( !KeyAccepted ( slot ) ) return NeedsKey ( slot );
 	if ( !InReach ( slot, Orbits::Spot ( x, y ), SATELLITE_RADIUS ) ) return "The place is out of sight.";
 
 	Satellite &satellite = satellites [slot];
@@ -1080,7 +1142,7 @@ std::string Satellites::TakePicture ( int slot )
 {
 
 	if ( !InControl ( slot ) || !( Controls ( slot ) & CAMERA ) ) return NO_CONTROL;
-	if ( !HasKey ( slot ) ) return NeedsKey ( slot );
+	if ( !KeyAccepted ( slot ) ) return NeedsKey ( slot );
 	Satellite &satellite = satellites [slot];
 	long const now = Now ();
 	if ( now >= satellite.aimuntil ) return "Choose a place on the map first.";
@@ -1191,7 +1253,7 @@ std::string Satellites::ChangeOrbit ( int slot, int minutes )
 {
 
 	if ( !InControl ( slot ) || !( Controls ( slot ) & ORBIT ) || !minutes || abs ( minutes ) > ORBIT_MOST_MINUTES ) return NO_CONTROL;
-	if ( !HasKey ( slot ) ) return NeedsKey ( slot );
+	if ( !KeyAccepted ( slot ) ) return NeedsKey ( slot );
 	if ( satellites [slot].orbit.minutes ) return "The orbit has been changed already. First the operator has to correct it.";
 
 	Orbits::Orbit orbit = satellites [slot].orbit;
@@ -1306,7 +1368,7 @@ std::string Satellites::SetPower ( int slot, int power )
 {
 
 	if ( !InControl ( slot ) || !( Controls ( slot ) & POWER ) || ( power == POWER_CAMERA && !( Controls ( slot ) & CAMERA ) ) ) return NO_CONTROL;
-	if ( !HasKey ( slot ) ) return NeedsKey ( slot );
+	if ( !KeyAccepted ( slot ) ) return NeedsKey ( slot );
 	satellites [slot].power = power;
 	satellites [slot].poweruntil = Now () + std::max ( 1, SecondsLeft () );
 	AddLog ( slot, "Power changed" );

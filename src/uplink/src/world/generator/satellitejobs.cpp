@@ -438,7 +438,7 @@ void SatelliteJobs::Explain ( Mission const *mission )
 		"Attach the recording to your answer, nobody will ever know that you have listened.",
 
 		"Steal the command key of any satellite with a camera from the internal server of its operator, and decrypt it. "
-		"Connect to the satellite while it passes the place, turn its camera there on the map and take the picture. "
+		"Connect to the satellite while it passes the place, select the key on its Key page, turn its camera there on the map and take the picture. "
 		"It comes line by line into your memory, and a picture that was cut goes on at the next pass.",
 
 		"Rent a pass of a relay satellite that reaches the station and the place together, the timetable says which one does. "
@@ -450,11 +450,11 @@ void SatelliteJobs::Explain ( Mission const *mission )
 		"The way up is as slow as the way down, so begin early in a pass.",
 
 		"Steal the command key of this satellite from the internal server of its operator, and decrypt it. "
-		"Connect to it in the last hours before the pass we have named, turn its camera to another place or change its orbit, and delete your logs there. "
+		"Connect to it in the last hours before the pass we have named, select the key on its Key page, turn its camera to another place or change its orbit, and delete your logs there. "
 		"We are paid by nobody if it sees us, so there is only one more pass if this one fails.",
 
 		"Steal the command key of this satellite from the internal server of its operator, and decrypt it. "
-		"Connect to it, and its Orbit page has a button that is meant for its last day. "
+		"Connect to it, select the key on its Key page, and its Orbit page has a button that is meant for its last day. "
 		"Be far away when it happens, because this will be in the news."
 	};
 	if ( TheSatellites ().Explain ( Kind ( mission ) ) ) Mail ( mission, "How this works", TEXTS [Kind ( mission )] );
