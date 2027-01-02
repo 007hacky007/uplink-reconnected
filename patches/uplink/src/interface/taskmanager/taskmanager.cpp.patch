@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/taskmanager.cpp
 base-sha256 3de4d4664de77019e52f34ea9080b2db7b132cc8778e4e553619420117c9ef26
-result-sha256 8ea3de3e031cc2a809dc44cfbe5b25f3a71c471cdacf7c25c105130185691cb9
+result-sha256 f4eb24b2a4f5ef1c56dda5a029431493e785800af7ad7994013ffa097643ef5c
 @@ 5 0 1 -
 +#include "app/opengl_interface.h"
 @@ 9 0 1 -
@@ -59,6 +59,8 @@ result-sha256 8ea3de3e031cc2a809dc44cfbe5b25f3a71c471cdacf7c25c105130185691cb9
 +#include "interface/taskmanager/mimic.h"
 +#include "interface/taskmanager/skeletonkey.h"
 +#include "interface/taskmanager/smalltools.h"
+@@ 46 0 1 -
++#include "interface/contextmenu.h"
 @@ 47 0 3 -
 +#include "interface/localinterface/hud_interface.h"
 +#include "interface/localinterface/keymapper_interface.h"
@@ -240,6 +242,42 @@ result-sha256 8ea3de3e031cc2a809dc44cfbe5b25f3a71c471cdacf7c25c105130185691cb9
 +		task->memoryused = program->compressed ? program->size + program->compressed : program->size / 2 + program->size % 2;
 @@ 140 1 1 TaskManager::SetProgramTarget
 +void TaskManager::SetProgramTarget ( UplinkObject *newprogramtarget, char const *targetstring, int targetint )
+@@ 169 0 35 TaskManager::SetTargetProgram
++
++}
++
++float TaskManager::BestVersion ( char const *title )
++{
++
++	Gateway *gateway = game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE );
++	float best = 0.0f;
++
++	for ( size_t i = 0; i < gateway->databank.GetDataSize (); ++i ) {
++		Data *data = gateway->databank.GetDataFile (i);
++		if ( !data || data->TYPE != DATATYPE_PROGRAM || strcmp ( data->title, title ) != 0 || data->version <= best ) continue;
++		if ( data->encrypted || ( data->compressed && !gateway->SYSActive ( SYSUPGRADE_FILESYSTEM ) ) ) continue;
++		best = data->version;
++	}
++
++	return best;
++
++}
++
++void TaskManager::CloseFinished ()
++{
++
++	for ( size_t i = 0; ; ++i ) {
++
++		TaskWrapper *wrapper = SvbGetTaskWrapperAtIndex (i);
++		if ( !wrapper ) return;
++		UplinkTask *task = (UplinkTask *) wrapper->task;
++		if ( !task->closewhendone || !task->IsIdle () ) continue;
++
++		if ( targetprogram == wrapper->pid ) SetTargetProgram ( -1 );
++		SvbRemoveTask ( wrapper->pid );
++		--i;
++
++	}
 @@ 207 24 0 TaskManager::Load
 @@ 235 2 0 TaskManager::Update
 @@ 238 1 1 TaskManager::Update
@@ -250,13 +288,15 @@ result-sha256 8ea3de3e031cc2a809dc44cfbe5b25f3a71c471cdacf7c25c105130185691cb9
 +		Gateway *gw = game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_PROCESSING );
 +		UplinkAssert ( gw );
 +		int cpuspeed = gw->GetCPUSpeed ();
-@@ 245 4 3 TaskManager::Update
+@@ 245 4 4 TaskManager::Update
 +		// Without a CPU nothing goes on
 +
 +		if ( cpuspeed > 0 ) SvbCycle ( cpuspeed / 10 );
-@@ 253 1 3 TaskManager::Update
++		CloseFinished ();
+@@ 253 1 4 TaskManager::Update
 +
 +	TaskScheduler::Update ();
++	ContextMenu::Update ();
 +
 @@ 264 2 0 TaskManager::GetID
 @@ 267 4 0 TaskManager::GetID

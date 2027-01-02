@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/encrypter.h
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 964ddf8a2d025b6978f03d740a66450d220677cdc745139a9ac4034f952b3a7f
-@@ 1 0 23 -
+result-sha256 34dc47fe31ed7c2f6487cc8fdd2a1c4eff96fea2df8e462bc8aab45e72b9adc5
+@@ 1 0 24 -
 +
 +#ifndef _included_encrypter_h
 +#define _included_encrypter_h
@@ -24,5 +24,6 @@ result-sha256 964ddf8a2d025b6978f03d740a66450d220677cdc745139a9ac4034f952b3a7f
 +	~Encrypter ();
 +	
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return status == ENCRYPTER_DONE || ( status == ENCRYPTER_WAITING && !source ); }
 =47 2 uplink/src/interface/taskmanager/decrypter.h
 =50 13 uplink/src/interface/taskmanager/decrypter.h

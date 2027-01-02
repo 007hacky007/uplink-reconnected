@@ -30,6 +30,7 @@
 #include "app/miscutils.h"
 #include "app/opengl.h"
 
+#include "interface/contextmenu.h"
 #include "interface/scrollbox.h"
 
 #define protected public
@@ -67,6 +68,8 @@
 #include "world/darwinia.h"
 #include "mainmenu/disavowed_interface.h"
 #include "interface/localinterface/localinterface.h"
+#include "interface/taskmanager/uplinktask.h"
+#include "world/computer/computerscreen/logscreen.h"
 
 
 // ============================================================================
@@ -775,6 +778,400 @@ static void ShowLan ( std::string const &what, std::string const &value )
 }
 
 // ============================================================================
+// The menu of files and logs
+
+
+static TaskManager *Tasks ()
+{
+
+	return game->GetInterface ()->GetTaskManager ();
+
+}
+
+static Gateway *Mine ()
+{
+
+	return Me ()->GetGateway ( GATEWAYSTATUS_SOFTWARE );
+
+}
+
+static int FreeRAM ()
+{
+
+	Mine ()->AdjustRAM ();
+	return (int) Mine ()->freeram;
+
+}
+
+static Data *NewFile ( char const *title, int type, int size, int encrypted, int compressed, float version, int kind )
+{
+
+	Data *data = new Data ();
+	data->SetTitle ( title );
+	data->SetDetails ( type, size, encrypted, compressed, 0, version, kind );
+	return data;
+
+}
+
+static void Own ( char const *title, float version )
+{
+
+	Mine ()->databank.insert ( NewFile ( title, DATATYPE_PROGRAM, 2, 0, 0, version, SOFTWARETYPE_FILEUTIL ) );
+
+}
+
+// A server of a company with files and logs, whose watchmen sleep
+
+static Computer *Server ()
+{
+
+	static Computer *found = NULL;
+	if ( found ) return found;
+	DArray <Computer *> *all = game->GetWorld ()->computers.ConvertToDArray ();
+	for ( size_t i = 0; i < all->size () && !found; ++i ) {
+		Computer *comp = all->valid (i) ? all->get (i) : NULL;
+		if ( comp && comp->TYPE == COMPUTER_TYPE_INTERNALSERVICESMACHINE && ShowScreen ( comp, SCREEN_FILESERVERSCREEN, 1 ) ) found = comp;
+	}
+	delete all;
+	return found;
+
+}
+
+static void Empty ( DataBank &bank )
+{
+
+	bank.setGenerate ( false );
+	for ( size_t i = 0; i < bank.GetSize (); ++i ) if ( bank.get (i) ) bank.remove (i);
+
+}
+
+static void Guard ( int type, bool on )
+{
+
+	for ( int i = 0; i < Server ()->security.NumSystems (); ++i ) {
+		SecuritySystem *system = Server ()->security.GetSystem (i);
+		if ( system ) system->Disable ();
+	}
+	if ( !on ) return;
+	if ( !Server ()->security.GetSystemType ( type ) ) Server ()->security.AddSystem ( type, 1.0f );
+	Server ()->security.GetSystemType ( type )->Enable ();
+	Server ()->security.GetSystemType ( type )->EndBypass ();
+
+}
+
+static char const *const PROGRAMS [] = { "File_Copier", "File_Deleter", "Decrypter", "Encrypter", "Compressor", "Decompressor", "File_Viewer", "Log_Deleter", "Log_UnDeleter", "Log_Modifier" };
+static int const NUM_PROGRAMS = sizeof ( PROGRAMS ) / sizeof ( PROGRAMS [0] );
+
+// In the order of the menu. Where, encrypted, compressed, what the menu says, and the program
+
+struct MenuCase { char const *where; int encrypted, compressed; char const *caption; char const *program; float version; };
+
+static MenuCase const CASES [] = {
+	{ "server", 0, 0, "Copy", "File_Copier", 3 },
+	{ "server", 0, 0, "Delete", "File_Deleter", 1 },
+	{ "server", 2, 0, "Decrypt", "Decrypter", 3 },
+	{ "server", 0, 0, "Encrypt", "Encrypter", 2 },
+	{ "server", 0, 2, "Decompress", "Decompressor", 3 },
+	{ "server", 0, 0, "Compress", "Compressor", 2 },
+	{ "memory", 0, 0, "View", "File_Viewer", 1 },
+	{ "memory", 0, 0, "Delete", "File_Deleter", 1 },
+	{ "memory", 2, 0, "Decrypt", "Decrypter", 3 },
+	{ "memory", 0, 0, "Encrypt", "Encrypter", 2 },
+	{ "memory", 0, 2, "Decompress", "Decompressor", 3 },
+	{ "memory", 0, 0, "Compress", "Compressor", 2 },
+	{ "log", 0, 0, "Delete", "Log_Deleter", 4 },
+	{ "log", 0, 0, "Undelete", "Log_UnDeleter", 1 },
+	{ "log", 0, 0, "Modify", "Log_Modifier", 2 } };
+static int const NUM_CASES = sizeof ( CASES ) / sizeof ( CASES [0] );
+
+static AccessLog *NewLog ( char const *text )
+{
+
+	AccessLog *log = new AccessLog ();
+	log->SetProperties ( &(game->GetWorld ()->date), IP_INTERNIC, "PLAYER", LOG_NOTSUSPICIOUS, LOG_TYPE_TEXT );
+	log->SetData1 ( text );
+	return log;
+
+}
+
+static void CloseTasks ()
+{
+
+	for ( int i = 0; i < NUM_PROGRAMS; ++i )
+		while ( SvbGetTask ( PROGRAMS [i] ) ) SvbRemoveTask ( SvbGetTask ( PROGRAMS [i] ) );
+	Tasks ()->SetTargetProgram ( -1 );
+	if ( EclGetButton ( "msgbox_title" ) ) EclGetButton ( "msgbox_title" )->MouseUp ();
+
+}
+
+// The screen with three files or three logs, always the same. Returns the row of the middle one
+
+static EclButton *Scene ( MenuCase const &which, bool programs = true )
+{
+
+	CloseTasks ();
+	LocalInterface *panel = game->GetInterface ()->GetLocalInterface ();
+	panel->RunScreen ( SCREEN_NONE );
+	Guard ( 0, false );
+	DataBank &own = Me ()->GetGateway ( GATEWAYSTATUS_FILES )->databank;
+	if ( own.GetSize () < 120 ) Me ()->GetGateway ( GATEWAYSTATUS_FILES )->ChangeMemorySize ( 120 );
+	Empty ( own );
+	Empty ( Server ()->databank );
+	bool const memory = strcmp ( which.where, "memory" ) == 0, log = strcmp ( which.where, "log" ) == 0;
+	DataBank &bank = memory ? own : Server ()->databank;
+	if ( bank.GetSize () < 60 ) bank.setSize ( 60 );
+	bank.insert ( NewFile ( "First", DATATYPE_DATA, 2, 0, 0, 1, 0 ), 0 );
+	bank.insert ( NewFile ( "Middle", DATATYPE_DATA, 4, which.encrypted, which.compressed, 1, 0 ), 4 );
+	bank.insert ( NewFile ( "Last", DATATYPE_DATA, 2, 0, 0, 1, 0 ), 12 );
+	if ( programs )
+		for ( int i = 0; i < NUM_PROGRAMS; ++i ) {
+			Own ( PROGRAMS [i], 1 );
+			for ( int c = 0; c < NUM_CASES; ++c ) if ( strcmp ( CASES [c].program, PROGRAMS [i] ) == 0 && CASES [c].version > 1 ) {
+				Own ( PROGRAMS [i], CASES [c].version );
+				break;
+			}
+		}
+
+	Go ( Server ()->ip );
+	Remote ()->SetSecurity ( "neo", 1 );
+	Server ()->logbank.setGenerate ( false );
+	Server ()->logbank.empty ();
+	Server ()->logbank.AddLog ( NewLog ( "One" ), 0 );
+	Server ()->logbank.AddLog ( NewLog ( "Two" ), 1 );
+	Server ()->logbank.AddLog ( NewLog ( "Three" ), 2 );
+	if ( strcmp ( which.caption, "Undelete" ) == 0 ) Server ()->logbank.AddLog ( NewLog ( "Changed" ), 1 );
+
+	if ( log ) {
+		for ( size_t i = 0; i < Server ()->screens.size (); ++i )
+			if ( Server ()->screens.valid (i) && Server ()->screens.get (i)->GetOBJECTID () == OID_LOGSCREEN ) Remote ()->RunScreen ( (int) i, Server () );
+		return EclGetButton ( "logscreen_log 1" );
+	}
+	if ( memory ) {
+		Leave ();
+		panel->RunScreen ( SCREEN_MEMORY );
+		return EclGetButton ( "memory_block 5" );
+	}
+	for ( size_t i = 0; i < Server ()->screens.size (); ++i )
+		if ( Server ()->screens.valid (i) && Server ()->screens.get (i)->GetOBJECTID () == OID_GENERICSCREEN && ( (GenericScreen *) Server ()->screens.get (i) )->SCREEN_TYPE == SCREEN_FILESERVERSCREEN )
+			Remote ()->RunScreen ( (int) i, Server () );
+	return EclGetButton ( "fileserverscreen_file 2" );			// First, free space, Middle
+
+}
+
+static std::string Offered ( EclButton *row )
+{
+
+	std::string all;
+	if ( !ContextMenu::Open ( row->x + 40, row->y + 5 ) ) return "nothing";
+	for ( int i = 0; ; ++i ) {
+		char name [32];
+		UplinkSnprintf ( name, sizeof ( name ), "contextmenu_entry %d", i );
+		if ( !EclGetButton ( name ) ) return all;
+		all += ( i ? ", " : "" ) + std::string ( EclGetButton ( name )->caption );
+	}
+
+}
+
+static int EntryOf ( char const *caption )
+{
+
+	for ( int i = 0; ; ++i ) {
+		char name [32];
+		UplinkSnprintf ( name, sizeof ( name ), "contextmenu_entry %d", i );
+		if ( !EclGetButton ( name ) ) return -1;
+		if ( strcmp ( EclGetButton ( name )->caption, caption ) == 0 ) return i;
+	}
+
+}
+
+static std::string Everything ()								// That can be different afterwards
+{
+
+	std::ostringstream all;
+	std::vector <std::string> files;
+	DataBank *banks [] = { &(Server ()->databank), &(Me ()->GetGateway ( GATEWAYSTATUS_FILES )->databank) };
+	for ( int b = 0; b < 2; ++b )
+		for ( size_t i = 0; i < banks [b]->GetDataSize (); ++i ) {
+			Data *data = banks [b]->GetDataFile (i);
+			if ( data && data->TYPE == DATATYPE_DATA ) {
+				std::ostringstream file;
+				file << ( b ? "own " : "server " ) << data->title << " " << data->size << "/" << data->encrypted << "/" << data->compressed << "; ";
+				files.push_back ( file.str () );
+			}
+		}
+	std::sort ( files.begin (), files.end () );
+	for ( size_t i = 0; i < files.size (); ++i ) all << files [i];
+	LogBank &logs = Server ()->logbank;
+	for ( size_t i = 0; i < logs.logs.size (); ++i ) {
+		if ( !logs.logs.valid (i) ) { all << "gap; "; continue; }
+		char *text = logs.logs.get (i)->GetDescription ();
+		all << OneLine ( text ) << "; ";
+		delete [] text;
+	}
+	return all.str ();
+
+}
+
+static void Play ( MenuCase const &which, bool menu )
+{
+
+	EclButton *row = Scene ( which );
+	int const before = FreeRAM (), logs = (int) Server ()->logbank.logs.size ();
+	int opened = 0;
+	if ( menu ) {
+		ContextMenu::Open ( row->x + 40, row->y + 5 );
+		opened = (int) Server ()->logbank.logs.size () - logs;
+		ContextMenu::Choose ( EntryOf ( which.caption ) );
+	}
+	else {
+		Tasks ()->RunSoftware ( which.program, which.version );
+		row->MouseUp ();
+	}
+	int const used = before - FreeRAM (), chosen = (int) Server ()->logbank.logs.size () - logs;
+	UplinkTask *task = (UplinkTask *) SvbGetTask ( which.program );
+	float const version = task ? task->version : 0;
+	bool const modify = strcmp ( which.caption, "Modify" ) == 0, view = strcmp ( which.caption, "View" ) == 0;
+	std::string shown;
+	if ( modify && task ) {
+		char name [64];
+		UplinkSnprintf ( name, sizeof ( name ), "logmodifier_data1 %d", SvbLookupPID ( task ) );
+		if ( EclGetButton ( name ) ) EclGetButton ( name )->SetCaption ( "Nothing" );
+		UplinkSnprintf ( name, sizeof ( name ), "logmodifier_fromip %d", SvbLookupPID ( task ) );
+		if ( EclGetButton ( name ) ) EclGetButton ( name )->SetCaption ( IP_INTERNIC );		// It is typed at first
+		UplinkSnprintf ( name, sizeof ( name ), "logmodifier_commit %d", SvbLookupPID ( task ) );
+		Press ( name );
+	}
+	int ticks = 0;
+	while ( task && ticks < ( view ? 5 : 20000 ) ) {
+		++ticks;
+		SvbCycle ( 5 );
+		Tasks ()->CloseFinished ();
+		task = (UplinkTask *) SvbGetTask ( which.program );
+		if ( !menu && task && task->IsIdle () ) break;
+	}
+	if ( view && task ) {
+		char name [64];
+		UplinkSnprintf ( name, sizeof ( name ), "fileviewer_file %d 0", SvbLookupPID ( task ) );
+		shown = EclGetButton ( name ) ? EclGetButton ( name )->caption : "";
+	}
+	// By hand it is in the hand again. The closed one leaves nothing there
+	printf ( "Driver: check comfort same %s/%s %s: v%.0f, %d ticks, %d ram, %d logs, %s%s\n", which.where, which.caption, menu ? "menu" : "hand", version, ticks, used, chosen, shown.c_str (), Everything ().c_str () );
+	printf ( "Driver: check comfort after %s/%s %s: opening %d logs, %s, %s, %d ram\n", which.where, which.caption, menu ? "menu" : "hand", opened, task ? "open" : "closed", Tasks ()->GetTargetProgram () ? "in the hand" : "hand empty", before - FreeRAM () );
+
+}
+
+static std::string BoxText ()
+{
+
+	return EclGetButton ( "msgbox_text" ) ? Typed ( "msgbox_text" ) : "no box";
+
+}
+
+static void Menus ( std::string const &what, std::string const &value )
+{
+
+	MenuCase const *file = CASES + 1, *log = CASES + 12;		// Delete
+	if ( what == "same" )
+		for ( int i = 0; i < NUM_CASES; ++i ) {
+			Play ( CASES [i], false );
+			Play ( CASES [i], true );
+		}
+	else if ( what == "entries" ) {
+		for ( int i = 0; i < NUM_CASES; ++i ) printf ( "Driver: check comfort entries %s %d %d: %s\n", CASES [i].where, CASES [i].encrypted, CASES [i].compressed, Offered ( Scene ( CASES [i] ) ).c_str () );
+		printf ( "Driver: check comfort entries free space: %s\n", ( Scene ( *file ), Offered ( EclGetButton ( "fileserverscreen_file 1" ) ).c_str () ) );
+		printf ( "Driver: check comfort entries no row: %s\n", ContextMenu::Open ( 400, 90 ) ? "a menu" : "nothing" );
+		Empty ( Mine ()->databank );
+		printf ( "Driver: check comfort entries without programs: %s, %s\n", Offered ( Scene ( *file, false ) ).c_str (), Offered ( Scene ( *log, false ) ).c_str () );
+		Scene ( *file, false );
+		Own ( "File_Deleter", 1 );
+		Own ( "Encrypter", 2 );
+		Mine ()->databank.get ( "Encrypter" )->SetEncryption ( 1 );
+		printf ( "Driver: check comfort entries with one: %s\n", Offered ( EclGetButton ( "fileserverscreen_file 2" ) ).c_str () );
+		printf ( "Driver: check comfort entries versions: %.0f %.0f %.0f\n", TaskManager::BestVersion ( "File_Deleter" ), TaskManager::BestVersion ( "Encrypter" ), TaskManager::BestVersion ( "Decrypter" ) );
+	}
+	else if ( what == "refused" ) {
+		MenuCase const &which = value == "proxy" ? *log : *file;
+		EclButton *row = Scene ( which );
+		int const before = FreeRAM ();
+		if ( value == "firewall" ) Guard ( SECURITY_TYPE_FIREWALL, true );
+		else if ( value == "proxy" ) Guard ( SECURITY_TYPE_PROXY, true );
+		else if ( value == "encryption" ) Guard ( SECURITY_TYPE_ENCRYPTION, true );
+		else if ( value == "sentry" ) Guard ( SECURITY_TYPE_SENTRY, true );
+		if ( value == "encryption" || value == "sentry" ) row = EclGetButton ( "fileserverscreen_file 2" );
+		ContextMenu::Open ( row->x + 40, row->y + 5 );
+		if ( value == "memory" ) Mine ()->AllocateRAM ( before );
+		ContextMenu::Choose ( EntryOf ( "Delete" ) );
+		if ( value == "line" ) {
+			for ( int i = 0; i < 3; ++i ) SvbCycle ( 5 );
+			Leave ();
+		}
+		std::string const said = BoxText ();
+		for ( int i = 0; i < 3000 && SvbGetTask ( which.program ); ++i ) {
+			SvbCycle ( 5 );
+			Tasks ()->CloseFinished ();
+		}
+		if ( value == "memory" ) Mine ()->AllocateRAM ( -before );
+		bool const there = Server ()->databank.get ( "Middle" ) != NULL;
+		printf ( "Driver: check comfort refused %s: %s, %s, %d ram, %s, %s\n", value.c_str (), said.c_str (), SvbGetTask ( which.program ) ? "open" : "closed", before - FreeRAM (), Tasks ()->GetTargetProgram () ? "in the hand" : "hand empty", there ? "file there" : "file gone" );
+		CloseTasks ();
+	}
+	else if ( what == "change" ) {
+		MenuCase const &which = value == "log" ? *log : *file;
+		EclButton *row = Scene ( which );
+		ContextMenu::Open ( row->x + 40, row->y + 5 );
+		int const entry = EntryOf ( "Delete" );
+		if ( value == "log" ) {
+			Server ()->logbank.AddLog ( NewLog ( "Four" ) );
+			game->GetInterface ()->GetRemoteInterface ()->Update ();
+		}
+		else if ( value == "gone" )		Server ()->databank.remove ( 4 );
+		else if ( value == "screen" )	Remote ()->RunScreen ( 0, Server () );
+		else if ( value == "line" )		Leave ();
+		ContextMenu::Update ();
+		bool const open = ContextMenu::IsOpen ();
+		ContextMenu::Choose ( entry );
+		bool const runs = SvbGetTask ( which.program ) != NULL;
+		for ( int i = 0; i < 3000 && SvbGetTask ( which.program ); ++i ) {
+			SvbCycle ( 5 );
+			Tasks ()->CloseFinished ();
+		}
+		printf ( "Driver: check comfort change %s: %s, %s, %s\n", value.c_str (), open ? "open" : "closed", runs ? "runs" : "nothing", value == "log" ? Everything ().c_str () : "" );
+		CloseTasks ();
+	}
+	else if ( what == "copier" ) {
+		Scene ( *file, false );
+		Empty ( Mine ()->databank );
+		Own ( "File_Copier", 1 );
+		EclButton *row = EclGetButton ( "fileserverscreen_file 2" );
+		ContextMenu::Open ( row->x + 40, row->y + 5 );
+		ContextMenu::Choose ( 0 );
+		FileCopier *copier = NULL;
+		for ( int i = 0; i < 5000; ++i ) {
+			SvbCycle ( 5 );
+			Tasks ()->CloseFinished ();
+			copier = (FileCopier *) SvbGetTask ( "File_Copier" );
+			if ( !copier || copier->status == FILECOPIER_WAITINGFORTARGET ) break;
+		}
+		bool const asks = copier != NULL;
+		if ( copier ) copier->SetTarget ( &(Me ()->GetGateway ( GATEWAYSTATUS_FILES )->databank), "", 20 );
+		for ( int i = 0; i < 20; ++i ) {
+			SvbCycle ( 5 );
+			Tasks ()->CloseFinished ();
+		}
+		printf ( "Driver: check comfort copier %s, %s, %s\n", asks ? "asks" : "does not ask", SvbGetTask ( "File_Copier" ) ? "open" : "closed", Me ()->GetGateway ( GATEWAYSTATUS_FILES )->databank.get ( "Middle" ) ? "copied" : "not copied" );
+		CloseTasks ();
+	}
+	else if ( what == "show" ) {
+		for ( int i = 0; i < NUM_CASES; ++i ) if ( value == CASES [i].where ) { Scene ( CASES [i] ); break; }
+		printf ( "Driver: check comfort show %s\n", value.c_str () );
+	}
+	else if ( what == "state" )
+		printf ( "Driver: check comfort state %s, %s, panel %s, files %s\n", ContextMenu::IsOpen () ? "menu" : "no menu", Tasks ()->GetTargetProgram () ? Tasks ()->GetTargetProgramName () : "hand empty",
+				 game->GetInterface ()->GetLocalInterface ()->currentscreencode == SCREEN_NONE ? "closed" : "open", Server ()->databank.get ( "Middle" ) ? "all" : "one less" );
+
+}
+
+// ============================================================================
 
 
 void ComfortCheck ( char const *what, char const *step );
@@ -790,6 +1187,8 @@ void ComfortCheck ( char const *what, char const *step )
 	else if ( name == "ending" )	Endings ( first, second );
 	else if ( name == "map" )		ShowMap ( first, second );
 	else if ( name == "lan" )		ShowLan ( first, second );
+	else if ( name == "same" || name == "entries" || name == "refused" || name == "change" || name == "copier" || name == "show" || name == "state" )
+									Menus ( name, first );
 	else if ( name == "banks" )		Banks ();
 	else if ( name == "answers" )	Answers ( first, atoi ( second.c_str () ) );
 	else if ( name == "backup" )	Backup ( first, second == "job" );

@@ -58,7 +58,6 @@ protected:
     void UpdateMenu ();
 
     static void SelectionDraw   ( EclButton *button, bool highlighted, bool clicked );
-    static void BackgroundDraw  ( EclButton *button, bool highlighted, bool clicked );
     static void DropDownClick   ( EclButton *button );
     static void MenuOptionClick ( EclButton *button );
     static void ScrollChange    ( char const *scrollname, int newindex );
@@ -91,6 +90,8 @@ public:
     static DropDownMenu *GetDropDownMenu ( char const *name );
     static void RemoveDropDownMenu ( char const *name );
     static void UpdateDropDownMenu ( char const *name );
+
+    static void BackgroundDraw  ( EclButton *button, bool highlighted, bool clicked );
 
     static void hideUnclicked ( int x, int y );				// Closes those the mouse is not in
 

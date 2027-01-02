@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/memory_interface.cpp
 base-sha256 196c62747db4d668fe259db7124b372dead9b55ab85d44876c1df975e34da463
-result-sha256 92c5189fd410e9441dc55a26dfd0718c3a69b6c9855eadfa9a9d6bb727a93f88
+result-sha256 fd94df1f0efbc089ed7a1db142658cb17349ab99f56bc8edd626131f9dc390c6
 @@ 43 1 1 -
 +size_t MemoryInterface::previousnumfiles = 0;
 @@ 45 2 3 -
@@ -134,3 +134,14 @@ result-sha256 92c5189fd410e9441dc55a26dfd0718c3a69b6c9855eadfa9a9d6bb727a93f88
 +bool MemoryInterface::IsVisible () const
 @@ 397 1 1 MemoryInterface::ScreenID
 +int MemoryInterface::ScreenID () const
+@@ 403 0 10 -
++
++Data *MemoryInterface::FileIn ( EclButton *button )
++{
++
++	int index = -1;
++	sscanf ( button->name, "%*s %d", &index );
++	index += baseoffset;
++	return index >= 0 && (size_t) index < displayeddatabank->GetSize () ? displayeddatabank->get ( index ) : NULL;
++
++}

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/logdeleter.h
 base-sha256 b638b815439845098be954c6ccbb91be9d2e55d146d1513650895a52d7a33bd2
-result-sha256 9deebd6e4591b9c8ac71dcce64a5adf70c14ded62cd9196b06df313e3508731b
+result-sha256 56903942716cf6b3b2cfd71407d81d8b1ab9686cb7a429b8820315beddeda407
 @@ 26 1 1 -
 +	size_t sourceindex;
 @@ 28 1 1 -
@@ -11,6 +11,7 @@ result-sha256 9deebd6e4591b9c8ac71dcce64a5adf70c14ded62cd9196b06df313e3508731b
 @@ 31 3 0 -
 @@ 37 2 0 -
 @@ 40 2 0 -
-@@ 48 1 1 -
+@@ 48 1 2 -
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return status == LOGDELETER_FINISHED || ( status == LOGDELETER_OFF && !source ); }
 @@ 51 1 0 -

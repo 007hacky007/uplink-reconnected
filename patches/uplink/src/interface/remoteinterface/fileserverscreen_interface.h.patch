@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/fileserverscreen_interface.h
 base-sha256 cb8ff3b9adfe36e6516033a7318c85b8acd6c3c9a3d0751352d073dd8c726cb8
-result-sha256 19a69bb34f8291ef20ff01e41f4f8c16100fc59795f0e0aa611a65ed687d47bd
+result-sha256 bf6f29d8ea884a9b68e91335e151e8de039926b0067a5080a938bddfa287f6ba
 @@ 28 1 1 -
 +	static void FileDraw		( EclButton *button, bool highlighted, bool clicked );
 @@ 40 1 1 -
@@ -9,6 +9,9 @@ result-sha256 19a69bb34f8291ef20ff01e41f4f8c16100fc59795f0e0aa611a65ed687d47bd
 @@ 42 2 2 -
 +	static void FileClick		( EclButton *button );
 +	static void CloseClick		( EclButton *button );
+@@ 46 0 2 -
++
++	static Data *FileIn ( EclButton *button );					// The file in this row, or NULL
 @@ 53 1 1 -
 +	bool IsVisible () const;
 @@ 55 1 1 -

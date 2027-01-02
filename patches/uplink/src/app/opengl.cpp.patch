@@ -1,10 +1,11 @@
 uplink-patch 1
 file uplink/src/app/opengl.cpp
 base-sha256 c67fe9d15e5bd45430a1300162b5e318cb6baf2853c1cf729bc5883c0f1f0f93
-result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
+result-sha256 9d0d2ffc39cbf6a6eb3b422760a9215299806ea57fc9389e738a16117a753cb4
 @@ 14 0 1 -
 +#include <SDL/SDL.h>
-@@ 37 0 1 -
+@@ 37 0 2 -
++#include "interface/contextmenu.h"
 +#include "interface/dropdownmenu.h"
 @@ 40 0 1 -
 +#include "interface/localinterface/connection_interface.h"
@@ -129,15 +130,15 @@ result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
 +	if ( ( keyMods [0] && ( key >= 1 && key <= 26 ) ) || ( keyMods [1] && keyMods [2] && ( key >= 'A' && key <= 'Z' ) ) || ( keyMods [1] && keyMods [0] && ( key >= 1097 && key <= 1122 ) ) || ( keyMods [1] && !keyMods [2] && !keyMods [0] && ( key >= 'a' && key <= 'z' ) ) ) {
 @@ 397 1 1 keyboard
 +		// A shortcut of the player
-@@ 399 5 163 keyboard
+@@ 399 10 1 keyboard
 +		if ( !game->IsRunning () ) return;
-+
+@@ 410 1 3 keyboard
 +		bool alt = keyMods [1];
 +		bool shift = keyMods [2];
 +		unsigned short letterkey = key;
-+
+@@ 412 4 1 keyboard
 +		if ( keyMods [0] ) {
-+
+@@ 417 1 136 keyboard
 +			if ( alt ) {
 +
 +				if ( shift != true && key == 15 ) {
@@ -274,8 +275,7 @@ result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
 +			}
 +
 +		}
-+
-+	}
+@@ 420 0 33 keyboard
 +	else if ( key == 13 ) {								// ======== Return key
 +
 +		// Pass the key press on to the box under the mouse
@@ -293,15 +293,22 @@ result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
 +            if ( game->GetInterface ()->GetLocalInterface ()->InScreen() == SCREEN_IRC )
 +                ((IRCInterface *) game->GetInterface ()->GetLocalInterface ()->GetInterfaceScreen ())->ReturnKeyPressed ();
 +
-@@ 405 1 2 keyboard
++            else
 +			    game->GetInterface ()->GetRemoteInterface ()->GetInterfaceScreen ()->ReturnKeyPressed ();
 +
-@@ 407 2 1 keyboard
++        }
 +		else if ( app->GetMainMenu ()->InScreen () != MAINMENU_UNKNOWN ) {
-@@ 410 1 1 keyboard
++
 +			app->GetMainMenu ()->GetMenuScreen ()->ReturnKeyPressed ();
-@@ 412 6 1 keyboard
++
 +		}
++
++	}
++    else if ( key == 27 && ContextMenu::IsOpen () ) {
++
++		ContextMenu::Close ();
++
++    }
 @@ 423 0 1 keyboard
 +		if ( !EclIsButtonEditable (name) ) name = EclGetSelectedButton ();
 @@ 424 2 1 keyboard
@@ -477,10 +484,11 @@ result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
 +			EclButton *button = EclGetButton ( name );
 +			if ( button ) button->MouseDown ();
 +		}
-@@ 559 4 3 mouse
+@@ 559 4 4 mouse
 +		MapDrag::Press ( x, y );
 +
 +		DropDownMenu::hideUnclicked ( x, y );
++		if ( !ContextMenu::Covers ( x, y ) ) ContextMenu::Close ();
 @@ 569 1 1 mouse
 +		if ( MapDrag::Release () ) return;
 @@ 572 4 4 mouse
@@ -493,15 +501,20 @@ result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
 +			if ( game->IsRunning () &&
 @@ 592 1 1 mouse
 +		if ( game->IsRunning () ) {
-@@ 594 2 64 mouse
-+			if ( game->GetInterface ()->GetTaskManager ()->GetTargetProgram () ) {
+@@ 594 2 69 mouse
++			if ( ContextMenu::IsOpen () ) {
++
++				ContextMenu::Close ();
++
++			}
++			else if ( game->GetInterface ()->GetTaskManager ()->GetTargetProgram () ) {
 +
 +				// Put down any programs that are linked to the cursur
 +
 +				game->GetInterface ()->GetTaskManager ()->SetTargetProgram ( -1 );
 +
 +			}
-+			else {
++			else if ( !ContextMenu::Open ( x, y ) ) {
 +
 +				// Go back from the panel on the right
 +

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/logscreen_interface.cpp
 base-sha256 c0957619fa2facb8d455e4fc6e4a3d93dd3e53efc7f5a9382cf5c9d2309b3325
-result-sha256 47a55aa7aa55e1f1f555a4ddcb7ea03ded7880401dc212ae6622f19c32d3556a
+result-sha256 13a693bbaba716da24fe7ded7435e0ff95ef9e62323f1843b995cf3976b3c28a
 @@ 35 0 2 -
 +#include "interface/asecrypt.h"
 +
@@ -98,3 +98,16 @@ result-sha256 47a55aa7aa55e1f1f555a4ddcb7ea03ded7880401dc212ae6622f19c32d3556a
 @@ 449 2 0 LogScreenInterface::Update
 @@ 463 1 1 LogScreenInterface::ScreenID
 +int LogScreenInterface::ScreenID () const
+@@ 469 0 12 -
++
++AccessLog *LogScreenInterface::LogIn ( EclButton *button )
++{
++
++	int logindex = -1;
++	sscanf ( button->name, "%*s %d", &logindex );
++	logindex = baseoffset - logindex;
++
++	LogBank *logbank = ( (LogScreen *) game->GetInterface ()->GetRemoteInterface ()->GetInterfaceScreen ()->GetComputerScreen () )->GetTargetLogBank ();
++	return logbank->logs.valid ( logindex ) ? logbank->logs.get ( logindex ) : NULL;
++
++}

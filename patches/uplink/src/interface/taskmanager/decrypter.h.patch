@@ -1,11 +1,12 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/decrypter.h
 base-sha256 801f59d92b14512a1a4e7aa3b87829aa9090681cfde498ffdddfedc04d3f66d4
-result-sha256 72cd72e2b6aee8f14184c128349a51e550fcf1b205655156f98dd8abf393e5cd
+result-sha256 1f588b7f8ce660600e8d258d1baa0dda08ca7663083302869a828b0b311d67b0
 @@ 27 1 0 -
 @@ 30 2 0 -
 @@ 35 2 0 -
 @@ 38 2 0 -
-@@ 46 1 1 -
+@@ 46 1 2 -
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return status == DECRYPTER_FINISHED || ( status == DECRYPTER_OFF && !source ); }
 @@ 49 1 0 -

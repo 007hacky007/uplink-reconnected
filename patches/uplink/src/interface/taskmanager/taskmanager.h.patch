@@ -1,10 +1,14 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/taskmanager.h
 base-sha256 0f30c1c852bd7b7acd906a1ac254a8c552af2df2ffa8e7403cfe1706cf1bdad1
-result-sha256 6a7035e5ad23ec9488746bc54bad6ea2d9d6cdf1f4621802b8c9a4a8c3fa711c
+result-sha256 eee3a9b4c18b45f53acf6a03572f3854497b8b3e528fd7c68d0798e4e5323499
 @@ 46 1 1 -
 +	void RunSoftware ( char const *name, float version, bool byitself = false );	// By itself = nobody has clicked it, so it never asks or complains
 @@ 48 1 1 -
 +	void SetProgramTarget ( UplinkObject *newprogramtarget, char const *targetstring, int targetint );
+@@ 50 0 3 -
++
++	static float BestVersion ( char const *title );		// The highest one in the memory that can run now, 0 = none
++	void CloseFinished ();								// Those that close when they are done
 @@ 58 3 0 -
 @@ 63 1 0 -

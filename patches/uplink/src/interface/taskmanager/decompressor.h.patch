@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/decompressor.h
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 e9c97c106aa5dcbd9bd041e07fe156cdd1eb52400a546c13501510f9c1264dff
-@@ 1 0 23 -
+result-sha256 33c47f12a9a86ec373cc482da271df59fdd3ad8da5f26d27042a2422e2448ef9
+@@ 1 0 24 -
 +
 +#ifndef _included_decompressor_h
 +#define _included_decompressor_h
@@ -24,5 +24,6 @@ result-sha256 e9c97c106aa5dcbd9bd041e07fe156cdd1eb52400a546c13501510f9c1264dff
 +	~Decompressor ();
 +	
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return status == DECOMPRESSOR_DONE || ( status == DECOMPRESSOR_WAITING && !source ); }
 =47 2 uplink/src/interface/taskmanager/decrypter.h
 =50 13 uplink/src/interface/taskmanager/decrypter.h

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/fileserverscreen_interface.cpp
 base-sha256 50f3d9ea6a1168955653428f71940abc3597a8dcdec3334eac0cbdc54bdb5f27
-result-sha256 2e68ac826c83cd47669537a9eb8e29eb94d982caa298c7ae9a4f7b7768804e4b
+result-sha256 982458e8067382d0a73386941d10466df59c8c7bda0b7162009a22355f4aee02
 @@ 34 0 4 -
 +#include "interface/asecrypt.h"
 +#include "world/generator/computergenerator.h"
@@ -104,3 +104,17 @@ result-sha256 2e68ac826c83cd47669537a9eb8e29eb94d982caa298c7ae9a4f7b7768804e4b
 @@ 525 4 0 FileServerScreenInterface::Update
 @@ 576 1 1 FileServerScreenInterface::ScreenID
 +int FileServerScreenInterface::ScreenID () const
+@@ 582 0 13 -
++
++Data *FileServerScreenInterface::FileIn ( EclButton *button )
++{
++
++	int fileindex = -1;
++	sscanf ( button->name, "%*s %d", &fileindex );
++
++	Data *data = NULL;
++	int sizedata, memoryindex;
++	GetInfoRowDisplayDataBank ( &(game->GetInterface ()->GetRemoteInterface ()->GetComputerScreen ()->GetComputer ()->databank), fileindex + baseoffset, &data, &sizedata, &memoryindex );
++	return data;
++
++}

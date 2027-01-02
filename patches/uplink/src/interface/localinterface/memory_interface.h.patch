@@ -1,8 +1,9 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/memory_interface.h
 base-sha256 6d5e5e2b4c86f0594260cd26e1ea34de54eede9bc4e352c6195585a10c7993fa
-result-sha256 622a6085b51cc067dd23b68ae67d24f7d80ce9b2bca26767b63a7293c063e5f2
-@@ 12 0 3 -
+result-sha256 0539d8639661c2a34438ef825ce7c71c923f6cbddd7f77cab50b74068545bb08
+@@ 12 0 4 -
++class Data;
 +class DataBank;
 +
 +
@@ -21,6 +22,9 @@ result-sha256 622a6085b51cc067dd23b68ae67d24f7d80ce9b2bca26767b63a7293c063e5f2
 @@ 30 2 2 -
 +	static void TitleClick ( EclButton *button );
 +    static void ScrollChange ( char const *scrollname, int newValue );
+@@ 34 0 2 -
++
++	static Data *FileIn ( EclButton *button );		// The file in this row, or NULL
 @@ 41 1 1 -
 +	bool IsVisible () const;
 @@ 43 1 1 -

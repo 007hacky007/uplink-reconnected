@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/filecopier.h
 base-sha256 b2424f27de9d5a41f208977f446bc72b2c90bbfd550e53016a3854a798c7d395
-result-sha256 d5a2658be13854f8e95e86a1c72052203509748f66644aa75d372fd639e0a44c
+result-sha256 d04a5f1f8c56ec0bf0a8bfbcc401bc0abf58f930d08271e873155c278a3d9080
 @@ 12 0 1 -
 +class Data;
 @@ 30 1 0 -
@@ -14,6 +14,7 @@ result-sha256 d5a2658be13854f8e95e86a1c72052203509748f66644aa75d372fd639e0a44c
 @@ 49 0 2 -
 +	static bool Store ( Data *copy, DataBank *to, int memoryindex );	// With what the security there does to it. False = the sentry refuses it
 +
-@@ 51 1 1 -
+@@ 51 1 2 -
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return status == FILECOPIER_FINISHED || ( status == FILECOPIER_NOTDOWNLOADING && !source ); }
 @@ 54 1 0 -

@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/compressor.h
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 6fc1262d986f5080042dd7ae1cfd0b60baaf634231a33a07bdcfa6b4e701fe34
-@@ 1 0 23 -
+result-sha256 408d1fef8f2c955cb1e399a6546d2ece96fde0983c9358d8ddc9127d6dd57c00
+@@ 1 0 24 -
 +
 +#ifndef _included_compressor_h
 +#define _included_compressor_h
@@ -24,5 +24,6 @@ result-sha256 6fc1262d986f5080042dd7ae1cfd0b60baaf634231a33a07bdcfa6b4e701fe34
 +	~Compressor ();
 +	
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return status == COMPRESSOR_DONE || ( status == COMPRESSOR_WAITING && !source ); }
 =47 2 uplink/src/interface/taskmanager/decrypter.h
 =50 13 uplink/src/interface/taskmanager/decrypter.h

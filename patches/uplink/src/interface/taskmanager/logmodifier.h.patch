@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/logmodifier.h
 base-sha256 6d9c37cfbe40a0a5cb3438ee12a6bee08bd7d44c7aca9eb74cf937ab4d48ddca
-result-sha256 e398ab220c2fca28200734367c87b72d0d807a75c5cbd6021aa030c340fea7b0
+result-sha256 7c5c9a7b2fd8f29facb20c807952264a85b8015ca613b5db0193d81269d4b5f5
 @@ 37 3 0 -
 @@ 42 0 1 -
 +	bool remotefile;							// The logs are on the server, not in the gateway
@@ -11,6 +11,7 @@ result-sha256 e398ab220c2fca28200734367c87b72d0d807a75c5cbd6021aa030c340fea7b0
 +	static void CommitClick ( EclButton *button );
 @@ 53 1 1 -
 +	static void NextTypeClick ( EclButton *button );
-@@ 61 1 1 -
+@@ 61 1 2 -
 +	void SetTarget ( UplinkObject *uo, char const *uos, int uoi );
++	bool IsIdle () const { return !source; }					// It closes itself when it is done
 @@ 64 1 0 -

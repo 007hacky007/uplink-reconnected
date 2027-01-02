@@ -1,7 +1,9 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/logscreen_interface.h
 base-sha256 dd1be32d5818bf54459655c788915ed2cb436e8a41434f9b46d41afcd931918d
-result-sha256 2f2d4dd28a6adbda2ac165a987c246878d474041d6f0ba75e7507e794ba788e5
+result-sha256 c56335be57a16b55a60a385e6635fc02ca9378a65a5e092f192049745eb75da5
+@@ 12 0 1 -
++class AccessLog;
 @@ 27 1 1 -
 +	static void LogDraw			( EclButton *button, bool highlighted, bool clicked );
 @@ 29 4 1 -
@@ -11,6 +13,9 @@ result-sha256 2f2d4dd28a6adbda2ac165a987c246878d474041d6f0ba75e7507e794ba788e5
 @@ 41 2 2 -
 +	static void LogClick		( EclButton *button );
 +	static void CloseClick		( EclButton *button );
+@@ 45 0 2 -
++
++	static AccessLog *LogIn ( EclButton *button );				// The log in this row, or NULL
 @@ 52 1 1 -
 +	bool IsVisible () const;
 @@ 54 1 1 -

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/uplinktask.cpp
 base-sha256 60e4636946d7560827ae12dd807a2457d122d179fab2499d8ada224fcf76e1b4
-result-sha256 84183619c5d18beea304c2bba568e1789ef5cf32f864189bc31f07b659b49dcc
+result-sha256 4c6adace62da92e47b1ba87440980be52da1d894ea4aa5e9707f0f773a4deca7
 @@ 4 0 10 -
 +
 +#include <GL/gl.h>
@@ -20,7 +20,15 @@ result-sha256 84183619c5d18beea304c2bba568e1789ef5cf32f864189bc31f07b659b49dcc
 +	ticksdone = 0;
 +	progress = 0;
 +
-@@ 26 0 135 UplinkTask::UplinkTask
+@@ 26 0 143 UplinkTask::UplinkTask
++	closewhendone = false;
++
++}
++
++bool UplinkTask::IsIdle () const
++{
++
++	return false;
 +
 +}
 +
