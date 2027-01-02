@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/player.cpp
 base-sha256 21ed324c0831fb7124a2d132eda1afd593bfe85d23b99f972f882b3d320a527d
-result-sha256 0350efcb7ebd99e4a700d3ccb8af4f8162c98174573a31949f04c5f069ebd061
+result-sha256 def75405bbb5ed2eeb63e251b782fc30d080868f0767c8cc9ee0389f3f22b6f5
 @@ 4 0 1 -
 +#include "eclipse.h"
 @@ 5 0 1 -
@@ -51,12 +51,13 @@ result-sha256 0350efcb7ebd99e4a700d3ccb8af4f8162c98174573a31949f04c5f069ebd061
 +	delete [] realname;
 +	realname = cc_newstr ( newname );
 +	Dirty ();
-@@ 53 1 137 Player::GiveAllLinks
+@@ 53 1 138 Player::GiveAllLinks
 +}
 +
 +void Player::GiveNote ( Note *note )
 +{
 +
++	note->Keep ();
 +	InsertItem ( (LList <UplinkObject *> *) &notes, notes.size (), note, this );
 +
 +}

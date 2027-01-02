@@ -21,6 +21,9 @@ protected:
 	char *title;
 	char *body;
 	Date date;								// When it was last changed
+	bool kept;								// The player has it. Else it is a draft, which is not saved
+
+	void Changed ();
 
 public:
 
@@ -39,6 +42,7 @@ public:
 	char const *GetBody  () const;
 
 	void SaveNote ();						// Gives it to the player
+	void Keep ();							// The player has it from now on
 
 	// Common functions
 

@@ -276,6 +276,18 @@ static void Pay ( std::string const &what, std::string const &money )
 static void Notes ( std::string const &step )
 {
 
+	if ( step == "draft" ) {								// The notepad throws it away when it closes, so it must not wait for the other thread
+		SaveNow ();
+		Note *note = new Note ();
+		note->SetTitle ( "Draft" );
+		note->SetBody ( "text" );
+		note->SetDate ( &(game->GetWorld ()->date) );
+		bool const waits = !app->sync.isReady ( app->savegameid );
+		SaveNow ();
+		delete note;
+		printf ( "Driver: check comfort note draft %s\n", waits ? "waits to be saved" : "belongs to nobody" );
+		return;
+	}
 	if ( step == "write" ) {
 		Note *note = new Note ();
 		note->SetTitle ( "Shopping" );

@@ -25,6 +25,7 @@ Note::Note ()
 	title = NULL;
 	body = NULL;
 	locked = false;
+	kept = false;
 
 	SetTitle ( "" );
 	SetBody ( "" );
@@ -39,6 +40,20 @@ Note::~Note ()
 
 }
 
+void Note::Keep ()
+{
+
+	kept = true;
+
+}
+
+void Note::Changed ()
+{
+
+	if ( kept ) Dirty ();
+
+}
+
 void Note::SetTitle ( char const *newtitle )
 {
 
@@ -47,7 +62,7 @@ void Note::SetTitle ( char const *newtitle )
 	delete [] title;
 	title = new char [strlen ( newtitle ) + 1];
 	strcpy ( title, newtitle );
-	Dirty ();
+	Changed ();
 
 }
 
@@ -59,7 +74,7 @@ void Note::SetBody ( char const *newbody )
 	delete [] body;
 	body = new char [strlen ( newbody ) + 1];
 	strcpy ( body, newbody );
-	Dirty ();
+	Changed ();
 
 }
 
@@ -68,7 +83,7 @@ void Note::SetDate ( Date const *newdate )
 
 	CrissCross::System::MutexHolder lock ( &m );
 	date.SetDate ( newdate );
-	Dirty ();
+	Changed ();
 
 }
 
@@ -103,6 +118,7 @@ void Note::Load ( DataFormat *data )
 {
 
 	UplinkObject::Load ( data );
+	kept = true;
 
 	char const *text = data->getData ( "title" );
 	title = text ? cc_newstr ( text ) : NULL;
