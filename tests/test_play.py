@@ -231,7 +231,7 @@ def play(folder, name, script, before=None):
         # The data file for tests has other pictures, or none
         shutil.copytree(public_root() / "port/data/graphics", home / FOLDER / "graphics", ignore=shutil.ignore_patterns("*.change"), dirs_exist_ok=True)
         (home / MARKER).touch()
-        result = run_program(workspace(), program, out, home, seconds=900)  # a tour takes 200, the tutorial 230, three long ones side by side up to 700
+        result = run_program(workspace(), program, out, home, seconds=1500)  # a tour takes 200, the tutorial 230, the longest 630 and in a busy suite more than 900
         if NO_SCREEN not in result.log:
             break
     else:

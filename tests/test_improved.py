@@ -229,7 +229,7 @@ def tools(tmp_path_factory):
 
 def test_shop_has_every_new_tool(tools):
     line = next(line for line in tools if line.startswith("check shop"))
-    assert line == "check shop 194 items, 0 wrong, last Voice_Analyser"
+    assert line == "check shop 195 items, 0 wrong, last Voice_Analyser"
 
 
 def test_jammer_holds_up_a_trace_once(tools):

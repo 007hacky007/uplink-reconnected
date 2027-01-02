@@ -112,7 +112,7 @@ def test_sometimes_a_login_for_me(run):
     got, few, wrong = numbers(told(run, "rest", "mine")[0])
     assert 25 <= got <= 105 and few == 0 and wrong == 0  # one in three of 200; 27 tries gave 44 to 79, and one 95
     _, possible, companies = numbers(told(run, "rest", "staff")[2])
-    assert possible == companies  # all the big ones
+    assert possible >= 0.8 * companies  # the big ones. Rarely one has nobody but administrators, 18 of 19
 
 
 def test_visitors_do_not_use_up_the_names(run):
