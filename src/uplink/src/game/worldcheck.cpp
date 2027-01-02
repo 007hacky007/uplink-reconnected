@@ -2441,7 +2441,7 @@ static void Days ( char const *profile )
 
 	// And one visit with all of its logs left
 
-	Computer *target = OpenServer ();
+	Computer *target = OpenServer ( true );
 	Company *owner = Named ( target->companyname );
 	int const before = owner->opinion;
 	Visit ( target );

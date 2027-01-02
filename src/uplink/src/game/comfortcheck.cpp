@@ -1506,6 +1506,27 @@ static void Reports ( std::string const &what, std::string const &value )
 		printf ( "Driver: check comfort report logs answered, %d found, %s\n", found, (int) EclGetAccurateTime () - begun < 120000 ? "in time" : "slowly" );
 
 	}
+	else if ( what == "trail" ) {
+
+		// Over one other computer to the player. Every suspicious log is a trail of its own, as it was before 1.5
+
+		std::vector <Company *> const &all = Companies ();
+		std::vector <Computer *> two;
+		for ( size_t i = 0; i < all.size () && two.size () < 2; ++i ) {
+			Computer *comp = game->GetWorld ()->GetComputer ( NameGenerator::GeneratePublicAccessServerName ( all [i]->name ) );
+			if ( comp ) two.push_back ( comp );
+		}
+		two [1]->logbank.AddLog ( Bounced ( Me ()->GetLocalHost ()->GetComputer (), two [0], "PLAYER", "79" ) );
+		printf ( "Driver: check comfort report trail" );
+		for ( int logs = 1; logs <= 3; ++logs ) {
+			two [0]->logbank.AddLog ( Bounced ( two [1], two [0], "PLAYER", "79" ) );
+			LList <Computer *> *traced = two [0]->logbank.TraceLog ( two [0]->ip, NULL, 10, NULL, NULL, false );
+			printf ( " %d", (int) traced->size () );
+			delete traced;
+		}
+		printf ( "\n" );
+
+	}
 	else if ( what == "clock" ) {									// Of Trace Tracker, Voice Analyser and the key
 		static int began = 0;
 		if ( value == "pause" )			game->SetGameSpeed ( GAMESPEED_PAUSED );

@@ -486,12 +486,12 @@ static inline UplinkTask *Task ( char const *name )
 
 }
 
-static inline Computer *OpenServer ()										// That lets everybody connect, and copy
+static inline Computer *OpenServer ( bool ordinary = false )				// That lets everybody connect, and copy.  Ordinary: of a company with opinions
 {
 
 	std::vector <Computer *> const servers = Servers ();
 	for ( size_t i = 0; i < servers.size (); ++i )
-		if ( servers [i]->TYPE == COMPUTER_TYPE_INTERNALSERVICESMACHINE && !Routes::Limit ( servers [i] ) && !servers [i]->security.IsRunning_AccessControl () && servers [i]->isexternallyopen && !servers [i]->security.IsRunning_Gateway () && !servers [i]->security.IsRunning_Encryption () ) return servers [i];
+		if ( ( !ordinary || Relations::Ordinary ( game->GetWorld ()->GetCompany ( servers [i]->companyname ) ) ) && servers [i]->TYPE == COMPUTER_TYPE_INTERNALSERVICESMACHINE && !Routes::Limit ( servers [i] ) && !servers [i]->security.IsRunning_AccessControl () && servers [i]->isexternallyopen && !servers [i]->security.IsRunning_Gateway () && !servers [i]->security.IsRunning_Encryption () ) return servers [i];
 	return NULL;
 
 }

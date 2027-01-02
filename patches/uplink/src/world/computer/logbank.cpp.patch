@@ -1,12 +1,13 @@
 uplink-patch 1
 file uplink/src/world/computer/logbank.cpp
 base-sha256 07a7b738d0d722b456170e6527e1123e28bb475252e397ea36ecb471fee64c8a
-result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
-@@ 2 1 5 -
+result-sha256 e1e0528d6765fd10e28d425368db4001f5b455986fabfdfcf6aa998483877b95
+@@ 2 1 6 -
 +#include <algorithm>
 +#include <set>
 +#include <sstream>
 +#include <string>
++#include <utility>
 +#include <vector>
 @@ 14 0 2 -
 +#include "world/company/company.h"
@@ -66,7 +67,7 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +		logs.remove (index);
 @@ 110 1 1 LogBank::TraceLog
 +	}
-@@ 112 7 251 LogBank::TraceLog
+@@ 112 7 256 LogBank::TraceLog
 +	InsertItem ( (DArray <UplinkObject *> *) &logs, index, log, this );
 +
 +}
@@ -224,6 +225,7 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +
 +	LList <Computer *> *result = new LList <Computer *> ();
 +	LList <AccessLog *> todo;
++	LList <int> trails;							// Which trail each of them belongs to
 +
 +	// Without the last two this is somebody at work.  With them it is only
 +	// a question of how hard the work would be, and nothing is changed.
@@ -232,9 +234,10 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +
 +	bool forreal = !companysize && !lan;
 +
-+	// Two logs can point at each other, so each is followed only once
++	// Two logs can point at each other, so each trail follows a log only once.
++	// Trails that meet go on side by side, and who has left several is found several times
 +
-+	std::set <AccessLog const *> done;
++	std::set <std::pair <int, AccessLog const *> > done;
 +
 +	Date lowerdate;
 +	Date upperdate;
@@ -271,6 +274,7 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +			}
 +
 +			todo.insert_back ( al );
++			trails.insert_back ( (int) i );
 +			if ( forreal ) { if ( mark ) al->SetSuspicious ( LOG_NOTSUSPICIOUS ); }
 +
 +		}
@@ -282,10 +286,12 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +
 +		AccessLog *log = todo.get (0);
 +		todo.remove (0);
++		int const trail = trails.get (0);
++		trails.remove (0);
 +
 +		char *local_ip = log->fromip;
 +
-+		if ( !done.insert ( log ).second ) continue;
++		if ( !done.insert ( std::make_pair ( trail, (AccessLog const *) log ) ).second ) continue;
 +
 +		int route = 0;
 +		if ( log->data2 ) sscanf ( log->data2, "%d", &route );
@@ -327,8 +333,9 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +							if ( al->data2 ) sscanf ( al->data2, "%d", &thisroute );
 @@ 130 1 1 LogBank::TraceLog
 +							if ( route == thisroute ) {
-@@ 132 7 10 LogBank::TraceLog
+@@ 132 7 11 LogBank::TraceLog
 +								todo.insert_back ( al );
++								trails.insert_back ( trail );
 +								if ( forreal ) { if ( mark ) al->SetSuspicious ( LOG_NOTSUSPICIOUS ); }
 +								else *companysize = std::max ( *companysize, 55 );
 +								found = true;
@@ -379,7 +386,7 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 @@ 274 1 2 LogBank::Load
 +			for ( size_t i = 0; i < logbank->logs.size (); ++i ) {
 +				if ( logbank->logs.valid (i) ) {
-@@ 276 4 30 LogBank::Load
+@@ 276 4 31 LogBank::Load
 +					AccessLog *al;
 +
 +					if ( forreal ) {
@@ -400,6 +407,7 @@ result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
 +							if ( route == thisroute ) {
 +
 +								todo.insert_back ( al );
++								trails.insert_back ( trail );
 +								if ( forreal ) { if ( mark ) al->SetSuspicious ( LOG_NOTSUSPICIOUS ); }
 +								break;
 +
