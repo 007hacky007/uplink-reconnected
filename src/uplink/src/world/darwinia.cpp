@@ -363,7 +363,8 @@ void Darwinia::DestroyDarwinia ()
 					   "contacted, and it is feared that the loss of his project may have been too much for him "
 					   "to bear.\n\n"
 					   "Uplink Corporation has made it clear that if any of its agents were involved in this "
-					   "disaster, they would be turned over to the authorities.\n\n"
+					   "disaster, they would be turned over to the authorities. Until the culprit is found, it will "
+					   "look closely at every agent who is caught anywhere, whatever the reason.\n\n"
 					   "This is the first time Uplink has ever threatened to reveal the real names of any of its "
 					   "agents." );
 	news->SetData ( NEWS_TYPE_NONE );

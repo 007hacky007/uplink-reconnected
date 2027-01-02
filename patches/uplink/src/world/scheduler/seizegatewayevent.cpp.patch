@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/scheduler/seizegatewayevent.cpp
 base-sha256 4f174bf34f015b4060ed24d65f488d034a3cdc9bbb969aec475298da0fe53493
-result-sha256 07bfa13f3580e428770ba2600f4fc681fd0d9ee10704317988d1548c918288cc
+result-sha256 32b49719a2a11129caba65fbe3c8250d83c0a5de2af991b1ab7215d33d76d69d
 @@ 2 1 1 -
 +#include <sstream>
 @@ 13 0 4 -
@@ -9,6 +9,16 @@ result-sha256 07bfa13f3580e428770ba2600f4fc681fd0d9ee10704317988d1548c918288cc
 +#include "interface/interface.h"
 +#include "interface/localinterface/localinterface.h"
 +#include "interface/remoteinterface/remoteinterface.h"
+@@ 29 0 9 SeizeGatewayEvent::SeizeGatewayEvent
++char const *const SeizeGatewayEvent::FINE = "refusing to pay a ";
++
++bool SeizeGatewayEvent::IsFine ( char const *reason )
++{
++
++	return reason && strstr ( reason, FINE ) != NULL;
++
++}
++
 @@ 35 0 1 SeizeGatewayEvent::SeizeGatewayEvent
 +	certain = false;
 @@ 41 1 1 SeizeGatewayEvent::~SeizeGatewayEvent
@@ -64,7 +74,7 @@ result-sha256 07bfa13f3580e428770ba2600f4fc681fd0d9ee10704317988d1548c918288cc
 +
 +			}
 @@ 98 1 1 SeizeGatewayEvent::Run
-+		else if ( !certain ) {
++		else if ( !certain || IsFine ( reason ) ) {
 @@ 118 0 1 SeizeGatewayEvent::Run
 +			return;
 @@ 120 0 7 SeizeGatewayEvent::Run

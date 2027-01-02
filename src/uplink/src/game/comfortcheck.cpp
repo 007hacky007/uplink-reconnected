@@ -24,6 +24,9 @@
 #include "interface/localinterface/worldmap/rectangle.h"
 
 #define protected public
+#include "world/darwinia.h"
+#include "world/scheduler/eventscheduler.h"
+#include "world/generator/plotgenerator.h"
 #include "interface/localinterface/connection_interface.h"
 #include "interface/localinterface/worldmap/worldmap_interface.h"
 #include "world/connection.h"
@@ -46,6 +49,10 @@
 #include "world/generator/satellites.h"
 #undef protected
 #include "world/generator/newsgenerator.h"
+#include "world/generator/consequencegenerator.h"
+#include "world/scheduler/eventscheduler.h"
+#include "world/darwinia.h"
+#include "mainmenu/disavowed_interface.h"
 #include "interface/localinterface/localinterface.h"
 
 
@@ -82,7 +89,7 @@ static std::string Typed ( char const *name )
 {
 
 	std::string text;
-	for ( int still = 0, i = 0; still < 15 && i < 400; ++i ) {
+	for ( int still = 0, i = 0; still < 15 && i < 1500; ++i ) {
 		usleep ( 20000 );
 		EclUpdateAllAnimations ();
 		EclButton *button = EclGetButton ( name );
@@ -460,6 +467,159 @@ static void RandomRoutes ( std::string const &target )						// By both buttons, 
 }
 
 // ============================================================================
+// What ends a career.  SPOILERS
+
+
+static void NoPolice ()
+{
+
+	LList <UplinkEvent *> &events = game->GetWorld ()->scheduler.events;
+	for ( size_t i = events.size (); i-- > 0; ) if ( events.valid (i) && events.get (i)->GetOBJECTID () == OID_SEIZEGATEWAYEVENT ) events.remove (i);
+	for ( size_t i = Me ()->missions.size (); i-- > 0; ) if ( Me ()->missions.get (i)->TYPE == MISSION_PAYFINE ) Me ()->RemoveMission ( (int) i );
+
+}
+
+static bool Police ()
+{
+
+	LList <UplinkEvent *> &events = game->GetWorld ()->scheduler.events;
+	for ( size_t i = 0; i < events.size (); ++i ) if ( events.valid (i) && events.get (i)->GetOBJECTID () == OID_SEIZEGATEWAYEVENT ) return true;
+	return false;
+
+}
+
+static std::string Ending ()												// Until the police have been there, at most two days
+{
+
+	size_t const mails = Me ()->messages.size ();
+	for ( int i = 0; i < 2880 && Police (); ++i ) {
+		game->GetWorld ()->date.AdvanceMinute ( 1 );
+		game->GetWorld ()->scheduler.Update ();
+	}
+	bool const over = game->GameSpeed () == GAMESPEED_GAMEOVER;
+	game->SetGameSpeed ( GAMESPEED_NORMAL );
+	std::string subjects;
+	for ( size_t i = mails; i < Me ()->messages.size (); ++i )
+		if ( strstr ( Me ()->messages.get (i)->GetSubject (), "seizure" ) ) subjects += std::string ( ", mail " ) + Me ()->messages.get (i)->GetSubject ();
+	return ( over ? "game over" : "goes on" ) + subjects;
+
+}
+
+static void Unpaid ()
+{
+
+	Date due;
+	due.SetDate ( &(game->GetWorld ()->date) );
+	Mission *fine = MissionGenerator::Generate_PayFine ( Me (), Companies () [0], 1000, &due, "Test" );
+	Me ()->GiveMission ( fine );
+	ConsequenceGenerator::DidntPayFine ( Me (), fine );
+
+}
+
+static Computer *HomeOf ( char const *name )
+{
+
+	Computer *found = NULL;
+	DArray <Computer *> *all = game->GetWorld ()->computers.ConvertToDArray ();
+	for ( size_t i = 0; i < all->size () && !found; ++i ) if ( all->valid (i) && strstr ( all->get (i)->companyname, name ) ) found = all->get (i);
+	delete all;
+	return found;
+
+}
+
+// Seconds until the text is there, and from then until the button
+
+static void Page ( std::string const &kind )
+{
+
+	PlotGenerator &plot = game->GetWorld ()->plotgenerator;
+	bool const miah = plot.miahalerted, deleted = plot.darwinia->deleted;
+	plot.miahalerted = kind == "trap3";
+	plot.darwinia->deleted = kind == "trap4";
+	NoPolice ();
+	if ( kind == "fine" ) {
+		Unpaid ();
+		Ending ();
+	}
+	else game->GameOver ( "Disavowed by Uplink Corporation at 10:00\nFor hacking into the Test.\n" );
+	game->SetGameSpeed ( GAMESPEED_NORMAL );
+
+	DisavowedInterface page;
+	page.Create ();
+	double text = -1, button = -1;
+	std::string words;
+	for ( int i = 0; i < 1500 && button < 0; ++i ) {
+		usleep ( 10000 );
+		page.Update ();
+		EclUpdateAllAnimations ();
+		double const now = EclGetAccurateTime () / 1000.0;
+		if ( text < 0 && strlen ( EclGetButton ( "disavowed" )->caption ) > 1 ) text = now;
+		if ( EclGetButton ( "disavowed_mainmenu" ) ) button = now;
+	}
+	words = Typed ( "disavowed" );
+	page.Remove ();
+	plot.miahalerted = miah;
+	plot.darwinia->deleted = deleted;
+	printf ( "Driver: check comfort ending page %s: button after %.1f, %s\n", kind.c_str (), text < 0 || button < 0 ? -1.0 : button - text, words.c_str () );
+
+}
+
+static void Endings ( std::string const &what, std::string const &how )
+{
+
+	PlotGenerator &plot = game->GetWorld ()->plotgenerator;
+	if ( what == "page" ) {
+		Page ( how );
+		return;
+	}
+
+	std::string result;
+	if ( what == "trap2" ) {
+		if ( how != "loaded" ) NoPolice ();
+		if ( how == "router" ) Me ()->gateways.get (0)->GiveHardware ( "Wireless Router" );
+		if ( how != "loaded" ) Unpaid ();
+		if ( how == "out" || how == "loaded" ) Me ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->Nuke ( false );
+		if ( how == "save" ) {
+			SaveNow ();
+			result = Police () ? "they are coming" : "nobody comes";
+		}
+		else result = Ending ();
+		if ( how == "router" ) Me ()->gateways.get (0)->RemoveHardware ( "Wireless Router" );
+	}
+	else if ( what == "trap3" && how == "mail" ) {
+		size_t const before = Me ()->messages.size ();
+		plot.Run_Aside1Act1Scene1 ();
+		plot.Run_Aside1Act1Scene2 ();
+		for ( size_t i = before; i < Me ()->messages.size (); ++i ) result += OneLine ( Me ()->messages.get (i)->GetBody () ) + " ";
+	}
+	else if ( what == "trap3" ) {
+		NoPolice ();
+		plot.asideonestarted = true;
+		plot.asideonemiahfinished = plot.miahalerted = false;
+		plot.asideoneaccepted = how == "accepted";
+		Computer *comp = HomeOf ( "Miah" );
+		comp->SetTraceAction ( COMPUTER_TRACEACTION_DISCONNECT );
+		Go ( comp->ip );
+		Me ()->GetConnection ()->BeginTrace ();
+		result = Ending ();
+		Leave ();
+	}
+	else {
+		NoPolice ();
+		for ( int i = 0; i < 2; ++i ) {											// Before and after
+			Computer *comp = OpenServer ();
+			comp->SetTraceAction ( COMPUTER_TRACEACTION_WARNINGMAIL );
+			ConsequenceGenerator::CaughtHacking ( Me (), comp );
+			result += Ending () + ( i ? "; " : ", " );
+			if ( i == 0 ) plot.darwinia->DestroyDarwinia ();
+		}
+		result += OneLine ( Uplink ()->news.get (0)->GetDetails () );
+	}
+	printf ( "Driver: check comfort ending %s %s: %s\n", what.c_str (), how.c_str (), result.c_str () );
+
+}
+
+// ============================================================================
 
 
 void ComfortCheck ( char const *what, char const *step );
@@ -472,6 +632,7 @@ void ComfortCheck ( char const *what, char const *step )
 	if ( name == "ready" )			printf ( "Driver: check comfort ready\n" );
 	else if ( name == "pay" )		Pay ( first, second );
 	else if ( name == "note" )		Notes ( first );
+	else if ( name == "ending" )	Endings ( first, second );
 	else if ( name == "banks" )		Banks ();
 	else if ( name == "answers" )	Answers ( first, atoi ( second.c_str () ) );
 	else if ( name == "backup" )	Backup ( first, second == "job" );

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/generator/consequencegenerator.cpp
 base-sha256 773b8e983b1db270bf87962b76fbeef66824fe5651f05151c37e29b505b8f6b2
-result-sha256 0a520047319619845d59af5b0b94244dad587c5c03577d87797ff77bce64e3e8
+result-sha256 78c2a326a5b17f07e6b97687e8d12d48eb420a69c9891466d6aca91b423a45a6
 @@ 2 1 1 -
 +#include <sstream>
 @@ 16 0 1 -
@@ -177,7 +177,7 @@ result-sha256 0a520047319619845d59af5b0b94244dad587c5c03577d87797ff77bce64e3e8
 +		// The player only loses the gateway
 @@ 409 3 2 ConsequenceGenerator::DidntPayFine
 +		std::ostringstream reason;
-+		reason << "refusing to pay a " << finesize << "c fine." << std::endl;
++		reason << SeizeGatewayEvent::FINE << finesize << "c fine." << std::endl;
 @@ 415 2 2 ConsequenceGenerator::DidntPayFine
 +		event->SetGatewayID ( game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->gwid );
 +		event->SetReason ( reason.str ().c_str (), true );

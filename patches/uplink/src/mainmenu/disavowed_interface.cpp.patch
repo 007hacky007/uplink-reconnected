@@ -1,15 +1,17 @@
 uplink-patch 1
 file uplink/src/mainmenu/disavowed_interface.cpp
 base-sha256 f69f9eeedeb688e3b97da2bf15cc627a39c0a65cb45d773f9784767e88ff147d
-result-sha256 e223a78a0bea6e5441d7c5beea3f3577b5a81d3371740d81423a3c4aef40cb21
+result-sha256 ec890a43aa35fc42208c126d570cb69478bfc41c30b38ab55c4646dc6b5c7d0f
 @@ 8 0 1 -
 +#include "app/globals.h"
-@@ 15 0 6 -
+@@ 15 0 8 -
 +
 +#include "game/game.h"
++#include "game/gameobituary.h"
 +
 +#include "world/world.h"
 +#include "world/darwinia.h"
++#include "world/scheduler/seizegatewayevent.h"
 +#include "world/generator/plotgenerator.h"
 @@ 28 1 1 DisavowedInterface::ReturnToMainMenuClick
 +void DisavowedInterface::ReturnToMainMenuClick ( EclButton *button )
@@ -19,8 +21,15 @@ result-sha256 e223a78a0bea6e5441d7c5beea3f3577b5a81d3371740d81423a3c4aef40cb21
 +				int screenh = app->GetOptions ()->GetOptionValue ("graphics_screenheight");
 +
 +		EclRegisterButton ( 120, 130, 450, screenh - 200, " ", "", "disavowed" );
-@@ 73 0 19 DisavowedInterface::Update
-+				if ( game->GetWorld ()->plotgenerator.miahalerted )
+@@ 73 1 26 DisavowedInterface::Update
++				if ( SeizeGatewayEvent::IsFine ( game->GetObituary ()->GameOverReason () ) )
++					EclRegisterCaptionChange ( "disavowed", "You have refused to pay a fine, and you have let the time for it run out.\n\n"
++															"The company has gone to court, and federal agents have taken your gateway. We have been forced to disavow "
++															"all knowledge of you and strike you off the active agents list.\n\n"
++															"Your gateway and accounts have already been seized.\n\n"
++															"Let this be a warning to look at your open fines next time." );
++
++				else if ( game->GetWorld ()->plotgenerator.miahalerted )
 +					EclRegisterCaptionChange ( "disavowed", "You went too far and too deep.\n\n"
 +															"We have been forced to disavow all knowledge of your actions and strike you off the active agents list "
 +															"to keep Clayton off our tracks.\n\n"
@@ -37,13 +46,13 @@ result-sha256 e223a78a0bea6e5441d7c5beea3f3577b5a81d3371740d81423a3c4aef40cb21
 +															"Your gateway and accounts have already been siezed and we have turned over your personal details to "
 +															"federal agents. We hope your trial and certain incarceration is pleasant." );
 +
-+			else {
-+
++				else
++					EclRegisterCaptionChange ( "disavowed", "We have recently been informed by a large corporation that you have \n"
 @@ 79 1 4 DisavowedInterface::Update
 +
-+		starttime = time(NULL);
++				// The exit button comes a few seconds after the text, whichever it is
 +
-+				}
++				starttime = time(NULL);
 @@ 91 1 1 DisavowedInterface::Update
 +				button_assignbitmaps ( "disavowed_mainmenu", "mainmenu/exitgame.png", "mainmenu/exitgame_h.png", "mainmenu/exitgame_c.png" );
 @@ 103 1 1 DisavowedInterface::IsVisible

@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/world/generator/plotgenerator.cpp
 base-sha256 2acb21d56e819e5b970f153d5948c8b8d6549dc8c416f62fe66992519628ff1f
-result-sha256 f846f720a9e5aa931538119b3d0010135e24a02c3dbb2f6df3319ea688c439af
+result-sha256 61e9c7665bda937fd91f261ffeb0ab52deec6237ee513232a85c30c56276fdd7
 @@ 2 0 1 -
 +#include <sstream>
 @@ 12 0 10 -
@@ -2607,7 +2607,7 @@ result-sha256 f846f720a9e5aa931538119b3d0010135e24a02c3dbb2f6df3319ea688c439af
 @@ 3014 2 2 PlotGenerator::Run_Act6Scene3
 +                       "Arunmor Corporation yesterday launched their new Active-Virus-Guard software, titled 'Faith'. This is an extension of the tool used to defeat "
 +                       "Revelation, and the makers claim it actively seeks out viruses and eradicates them. Sales have apparently been 'very promising'.\n\n"
-@@ 3028 0 419 PlotGenerator::GenerateMission_Tracer
+@@ 3028 0 421 PlotGenerator::GenerateMission_Tracer
 +void PlotGenerator::Run_Aside1Act1Scene1 ()
 +{
 +
@@ -2703,7 +2703,9 @@ result-sha256 f846f720a9e5aa931538119b3d0010135e24a02c3dbb2f6df3319ea688c439af
 +					   "something is in plain sight.\n\n"
 +					   "This mission is entirely up you you. We have laid all of our cards down. It's time to make your move. "
 +					   "We will not reprimand you if you refuse. Certainly you would be putting yourself at grave risk if you "
-+					   "are caught, but we will offer 35000c up front if you accept, and an additional 40000c upon completion. "
++					   "are caught, but we will offer 35000c up front if you accept, and an additional 40000c upon completion.\n\n"
++					   "Be clear about one thing before you accept: as soon as a trace starts there, we have to cut you off for good, "
++					   "even if it never reaches you. Destroying your gateway will not help you then.\n\n"
 +					   "Due to the sensitive nature of this operation, we will be watching you while you execute this contract, "
 +					   "in case you miss something. We will not monitor you until you respond, if you choose to do so.\n\n"
 +					   "We hope to hear from you." );
@@ -3960,8 +3962,10 @@ result-sha256 f846f720a9e5aa931538119b3d0010135e24a02c3dbb2f6df3319ea688c439af
 +	Dirty ();
 @@ 4697 1 1 PlotGenerator::PlayerCompletedSpecialMission
 +void PlotGenerator::AlertMiah ()
-@@ 4700 1 20 PlotGenerator::PlayerCompletedSpecialMission
-+	if ( !asideonestarted || asideonemiahfinished )
+@@ 4700 1 22 PlotGenerator::PlayerCompletedSpecialMission
++	// Whoever has not accepted the job does nothing there for Uplink
++
++	if ( !asideonestarted || !asideoneaccepted || asideonemiahfinished )
 +		return;
 +
 +	{

@@ -1,10 +1,15 @@
 uplink-patch 1
 file uplink/src/world/scheduler/seizegatewayevent.h
 base-sha256 8c8db52caf3a331d83e77831a8ba06191bc5a319e75beddffbe48c269229c7bb
-result-sha256 e3de7ddc2c2f2c447a4dda89a85753c4c00226e1c074c4036ada4374e0bfec64
+result-sha256 64c0ad43f90e0e820a18618bdcbbf25769838c5d5026c00d711ea8de2b90752a
 @@ 25 0 1 -
 +	bool certain;							// No router or other gateway will help
-@@ 36 2 2 -
+@@ 27 0 2 -
++
++	static char const *const FINE;			// How the reason of an unpaid fine begins
+@@ 36 2 4 -
++	static bool IsFine ( char const *reason );		// Somebody who has destroyed the gateway gets away with that
++
 +	void SetName ( char const *newname );
 +	void SetReason ( char const *newreason, bool newcertain );
 @@ 43 3 0 -
