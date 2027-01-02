@@ -287,13 +287,13 @@ char const *Compiler::Finish ( Data const *data )
 	if ( TYPE == COMPILER_CPP ) {
 		ProgramSource const *program = Sources::FindFile ( data->title, ".cpp" );
 		return Store ( ( std::string ( program->title ) + ".o" ).c_str (), DATATYPE_OBJECT, program->size + 2, (float) program->version ) ?
-			   "Finished" : "Not enough memory";
+			   "Finished" : "Not enough storage";
 	}
 
 	if ( TYPE == COMPILER_LINKER ) {
 		ProgramSource const *program = Sources::FindFile ( data->title, ".o" );
 		return Store ( program->title, DATATYPE_PROGRAM, program->size, (float) program->version, program->softwareTYPE ) ?
-			   "Finished" : "Not enough memory";
+			   "Finished" : "Not enough storage";
 	}
 
 	if ( TYPE == COMPILER_PATCH ) {
@@ -338,7 +338,7 @@ char const *Compiler::Finish ( Data const *data )
 	float const lowest = std::min ( core->version, spec->version );
 	float const version = ( lowest + ( core->version + spec->version ) * 0.5f ) * 0.5f;
 	return Store ( library.c_str (), DATATYPE_LIBRARY, (int) ( core->size + spec->size + file->size ) / 2, version ) ?
-		   "Finished" : "Not enough memory";
+		   "Finished" : "Not enough storage";
 
 }
 

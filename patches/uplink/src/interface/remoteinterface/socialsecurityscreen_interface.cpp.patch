@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/socialsecurityscreen_interface.cpp
 base-sha256 ac92e1006555ff7f9b35766113186c652699198fd5498bd8050364218c180060
-result-sha256 07e4a0ad60991c3fc3c5904077dd9dbc063fddca8f7e3fd34415509563440604
+result-sha256 70dfa3eb789c0d8c5188318d669bddf6e06344f949a98993ff9862f93d682138
 @@ 8 0 1 -
 +#include "app/serialise.h"
 @@ 20 0 1 -
@@ -90,7 +90,7 @@ result-sha256 07e4a0ad60991c3fc3c5904077dd9dbc063fddca8f7e3fd34415509563440604
 +				// The medical database has the biometric files, if there is one
 +
 +				if ( Retina::Archive () == comp && game->GetWorld ()->GetPerson ( thisname ) ) {
-+					EclRegisterButton ( 30, 300, 128, 15, "Copy retina scan", "Copy the biometric file of this person into your memory, 2 GB", "retina_download" );
++					EclRegisterButton ( 30, 300, 128, 15, "Copy retina scan", "Copy the biometric file of this person into your storage, 2 GB", "retina_download" );
 +					EclRegisterButtonCallback ( "retina_download", RetinaClick );
 +				}
 +

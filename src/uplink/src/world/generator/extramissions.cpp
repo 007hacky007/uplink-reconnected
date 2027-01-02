@@ -307,7 +307,7 @@ void MissionGenerator::SendFileToPlant ( Mission *mission, Person *person )
 		 << std::endl
 		 << FileTexts::PlantMail ( story ) << std::endl
 		 << std::endl
-		 << "Store it in the memory of your gateway until you have reached the target. A firewall lets nobody write there, "
+		 << "Keep it in the storage of your gateway until you have reached the target. A firewall lets nobody write there, "
 			"so if they have one, disable or bypass it first." << std::endl;
 
 	Message *message = new Message ();

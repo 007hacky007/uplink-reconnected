@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/gateway_interface.cpp
 base-sha256 cb434952c6ee074fa5c9ddce367893a0a430840695dba36386ede24a2526cc32
-result-sha256 b93d2d915bda72656ede9a65ac6386eb87cd7146e19e04a3e14e58b614ed5142
+result-sha256 e5177bea3e7eeba833b10d9f3561b0ade05c227eb8a860a1fc765cf44319bd8b
 @@ 20 0 1 -
 +#include "game/data/satellitedata.h"
 @@ 34 0 3 -
@@ -122,10 +122,10 @@ result-sha256 b93d2d915bda72656ede9a65ac6386eb87cd7146e19e04a3e14e58b614ed5142
 +				EclRegisterButton ( gatewayX + gdl->x, gatewayY + gdl->y, SIZE_GATEWAY_MEM_W, SIZE_GATEWAY_MEM_H, " ", bname );
 @@ 188 6 3 GatewayInterface::Create
 +				if ( im < (size_t) numchips ) {
-+					EclGetButton ( bname )->SetTooltip ( "Memory (8 GB)" );
++					EclGetButton ( bname )->SetTooltip ( "Storage (8 GB)" );
 +					button_assignbitmap ( bname, "gateway/memory.png" );
 @@ 197 1 1 GatewayInterface::Create
-+					EclGetButton ( bname )->SetTooltip ( "empty memory slot" );
++					EclGetButton ( bname )->SetTooltip ( "empty storage slot" );
 @@ 205 1 1 GatewayInterface::Create
 +		LList <char const *> *security = gateway->GetSecurity ();
 @@ 207 1 1 GatewayInterface::Create
@@ -163,7 +163,7 @@ result-sha256 b93d2d915bda72656ede9a65ac6386eb87cd7146e19e04a3e14e58b614ed5142
 +					EclRegisterButtonCallbacks ( bname, DrawPopulatedItem, NULL, button_click, button_highlight );
 +				}
 +				else {
-+					EclGetButton ( bname )->SetTooltip ( "empty SATA II slot" );
++					EclGetButton ( bname )->SetTooltip ( "empty PCIe slot" );
 +					EclRegisterButtonCallbacks ( bname, DrawUnPopulatedItem, NULL, button_click, button_highlight );
 +				}
 +

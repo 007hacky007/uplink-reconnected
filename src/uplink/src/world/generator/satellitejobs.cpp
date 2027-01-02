@@ -439,14 +439,14 @@ void SatelliteJobs::Explain ( Mission const *mission )
 
 		"Steal the command key of any satellite with a camera from the internal server of its operator, and decrypt it. "
 		"Connect to the satellite while it passes the place, select the key on its Key page, turn its camera there on the map and take the picture. "
-		"It comes line by line into your memory, and a picture that was cut goes on at the next pass.",
+		"It comes line by line into your storage, and a picture that was cut goes on at the next pass.",
 
 		"Rent a pass of a relay satellite that reaches the station and the place together, the timetable says which one does. "
 		"Connect to the satellite, and its Transponder leads you down to the place, where everything works as on any other server. "
 		"Files come slowly over the air, and the part that you have waits for the next pass.",
 
-		"Keep our file in the memory of your gateway, and go to the place over a relay satellite. "
-		"Delete the real file there, and copy ours to its memory, for which the Proxy has to be disabled. "
+		"Keep our file in the storage of your gateway, and go to the place over a relay satellite. "
+		"Delete the real file there, and copy ours to its storage, for which the Proxy has to be disabled. "
 		"The way up is as slow as the way down, so begin early in a pass.",
 
 		"Steal the command key of this satellite from the internal server of its operator, and decrypt it. "

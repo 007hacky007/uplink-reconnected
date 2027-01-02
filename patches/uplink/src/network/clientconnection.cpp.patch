@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/network/clientconnection.cpp
 base-sha256 719728178bf4e60abe740cf041af52051585021d37bd29f51f1bfd4a8ffb76e7
-result-sha256 985ea5c4bee377086b2da6575ed6d60ecf22e561fbf234cc40af9cca459bf576
+result-sha256 ad935ef1607b147477238b117b31fb86137ede0fbcb3ba279f37af7ee25cd23a
 @@ 5 1 1 -
 +#include <sstream>
 @@ 32 0 2 -
@@ -182,7 +182,7 @@ result-sha256 985ea5c4bee377086b2da6575ed6d60ecf22e561fbf234cc40af9cca459bf576
 @@ 375 3 3 ClientConnection::Handle_ClientStatusInterface
 +		msgstream << player->GetGateway ( GATEWAYSTATUS_PROCESSING )->GetCPUSpeed () << std::endl
 +				  << player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->modemtype << std::endl
-+				  << "Memory : " << player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->memorysize << std::endl;
++				  << "Storage : " << player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->memorysize << std::endl;
 @@ 379 3 3 ClientConnection::Handle_ClientStatusInterface
 +		for ( size_t i = 0; i < player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->hardware.size (); ++i )
 +			if ( player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->hardware.valid (i) )

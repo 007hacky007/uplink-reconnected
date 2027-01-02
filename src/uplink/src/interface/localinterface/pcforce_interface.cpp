@@ -163,7 +163,7 @@ bool PcForceInterface::Needs ( char const *program )
 	if ( Has ( program ) ) return false;
 
 	char message [128];
-	UplinkSnprintf ( message, sizeof ( message ), "You do not have %s in your memory.", program );
+	UplinkSnprintf ( message, sizeof ( message ), "You do not have %s in your storage.", program );
 	create_msgbox ( "Error", message );
 	return true;
 

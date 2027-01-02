@@ -135,7 +135,7 @@ void DnsPoisoner::CreateList ()
 		EclRegisterButtonCallbacks ( PartName ( "barborder", number ).c_str (), BorderDraw, NULL, NULL, NULL );
 		AddPart ( "bar", number, WIDTH - BAR - TAKE, y + 1, 0, ROW - 2, "Suspicion", "When it is full, the page is found" );
 		EclRegisterButtonCallbacks ( PartName ( "bar", number ).c_str (), ProgressDraw, NULL, NULL, NULL );
-		AddPart ( "fetch", number, WIDTH - TAKE, y, TAKE, ROW, "Take", "Copy the list into your memory and close the page" );
+		AddPart ( "fetch", number, WIDTH - TAKE, y, TAKE, ROW, "Take", "Copy the list into your storage and close the page" );
 		EclRegisterButtonCallback ( PartName ( "fetch", number ).c_str (), FetchClick );
 		y += ROW;
 	}
@@ -217,7 +217,7 @@ void DnsPoisoner::FetchClick ( EclButton *button )
 	std::string const company = page->company;
 	std::string login;
 	char const *problem = Pages ().Fetch ( company, login );
-	task->Say ( problem ? problem : login.empty () ? "Copied to memory" : ( "Also works: " + login ).c_str () );
+	task->Say ( problem ? problem : login.empty () ? "Copied to storage" : ( "Also works: " + login ).c_str () );
 
 }
 

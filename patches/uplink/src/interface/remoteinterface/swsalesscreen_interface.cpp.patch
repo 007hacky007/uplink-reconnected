@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/swsalesscreen_interface.cpp
 base-sha256 4392e2449b2b767aabc9ab78c881dfafb1fdb4f2a301e2170d259c98a970b294
-result-sha256 725805aacf2a586bae48874ad2dfae1209f16b56207320f2238b8f28b3efe0c8
+result-sha256 b00cdeb829bafb39aff1b6910363018eafb2ca952876723db9714087bb7fc9cd
 @@ 36 0 1 -
 +#include "world/generator/breakin.h"
 @@ 50 1 1 SWSalesScreenInterface::ClickSWButton
@@ -395,7 +395,7 @@ result-sha256 725805aacf2a586bae48874ad2dfae1209f16b56207320f2238b8f28b3efe0c8
 +				char const *problem = NULL;
 +
 +				if ( memoryindex == -1 )
-+					problem = "You do not have enough memory to store this program.";
++					problem = "You do not have enough storage for this program.";
 +
 @@ 260 0 3 SWSalesScreenInterface::AcceptClick
 +					if ( !game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->HasHUDUpgrade ( HUDUPGRADE_CONNECTIONANALYSIS ) )

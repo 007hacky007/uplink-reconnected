@@ -218,12 +218,12 @@ void KeyAnimation::Draw ( int x, int y, int size, int ms, int ending, int rings,
 		// Through the open gaps, and a wave outwards
 
 		float const beam = Part ( ms, RingStops ( rings - 1 ), LENGTH ), wave = Part ( ms, RingStops ( rings - 1 ), LENGTH + 400 );
-		float const at = Angle ( ms, ending, 0, rings ) * 0.01745329f, near = ROWS * HIGH / 2.0f + 2, far = near + beam * ( size * 0.49f - near );
+		float const at = Angle ( ms, ending, 0, rings ) * 0.01745329f, inner = ROWS * HIGH / 2.0f + 2, outer = inner + beam * ( size * 0.49f - inner );
 		glLineWidth ( 3 );
 		glColor4f ( 0.9f, 1.0f, 1.0f, 0.75f );
 		glBegin ( GL_LINES );
-			glVertex2f ( midx + near * sinf ( at ), midy - near * cosf ( at ) );
-			glVertex2f ( midx + far * sinf ( at ), midy - far * cosf ( at ) );
+			glVertex2f ( midx + inner * sinf ( at ), midy - inner * cosf ( at ) );
+			glVertex2f ( midx + outer * sinf ( at ), midy - outer * cosf ( at ) );
 		glEnd ();
 		glLineWidth ( 1 );
 		if ( wave < 1.0f ) {

@@ -57,7 +57,7 @@ static float const SCALE = MAP / ( 2.0f * SEEN );
 
 static int const NUM_CONTROLS = 7;
 static int const CONTROLS [NUM_CONTROLS] = { Satellites::TRANSPONDER, Satellites::CAMERA, Satellites::ORBIT, Satellites::POWER, Satellites::KEY, Satellites::MEMORY, Satellites::LOG };
-static char const *const CONTROLNAMES [NUM_CONTROLS] = { "Transponder", "Camera", "Orbit", "Power", "Key", "Memory", "Log" };
+static char const *const CONTROLNAMES [NUM_CONTROLS] = { "Transponder", "Camera", "Orbit", "Power", "Key", "Storage", "Log" };
 
 static int const FIELD = 180;								// Side of the lock on the Key page
 static int const FILES = 190;								// Width of the list beside it
@@ -326,7 +326,7 @@ void SatelliteScreenInterface::UpdateTexts ()
 		else if ( !keysays.empty () )	text = keysays;
 		else {
 			text = satellites.NeedsKey ( slot );
-			if ( text.compare ( 0, 11, "Command key" ) == 0 ) text = "Select the command key of this satellite. It comes from the memory of your gateway.";
+			if ( text.compare ( 0, 11, "Command key" ) == 0 ) text = "Select the command key of this satellite. It comes from the storage of your gateway.";
 		}
 		if ( began && !handed ) text = text.substr ( 0, std::max ( 0, ActiveTime::Now () - answered ) / 12 );
 
@@ -665,7 +665,7 @@ void SatelliteScreenInterface::UpdateFiles ()
 		if ( file->encrypted || file->compressed ) text += std::string ( " " ) + ( file->encrypted ? "(encrypted)" : "" ) + ( file->compressed ? "(zipped)" : "" );
 		SetText ( name, text );
 	}
-	SetText ( "satellite_nofiles", count ? "" : "There are no files in your memory." );
+	SetText ( "satellite_nofiles", count ? "" : "There are no files in your storage." );
 
 }
 

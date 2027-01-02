@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/filecopier.cpp
 base-sha256 79eb6f89cc01d05bd13d5932da6b19cbfce6163e8623603d3c7adf00ddeee249
-result-sha256 467f1a161f4b296a989759846dcfad62567af09eb966cb981b833e6a232329f8
+result-sha256 55d94a4f92b8c6a5938c4fc9e84d424d0a781f5042fc7e480b4b5a84803258da
 @@ 10 0 2 -
 +
 +#include <algorithm>
@@ -104,7 +104,7 @@ result-sha256 467f1a161f4b296a989759846dcfad62567af09eb966cb981b833e6a232329f8
 +			if ( sending && !TheSatellites ().OverSatellite () ) {
 +				sending = false;
 +				status = FILECOPIER_WAITINGFORTARGET;
-+				EclRegisterCaptionChange ( sprogress, "Select memory slot" );
++				EclRegisterCaptionChange ( sprogress, "Select storage slot" );
 +				return;
 +			}
 +			bool const over = TheSatellites ().OverSatellite () && ( remotefile || sending );
@@ -116,8 +116,9 @@ result-sha256 467f1a161f4b296a989759846dcfad62567af09eb966cb981b833e6a232329f8
 +			for ( int count = 0; count < ( over ? 1 : n ); ++count ) {
 @@ 354 1 1 FileCopier::Tick
 +				UplinkAssert ( EclGetButton(sprogress) );
-@@ 361 1 1 FileCopier::Tick
+@@ 361 2 2 FileCopier::Tick
 +					status = FILECOPIER_WAITINGFORTARGET;
++					EclRegisterCaptionChange ( sprogress, "Select storage slot" );
 @@ 364 1 1 FileCopier::Tick
 +					ResetTargetProgram ( pid );
 @@ 373 1 1 FileCopier::Tick

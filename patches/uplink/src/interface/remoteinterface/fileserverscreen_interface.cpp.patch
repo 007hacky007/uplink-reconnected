@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/fileserverscreen_interface.cpp
 base-sha256 50f3d9ea6a1168955653428f71940abc3597a8dcdec3334eac0cbdc54bdb5f27
-result-sha256 982458e8067382d0a73386941d10466df59c8c7bda0b7162009a22355f4aee02
+result-sha256 af4272c89b7b432e0af93a9eaeb23b03079b175252ac33d32b03c46cf2d8b07a
 @@ 34 0 4 -
 +#include "interface/asecrypt.h"
 +#include "world/generator/computergenerator.h"
@@ -29,7 +29,7 @@ result-sha256 982458e8067382d0a73386941d10466df59c8c7bda0b7162009a22355f4aee02
 +
 @@ 105 1 3 FileServerScreenInterface::FileClick
 +		if ( data )	UplinkSnprintf ( action, sizeof ( action ), "Accessed file %s", data->title );
-+		else		UplinkSnprintf ( action, sizeof ( action ), "Accessed memory file index %d", fileindex );
++		else		UplinkSnprintf ( action, sizeof ( action ), "Accessed storage file index %d", fileindex );
 +
 @@ 111 1 0 FileServerScreenInterface::FileClick
 @@ 115 0 1 FileServerScreenInterface::FileClick

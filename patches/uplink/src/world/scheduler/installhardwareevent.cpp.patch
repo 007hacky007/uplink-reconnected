@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/scheduler/installhardwareevent.cpp
 base-sha256 d7f7127cc1e996d11b83408fe69138a3edf3e09cecf9b5019338c8d0196a2dea
-result-sha256 6635b564cd490d6fab6a303bf5ff1f3bae1728cb17c83da63e5082bf53357a28
+result-sha256 c26c05b39a097a5d0277d26e97ca28851cbdde14765bd1c8a338145c897e3b2c
 @@ 2 1 1 -
 +#include <sstream>
 @@ 10 0 1 -
@@ -58,7 +58,8 @@ result-sha256 6635b564cd490d6fab6a303bf5ff1f3bae1728cb17c83da63e5082bf53357a28
 @@ 75 2 0 InstallHardwareEvent::Run
 @@ 80 1 1 InstallHardwareEvent::Run
 +		if ( gateway->memorysize + cu->data > gd->maxmemory * 8 ) {
-@@ 83 1 0 InstallHardwareEvent::Run
+@@ 82 2 1 InstallHardwareEvent::Run
++			UplinkStrncpy ( failure, "There was not enough space to fit the storage into your gateway.", sizeof ( failure ) );
 @@ 86 1 1 InstallHardwareEvent::Run
 +			gateway->ChangeMemorySize ( cu->data );
 @@ 90 0 3 InstallHardwareEvent::Run

@@ -281,7 +281,7 @@ char const *FalsePages::Fetch ( std::string const &company, std::string &login )
 	data->SetDetails ( DATATYPE_DATA, 1, 0, 0, 0, 1.0f, SOFTWARETYPE_NONE, contents.c_str () );
 	if ( !player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->databank.insert ( data ) ) {
 		data->Deleteme ( true );
-		return "Not enough free memory";
+		return "Not enough free storage";
 	}
 
 	// Some who work there are customers as well, and use the same code twice

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/hw_interface.cpp
 base-sha256 3cb424e9cd3ebe300c746f316a5d7243f60cf25a94d8fde5ec25419a974b5886
-result-sha256 e77a69334c1181236be76482a86124d7c2f04f99d2a9223e4a69e41a7ff1e0cd
+result-sha256 cfbaa4a997b7671e48f89dc1492be5a132a09d22755e4c4b791b46be90776f75
 @@ 11 0 2 -
 +
 +#include <sstream>
@@ -43,7 +43,7 @@ result-sha256 e77a69334c1181236be76482a86124d7c2f04f99d2a9223e4a69e41a7ff1e0cd
 +		UplinkSnprintf ( bandwidthstats, sizeof ( bandwidthstats ), "Bandwidth: %lu Gbit/s", gatewaystaging->modemspeed );
 @@ 100 2 0 HWInterface::CreateHWInterface
 @@ 103 1 1 HWInterface::CreateHWInterface
-+		UplinkSnprintf ( memory, sizeof ( memory ), "Memory Capacity: %lu GB", gatewayfileserver->databank.GetSize () );
++		UplinkSnprintf ( memory, sizeof ( memory ), "Storage Capacity: %lu GB", gatewayfileserver->databank.GetSize () );
 @@ 108 4 7 HWInterface::CreateHWInterface
 +		std::ostringstream hardware;
 +		hardware << "DEVICES" << std::endl;

@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/game/data/data.cpp
 base-sha256 3052ce27a90142038ab26535531f196675ccab81776244dcbc4bd5309a5d85cc
-result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
+result-sha256 16583d97306745a3525c8d58f67b479cb1a67b97773caf5a27b8dca29485e201
 @@ 39 1 1 -
 +								"Veteran",			1000,  
 @@ 73 1 7 -
@@ -130,7 +130,7 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +
 +							"C++_PatchUtil",			15,		5000,	2,		1,	"C++ PATCH UTILITY V1.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
-+                                                                                        "Applies a patch to a program in your memory and raises its version",
++                                                                                        "Applies a patch to a program in your storage and raises its version",
 +
 +							"Bearing_Scrambler",			15,		16000,	2,		1,	"BEARING SCRAMBLER V1.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
@@ -200,8 +200,12 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +							"Decrypter",				1,		15000,	5,		7,	"DECRYPTER V7.0\n"
 +                                                                                        "TYPE: software.FileUtil\n\n"
 @@ 174 2 0 -
-@@ 192 0 5 -
-=233 5
+@@ 192 0 9 -
++							"Defrag",					1,		5000,	2,		1,		"DEFRAG\n"
++																						"TYPE: software.FileUtil\n\n"
++																						"Pushes all of your files together at the top of your storage\n"
++																						"and frees up large blocks of space for use",
++
 +							"Dependency_Check",			15,		800,	1,		1,	"DEPENDENCY CHECK V1.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
 +                                                                                        "Tells what a source, object or patch file is for, and what is still missing",
@@ -320,7 +324,7 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 @@ 233 4 5 -
 +							"File_Viewer",				1,		500,	1,		1,  	"FILE VIEWER V1.0\n"
 +                                                                                        "TYPE: software.FileUtil\n\n"
-+                                                                                        "Shows what is written in the data files of your memory\n"
++                                                                                        "Shows what is written in the data files of your storage\n"
 +                                                                                        "Encrypted and compressed files have to be repaired first\n"
 +                                                                                        "Now and then somebody writes down what they should not",
 @@ 263 2 2 -
@@ -354,20 +358,20 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +							"HUD_PcForce",				11,		20000,	5,		1,	"PC FORCE V1.0\n"
 +                                                                                        "TYPE: software.HUDUpgrade\n\n"
 +                                                                                        "Upgrades your HUD so that you can analyse and access PCs. The login screen is included.\n"
-+                                                                                        "The other screens need PC_MainMenuInject, PC_AdminMenuInject and PC_ConsoleEnable in your memory.\n\n"
++                                                                                        "The other screens need PC_MainMenuInject, PC_AdminMenuInject and PC_ConsoleEnable in your storage.\n\n"
 +                                                                                        "This upgrade is required before you can install and run any PC software.",
 +
 +							"HUD_PcSecure",			11,		15000,	4,		1,	"PC SECURE V1.0\n"
 +                                                                                        "TYPE: software.HUDUpgrade\n\n"
 +                                                                                        "Upgrades your HUD with a panel that protects your own gateway.\n"
 +                                                                                        "Shows who is connected and what they do. A lock is included and holds them up for 20 seconds.\n"
-+                                                                                        "The other parts need PC_Firewall, PC_Vault and PC_TraceBack in your memory.\n"
++                                                                                        "The other parts need PC_Firewall, PC_Vault and PC_TraceBack in your storage.\n"
 +                                                                                        "\n"
 +                                                                                        "This upgrade is required before you can install any of them.",
 +
 +							"HUD_TerminalServer",	11,		25000,	3,		1,	"TERMINAL SERVER V1.0\n"
 +                                                                                        "TYPE: software.HUDUpgrade\n\n"
-+                                                                                        "Upgrades your HUD with a panel that shows all of your gateways, their memory, their tasks and whoever is connected to them.\n"
++                                                                                        "Upgrades your HUD with a panel that shows all of your gateways, their storage, their tasks and whoever is connected to them.\n"
 +                                                                                        "It moves files from one to another. When you cut the line, the next gateway takes over at once.\n"
 +                                                                                        "\n"
 +                                                                                        "Made for several gateways, but works with one.",
@@ -623,19 +627,19 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +
 +							"Retina_Printer",			15,		12000,	4,		1,	"RETINA PRINTER V1.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
-+                                                                                        "Draws the scan of an eye on a retina scanner. It needs a sample of that eye in your memory\n"
++                                                                                        "Draws the scan of an eye on a retina scanner. It needs a sample of that eye in your storage\n"
 +                                                                                        "Samples are kept in medical and social records\n"
 +                                                                                        "Every print has to be made again",
 +
 +							"Retina_Printer",			15,		20000,	4,		2,	"RETINA PRINTER V2.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
-+                                                                                        "Draws the scan of an eye on a retina scanner. It needs a sample of that eye in your memory\n"
++                                                                                        "Draws the scan of an eye on a retina scanner. It needs a sample of that eye in your storage\n"
 +                                                                                        "Samples are kept in medical and social records\n"
 +                                                                                        "60 percent faster than version 1, and a finished print can be used for a week",
 +
 +							"Retina_Printer",			15,		32000,	5,		3,	"RETINA PRINTER V3.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
-+                                                                                        "Draws the scan of an eye on a retina scanner. It needs a sample of that eye in your memory\n"
++                                                                                        "Draws the scan of an eye on a retina scanner. It needs a sample of that eye in your storage\n"
 +                                                                                        "Samples are kept in medical and social records\n"
 +                                                                                        "More than twice as fast as version 1, and a finished print can be used for a week",
 +
@@ -798,10 +802,10 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 @@ 524 1 1 -
 +							"Voice_Analyser",			15,		10000,	5,		2,	"VOICE ANALYSER V2.0\n"
 @@ 527 2 3 -
-+                                                                                        "Can store and load voice data to and from gateway memory.\n"
++                                                                                        "Can store and load voice data to and from gateway storage.\n"
 +                                                                                        "Can be used to simulate voice authorisations."
 +
-@@ 530 0 15 -
+@@ 530 0 18 -
 +
 +int const NUM_STARTINGSOFTWAREUPGRADES = sizeof ( SOFTWARE_UPGRADES ) / sizeof ( SOFTWARE_UPGRADES [0] );
 +
@@ -811,7 +815,10 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +const ComputerUpgrade 
 +GENERIC_UPGRADES [] = {
 +
-=223 15
+=223 12
++																						"Pushes all of your files together at the top of your storage\n"
++																						"and frees up large blocks of space for use",
++
 +                            "HUD_IRC-Client",           11,      4000,   2,      1,      "IRC CLIENT V1.0\n"
 =294 5
 +							"IP_Lookup",				15,		500,	1,		1,  	"IP LOOKUP V1.0\n"
@@ -917,28 +924,28 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +							"RAM ( 128 GB )",			3,		35000,	0,		128,	"RAM ( 128 GB )\n\n"
 +                                                                                        "128 GB of RAM",
 +
-+							"Memory ( 1x8 GB )",		4,		3000,	0,		8,	"Memory ( 1x8 GB )\n\n"
++							"Storage ( 1x8 GB )",		4,		3000,	0,		8,	"Storage ( 1x8 GB )\n\n"
 +                                                                                        "8 GB of storage space",
 +
-+							"Memory ( 2x8 GB )",		4,		5500,	0,		16,	"Memory ( 2x8 GB )\n\n"
++							"Storage ( 2x8 GB )",		4,		5500,	0,		16,	"Storage ( 2x8 GB )\n\n"
 +                                                                                        "16 GB of storage space",
 +
-+							"Memory ( 3x8 GB )",		4,		8000,	0,		24,	"Memory ( 3x8 GB )\n\n"
++							"Storage ( 3x8 GB )",		4,		8000,	0,		24,	"Storage ( 3x8 GB )\n\n"
 +                                                                                        "24 GB of storage space",
 +
-+							"Memory ( 4x8 GB )",		4,		11000,	0,		32,	"Memory ( 4x8 GB )\n\n"
++							"Storage ( 4x8 GB )",		4,		11000,	0,		32,	"Storage ( 4x8 GB )\n\n"
 +                                                                                        "32 GB of storage space",
 +
-+							"Memory ( 6x8 GB )",		4,		15000,	0,		48,	"Memory ( 6x8 GB )\n\n"
++							"Storage ( 6x8 GB )",		4,		15000,	0,		48,	"Storage ( 6x8 GB )\n\n"
 +                                                                                        "48 GB of storage space",
 +
-+							"Memory ( 8x8 GB )",		4,		20000,	0,		64,	"Memory ( 8x8 GB )\n\n"
++							"Storage ( 8x8 GB )",		4,		20000,	0,		64,	"Storage ( 8x8 GB )\n\n"
 +                                                                                        "64 GB of storage space",
 +
-+							"Memory ( 12x8 GB )",		4,		27500,	0,		96,	"Memory ( 12x8 GB )\n\n"
++							"Storage ( 12x8 GB )",		4,		27500,	0,		96,	"Storage ( 12x8 GB )\n\n"
 +                                                                                        "96 GB of storage space",
 +
-+							"Memory ( 16x8 GB )",		4,		35000,	0,		128,	"Memory ( 16x8 GB )\n\n"
++							"Storage ( 16x8 GB )",		4,		35000,	0,		128,	"Storage ( 16x8 GB )\n\n"
 +                                                                                        "128 GB of storage space",
 @@ 591 1 3 -
 +                                                                                        "This is a doomsday device that has saved many agents from jail in the past. Use it before the police arrive, and you get a new gateway with a new address. Your old address leads nowhere then.\n"
@@ -1084,11 +1091,11 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +
 +							"Liquid Nitrogen Cooling System",	7,		110000,	0,		160,	"LIQUID NITROGEN COOLING SYSTEM\n\n"
 +                                                                                        "This system will allow up to a sixty (60) percent speed increase via overclocking. Please refer to /hardware/liquidnitrogen.php in our research section for more information on this product.\n"
-+                                                                                        "This upgrade requires a liquid N2 manager SATAII upgrade.",
++                                                                                        "This upgrade requires a liquid N2 manager PCIe upgrade.",
 +
 +							"\"Frozen Hell\" Cooling System",	7,		250000,	0,		195,	"FROZEN HELL (R) COOLING SYSTEM\n\n"
 +                                                                                        "This system will allow up to a whooping ninty-five (95) percent speed increase via overclocking. Please refer to /hardware/frozenhell.php in our research section for more information on this product.\n"
-+                                                                                        "This upgrade requires an \"Ice Kami (R)\" SATAII upgrade",
++                                                                                        "This upgrade requires an \"Ice Kami (R)\" PCIe upgrade",
 +
 +							"q-Bit Receiver",			6,		80000,	0,		0,	"q-BIT RECEIVER\n\n"
 +                                                                                        "The most cutting edge technology for data transfer to date will allow you to quadruple your gateway's maximum bandwidth when used in conjunction with q-Bit modems.\n\n",
@@ -1139,7 +1146,7 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +const ComputerUpgrade *GetSoftwareUpgrade ( char const *name )
 @@ 614 1 1 GetHardwareUpgrade
 +std::string NewUnits ( char const *name )
-@@ 616 0 17 GetHardwareUpgrade
+@@ 616 0 18 GetHardwareUpgrade
 +
 +	static char const *const UNITS [] [2] = { { " Gq / s )", " Gbit/s )" }, { " Gq )", " GB )" }, { " Ghz )", " GHz )" } };
 +
@@ -1149,6 +1156,7 @@ result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 +		size_t const at = text.find ( UNITS [i] [0] );
 +		if ( at != std::string::npos ) text.replace ( at, strlen ( UNITS [i] [0] ), UNITS [i] [1] );
 +	}
++	if ( text.compare ( 0, 9, "Memory ( " ) == 0 ) text = "Storage ( " + text.substr ( 9 );		// Until 1.4
 +	return text;
 +
 +}

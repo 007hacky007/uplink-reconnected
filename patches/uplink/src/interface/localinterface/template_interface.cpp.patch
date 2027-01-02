@@ -1,9 +1,11 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/template_interface.cpp
 base-sha256 78ec0d29579faf4ccdb12aa6b7b031ee4a5991115e7ab6d8ec5a939b2d597af3
-result-sha256 03eb3e2b534a18bae7600594f2c14707079ae9fcfbe08407ef215e60ca6abdb0
+result-sha256 713220c315866e9a8f8a9a2b41d108fe47f952884a6070e6f534cddc1dc54117
 @@ 18 1 1 MemoryInterface::TitleClick
 +void MemoryInterface::TitleClick ( EclButton *button )
+@@ 30 1 1 MemoryInterface::Create
++		EclRegisterButton ( 449, 130, 188, 15, "STORAGE", "Remove the storage screen", "memory_title" );
 @@ 52 1 1 MemoryInterface::IsVisible
 +bool MemoryInterface::IsVisible () const
 @@ 59 1 1 MemoryInterface::ScreenID

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/game/scriptlibrary.cpp
 base-sha256 ccbd94c34fcbcb8cb3291174f9ce191a990d0c4407453f1f79b7e468747aea2f
-result-sha256 dcb85793e19f6d3da062798c2087bcc7e69a904831db32f024b13b0bc57b3c0d
+result-sha256 d3d1f9f0fe147ee19f4028c7d70daf80e6e297f79496c74accc15189ea240423
 @@ 6 0 4 -
 +
 +#include <sstream>
@@ -484,6 +484,8 @@ result-sha256 dcb85793e19f6d3da062798c2087bcc7e69a904831db32f024b13b0bc57b3c0d
 +		EclButton *prog = EclGetButton ( "downloadingUOS_prog" );
 @@ 1023 1 1 ScriptLibrary::Script40
 +		EclButton *current = EclGetButton ( "downloadingUOS_current" );
+@@ 1030 1 1 ScriptLibrary::Script40
++		else if ( progress < 25 )		current->SetCaption ( "Downloading Storage package" );
 @@ 1109 3 3 ScriptLibrary::Script41
 +					case 0		:		UplinkStrncpy ( caption, "Checking gateway HARDWARE : Trinity Ax086 2 GHz CPU...", sizeof ( caption ) );			break;
 +					case 1		:		UplinkStrncpy ( caption, "Checking gateway HARDWARE : K256 512 kbit/s modem...", sizeof ( caption ) );				break;

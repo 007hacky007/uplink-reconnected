@@ -148,7 +148,7 @@ void MedicalScreenInterface::Update ()
 	if ( found ) {
 		wanted = "";
 		if ( game->GetWorld ()->GetPerson ( record->getName () ) ) {
-			EclRegisterButton ( 30, 300, 128, 15, "Copy retina scan", "Copy the biometric file of this person into your memory, 2 GB", "retina_download" );
+			EclRegisterButton ( 30, 300, 128, 15, "Copy retina scan", "Copy the biometric file of this person into your storage, 2 GB", "retina_download" );
 			EclRegisterButtonCallback ( "retina_download", RetinaClick );
 		}
 	}

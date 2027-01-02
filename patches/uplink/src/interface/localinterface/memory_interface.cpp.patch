@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/memory_interface.cpp
 base-sha256 196c62747db4d668fe259db7124b372dead9b55ab85d44876c1df975e34da463
-result-sha256 fd94df1f0efbc089ed7a1db142658cb17349ab99f56bc8edd626131f9dc390c6
+result-sha256 b5972de1d42c652f607ea549e197f09aa10a9d361dfd1f9dd7fe572a4d0e9fed
 @@ 43 1 1 -
 +size_t MemoryInterface::previousnumfiles = 0;
 @@ 45 2 3 -
@@ -108,7 +108,8 @@ result-sha256 fd94df1f0efbc089ed7a1db142658cb17349ab99f56bc8edd626131f9dc390c6
 +		UplinkAssert (displayeddatabank);
 @@ 277 1 1 MemoryInterface::Create
 +		CreateBackground ( screenw - panelwidth - 3, paneltop, panelwidth, 50 + ( numrows * 10 ) + 3 );
-@@ 279 1 0 MemoryInterface::Create
+@@ 279 2 1 MemoryInterface::Create
++		EclRegisterButton ( screenw - panelwidth, paneltop + 3, panelwidth - 7, 15, "STORAGE", "Remove the storage screen", "memory_title" );
 @@ 283 2 0 MemoryInterface::Create
 @@ 292 2 1 MemoryInterface::Create
 +			EclRegisterButton ( screenw - panelwidth, paneltop + 50 + i * 10, panelwidth - 32, 10, "", name );
@@ -119,7 +120,7 @@ result-sha256 fd94df1f0efbc089ed7a1db142658cb17349ab99f56bc8edd626131f9dc390c6
 +    previousnumfiles = displayeddatabank->NumDataFiles() + 1;
 @@ 355 2 3 MemoryInterface::Update
 +		char caption [64];
-+		UplinkSnprintf ( caption, sizeof ( caption ), "Memory Capacity : %lu GB", displayeddatabank->GetSize () );
++		UplinkSnprintf ( caption, sizeof ( caption ), "Storage Capacity : %lu GB", displayeddatabank->GetSize () );
 +		EclGetButton ( "memory_capacity" )->SetCaption ( caption );
 @@ 358 1 1 MemoryInterface::Update
 +		if ( displayeddatabank->NumDataFiles () != previousnumfiles ) {

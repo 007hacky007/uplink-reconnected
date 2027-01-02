@@ -142,7 +142,7 @@ void DownlinkRecorder::Tick ( int n )
 					done = 0;
 					SgPlaySound ( "sounds/done.wav", false );
 				}
-				else says = "Your memory is full. Make room for 1 GB.";
+				else says = "Your storage is full. Make room for 1 GB.";
 			}
 		}
 		last = now;

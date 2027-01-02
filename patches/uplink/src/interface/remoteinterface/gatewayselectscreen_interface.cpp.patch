@@ -1,7 +1,7 @@
 uplink-patch 3
 file uplink/src/interface/remoteinterface/gatewayselectscreen_interface.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 7d1f04e284bfc4ac3eb68e656d36f96bde60d74b030da3f87cbc80143496f287
+result-sha256 03af4648c4e5d304302046244864141aa9601fd5296f34282fc3c5d0c5c8ec18
 @@ 1 0 417 -
 +
 +#include <stdio.h>
@@ -245,8 +245,8 @@ result-sha256 7d1f04e284bfc4ac3eb68e656d36f96bde60d74b030da3f87cbc80143496f287
 +	GatewayDef *gd = game->GetWorld ()->GetGatewayDef ( selected );
 =336 3 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
 +		char stats [128], more [128];
-+		sprintf ( stats, "Max CPUs : %lu\nMax Memory : %lu GB\nMax RAM slots : %lu", gd->maxcpus, gd->maxmemory * 8, gd->maxrams );
-+		sprintf ( more, "Max Security : %lu\nBandwidth : %lu Gbit/s\nSATA II : %lu", gd->maxsecurity, gd->bandwidth, gd->maxupgrades );
++		sprintf ( stats, "Max CPUs : %lu\nMax Storage : %lu GB\nMax RAM slots : %lu", gd->maxcpus, gd->maxmemory * 8, gd->maxrams );
++		sprintf ( more, "Max Security : %lu\nBandwidth : %lu Gbit/s\nPCIe : %lu", gd->maxsecurity, gd->bandwidth, gd->maxupgrades );
 +
 +		EclRegisterCaptionChange ( "changegateway_stats1", stats, 0 );
 +		EclRegisterCaptionChange ( "changegateway_stats2", more, 0 );
@@ -370,7 +370,7 @@ result-sha256 7d1f04e284bfc4ac3eb68e656d36f96bde60d74b030da3f87cbc80143496f287
 +	text << std::string ( "You have chosen to part exchange your current gateway for a " ) << newgateway->name << '.' << std::endl
 +		 << std::string ( "If you chose to proceed, the money will be deducted from your account and Uplink Corporation " )
 +		 << std::string ( "will prepare your new gateway. We will install identical hardware in your new gateway, and " )
-+		 << std::string ( "we will copy your memory banks from your current system to your new system." ) << std::endl << std::endl
++		 << std::string ( "we will copy your storage from your current system to your new system." ) << std::endl << std::endl
 +		 << std::string ( "This process will take around 24 hours. After this time, you will have to log off from the Net " )
 +		 << std::string ( "and log back in again. You will then be re-routed to your new gateway, and your old one will " )
 +		 << std::string ( "be immediately dismantled." ) << std::endl << std::endl;

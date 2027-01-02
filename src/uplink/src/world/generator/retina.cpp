@@ -203,11 +203,11 @@ void Retina::DownloadSample ( Person const *person )
 
 	if ( memory.ContainsData ( title.c_str () ) ) {
 		sample->Deleteme ( true );
-		create_msgbox ( "Error", "This sample is in your memory already" );
+		create_msgbox ( "Error", "This sample is in your storage already" );
 	}
 	else if ( !memory.insert ( sample ) ) {
 		sample->Deleteme ( true );
-		create_msgbox ( "Error", "Not enough free memory.\nA retina sample needs 2 GB" );
+		create_msgbox ( "Error", "Not enough free storage.\nA retina sample needs 2 GB" );
 	}
 	else create_msgbox ( "Success", ( "Copied " + title ).c_str () );
 

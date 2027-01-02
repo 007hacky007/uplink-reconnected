@@ -430,7 +430,7 @@ char const *BreakIn::MakeDecoy ()
 	file->SetContents ( DECOY );
 	if ( memory.insert ( file ) ) return NULL;
 	file->Deleteme ( true );
-	return "No room in memory";
+	return "No room in storage";
 
 }
 

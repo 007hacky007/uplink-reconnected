@@ -341,7 +341,7 @@ char const *Sniffers::Collect ( char const *ip, int system, std::string &login, 
 	data->SetDetails ( DATATYPE_DATA, size, 0, 0, 0, 1.0f, SOFTWARETYPE_NONE, ( contents + stamp ).c_str () );
 	if ( !memory.insert ( data ) ) {
 		data->Deleteme ( true );
-		return "Not enough free memory";
+		return "Not enough free storage";
 	}
 
 	{

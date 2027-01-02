@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/taskmanager.cpp
 base-sha256 3de4d4664de77019e52f34ea9080b2db7b132cc8778e4e553619420117c9ef26
-result-sha256 f4eb24b2a4f5ef1c56dda5a029431493e785800af7ad7994013ffa097643ef5c
+result-sha256 da93d09516c560cc852424665dec189ba9c580339dce86be67442148e8217d97
 @@ 5 0 1 -
 +#include "app/opengl_interface.h"
 @@ 9 0 1 -
@@ -133,7 +133,7 @@ result-sha256 f4eb24b2a4f5ef1c56dda5a029431493e785800af7ad7994013ffa097643ef5c
 +
 +		if ( ( program->compressed && program->size + program->compressed > gateway->freeram ) ||
 +			 ( !program->compressed && program->size / 2 + program->size % 2 > gateway->freeram ) ) {
-+			if ( !byitself ) create_msgbox ( "Error", "Could not initialise: Out of memory" );
++			if ( !byitself ) create_msgbox ( "Error", "Could not initialise: Not enough RAM" );
 +		return;
 +		}
 +

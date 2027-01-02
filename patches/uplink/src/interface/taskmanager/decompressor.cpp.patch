@@ -1,7 +1,7 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/decompressor.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 a45da216df99d892ea388c9ae94bee5c7ca36813f4ce8580da5fd33bdb4d5ba4
+result-sha256 4769218629bd71166c2a109a75af04d2c9162aa26e26a9f9cdcfb4dcda0caa02
 @@ 1 0 252 -
 =1 23 uplink/src/interface/taskmanager/decrypter.cpp
 +#include "interface/remoteinterface/remoteinterface.h"
@@ -140,7 +140,7 @@ result-sha256 a45da216df99d892ea388c9ae94bee5c7ca36813f4ce8580da5fd33bdb4d5ba4
 +							result->SetCompression ( 0 );
 +
 +							if ( source->FindValidPlacement ( result ) == (size_t) -1 )
-+								EclRegisterCaptionChange ( sprogress, "Error: Out of memory" );
++								EclRegisterCaptionChange ( sprogress, "Error: Out of storage" );
 +
 =274 2 uplink/src/interface/taskmanager/decrypter.cpp
 +								source->remove (sourceindex);

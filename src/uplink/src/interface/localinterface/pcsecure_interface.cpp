@@ -109,7 +109,7 @@ void PcSecureInterface::Click ( int index, char const *buttonname )
 	Data *file = Memory ().GetDataFile ( files [index] );
 	if ( !file ) return;
 	if ( BreakIn::VaultSize () == 0 )
-		create_msgbox ( "PC Secure", "You need PC_Vault in your memory for this." );
+		create_msgbox ( "PC Secure", "You need PC_Vault in your storage for this." );
 	else if ( !BreakIn::Protect ( file ) )
 		create_msgbox ( "PC Secure", "The vault is full. Take something out of it first." );
 	SetRows ();

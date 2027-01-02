@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/interface/taskmanager/tutorial.cpp
 base-sha256 ea99a09c0cff788143179dcdb53847465c37177cdf28f157ca857766a74f9abe
-result-sha256 0dc00cd8f35da186f8dff67271e256fd514d6433f744c81fb157c1875730b79b
+result-sha256 5b770b01639fe4ae32c1faf387a95f3edba926c6042510a57496622be6963545
 @@ 19 0 1 -
 +#include "game/scriptlibrary.h"
 @@ 55 1 1 Tutorial::CloseClick
@@ -94,13 +94,18 @@ result-sha256 0dc00cd8f35da186f8dff67271e256fd514d6433f744c81fb157c1875730b79b
 +										 "one of our offices. You'll dial into this Gateway\n"
 @@ 668 1 1 Tutorial::RunTutorial1
 +	else if ( part == 11 ) {			// Step 11
+@@ 671 1 1 Tutorial::RunTutorial1
++										 "It has a slow processor and very little storage.\n"
 @@ 677 1 1 Tutorial::RunTutorial1
 +	else if ( part == 12 ) {			// Step 12
+@@ 679 1 1 Tutorial::RunTutorial1
++		EclRegisterCaptionChange ( text, "Click on the flashing STORAGE button.", time_ms/3 );
 @@ 682 1 1 Tutorial::RunTutorial1
 +		EclSuperHighlight ( "hud_memory", 0 );
 @@ 686 1 1 Tutorial::RunTutorial1
 +	else if ( part == 13 ) {			// Step 13
-@@ 690 1 1 Tutorial::RunTutorial1
+@@ 689 2 2 Tutorial::RunTutorial1
++										 "in your storage.  At the moment you only have\n"
 +										 "this tutorial and a couple of file utilities.", time_ms );
 @@ 697 1 1 Tutorial::RunTutorial1
 +	else if ( part == 14 ) {			// Step 14
@@ -304,7 +309,7 @@ result-sha256 0dc00cd8f35da186f8dff67271e256fd514d6433f744c81fb157c1875730b79b
 +                                         "Breaker. The current price for this tool is\n"
 +                                         "1500 credits. Click 'purchase'.", time_ms );
 @@ 1215 1 1 Tutorial::RunTutorial2
-+                                         "your memory banks, and 1500c have been deducted.\n"
++                                         "your storage, and 1500c have been deducted.\n"
 @@ 1225 1 1 Tutorial::RunTutorial2
 +                                         "Test machine. Bypass the opening text screen.", time_ms );
 @@ 1234 1 1 Tutorial::RunTutorial2
@@ -366,6 +371,9 @@ result-sha256 0dc00cd8f35da186f8dff67271e256fd514d6433f744c81fb157c1875730b79b
 +        EclSuperHighlight ( bname, 0 );
 +        sprintf ( bname, "%s %d", "svb_fullincrease", row );
 +        EclSuperHighlight ( bname, 0 );
+@@ 1586 2 2 Tutorial::RunTutorial2
++                                         "to dump it into our storage. Bring up the\n"
++                                         "Storage screen.", time_ms );
 @@ 1589 1 1 Tutorial::RunTutorial2
 +        // Its row in the list of tasks, it was started last
 @@ 1591 1 8 Tutorial::RunTutorial2
@@ -377,7 +385,8 @@ result-sha256 0dc00cd8f35da186f8dff67271e256fd514d6433f744c81fb157c1875730b79b
 +        EclSuperUnHighlight ( bname );
 +
 +        EclSuperHighlight ( "hud_memory", 0 );
-@@ 1604 10 2 Tutorial::RunTutorial2
+@@ 1603 11 3 Tutorial::RunTutorial2
++        EclRegisterCaptionChange ( text, "Now click on a clear area of storage\n"
 +                                         "to dump the file in to. Make space\n"
 +                                         "if you don't have enough.", time_ms );
 @@ 1617 11 0 Tutorial::RunTutorial2
@@ -459,6 +468,8 @@ result-sha256 0dc00cd8f35da186f8dff67271e256fd514d6433f744c81fb157c1875730b79b
 +    else if ( part == 21 ) {			// Step 21
 @@ 1925 1 1 Tutorial::RunTutorial3
 +    else if ( part == 22 ) {			// Step 22
+@@ 1928 1 1 Tutorial::RunTutorial3
++                                         "more storage capacity or bandwidth,\n"
 @@ 1934 1 1 Tutorial::RunTutorial3
 +    else if ( part == 23 ) {			// Step 23
 @@ 1941 1 1 Tutorial::RunTutorial3

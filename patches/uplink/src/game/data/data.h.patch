@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/game/data/data.h
 base-sha256 9b31003feca90233caa58ec0795d21175b08603ecb468de8ac1dc48283ef5547
-result-sha256 c0e5992406a1340d672b17c2e9c190f83b5999c84570ecd14cd92fbe9267b4ae
+result-sha256 75d496f332ae397fb77df3ba0fcd0d5093544fda736060a8d6f1abc24e962925
 @@ 26 2 2 -
 +#define		WORLD_START_DATE				0, 0, 0, 24, 2, 2020	
 +#define		GAME_START_DATE					0, 0, 0, 24, 3, 2020	// ;)
@@ -322,7 +322,7 @@ result-sha256 c0e5992406a1340d672b17c2e9c190f83b5999c84570ecd14cd92fbe9267b4ae
 @@ 420 2 4 -
 +const ComputerUpgrade *GetSoftwareUpgrade ( char const *name );
 +const ComputerUpgrade *GetHardwareUpgrade ( char const *name );
-+std::string NewUnits ( char const *name );					// Of a part that was saved before version 1.4
++std::string NewUnits ( char const *name );					// Of a part that was saved by an older version
 +const ComputerUpgrade *GetGenericUpgrade ( char const *name );
 @@ 510 9 11 -
 +#define		IP_INTERNIC							"208.77.188.101"

@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/world/generator/plotgenerator.cpp
 base-sha256 2acb21d56e819e5b970f153d5948c8b8d6549dc8c416f62fe66992519628ff1f
-result-sha256 61e9c7665bda937fd91f261ffeb0ab52deec6237ee513232a85c30c56276fdd7
+result-sha256 6104bc009a66835913f53006ed0de658ac217c3f63079bfd31ab68c5176a21b1
 @@ 2 0 1 -
 +#include <sstream>
 @@ 12 0 10 -
@@ -1462,8 +1462,8 @@ result-sha256 61e9c7665bda937fd91f261ffeb0ab52deec6237ee513232a85c30c56276fdd7
 +	msg15->SetMainTitle ( "Uplink Laboratories" );
 +	msg15->SetSubTitle ( "Viewing Administarion Interface Manual - RAM Management" );
 +	msg15->SetTextMessage ( "Upon opening the panel for the first time, you will be greeted with information regarding "
-+						  "your memory \n"
-+						  "status. Due to the nature of the panel\'s ability in regards to memory management, it is "
++						  "your RAM \n"
++						  "status. Due to the nature of the panel\'s ability in regards to RAM management, it is "
 +						  "advised that \n"
 +						  "it is one of the first panels installed on a new system, as it will allow you to disable "
 +						  "system-intensive \n"
@@ -1473,7 +1473,7 @@ result-sha256 61e9c7665bda937fd91f261ffeb0ab52deec6237ee513232a85c30c56276fdd7
 +						  "from the panel, \n"
 +						  "freeing up resources. Please note that the administration panel itself cannot be "
 +						  "disabled.\n\n"
-+						  "Also note that due to the nature of HUD upgrades, most will continue to consume memory "
++						  "Also note that due to the nature of HUD upgrades, most will continue to consume RAM "
 +						  "simply by being \n"
 +						  "installed, but to a much lesser extent than if they were active. This also applies to "
 +						  "system kernel upgrades,\n"
@@ -3241,7 +3241,7 @@ result-sha256 61e9c7665bda937fd91f261ffeb0ab52deec6237ee513232a85c30c56276fdd7
 +           << "The target system is the Arunmor Internal Services System. You will need to first locate this computer. "
 +              "No doubt Arunmor will not be too pleased if they catch you on their system." << std::endl << std::endl
 +           << "You will find that we have sent you Version 1.0 of Revelation in an email. Once you are inside The "
-+              "Arunmor system, copy the program into their memory banks and disrupt all of their security systems. The "
++              "Arunmor system, copy the program into their storage and disrupt all of their security systems. The "
 +              "more security you disable, the better this product will operate. In order to activate the program you "
 +              "will need to enter a command prompt and run it from there." << std::endl << std::endl
 +           << "DO NOT ATTEMPT TO RUN REVELATION ON YOUR COMPUTER." << std::endl << std::endl

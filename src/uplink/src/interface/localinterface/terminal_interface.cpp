@@ -206,7 +206,7 @@ void TerminalInterface::Create ()
 		std::string const name = Name ( "gateway", i ), details = Name ( "details", i );
 		EclRegisterButton ( x, y, width, LINE - 2, " ", "Show the files of this gateway, or move the chosen file to it", name.c_str () );
 		EclRegisterButtonCallback ( name.c_str (), GatewayClick );
-		EclRegisterButton ( x, y + LINE - 4, width, BLOCK - LINE, " ", "Memory, tasks, and who was here in the last 30 days", details.c_str () );
+		EclRegisterButton ( x, y + LINE - 4, width, BLOCK - LINE, " ", "Storage, tasks, and who was here in the last 30 days", details.c_str () );
 		EclRegisterButtonCallbacks ( details.c_str (), text_draw, NULL, NULL, NULL );
 		y += BLOCK;
 	}

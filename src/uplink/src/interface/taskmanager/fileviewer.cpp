@@ -49,7 +49,7 @@ void FileViewer::CreateParts ()
 
 	int y = ROW;
 
-	AddPart ( "file", 0, 0, y, WIDTH, ROW + 2, "Select a file in your memory", "The file that is open" );
+	AddPart ( "file", 0, 0, y, WIDTH, ROW + 2, "Select a file in your storage", "The file that is open" );
 	EclRegisterButtonCallbacks ( PartName ( "file" ).c_str (), PanelDraw, NULL, NULL, NULL );
 	y += ROW + 2;
 
@@ -160,7 +160,7 @@ void FileViewer::SetTarget ( UplinkObject *uo, char const *uos, int uoi )
 	Player *player = game->GetWorld ()->GetPlayer ();
 	DataBank *bank = (DataBank *) uo;
 	if ( bank != &(player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->databank) && bank != &(player->GetGateway ( GATEWAYSTATUS_FILES )->databank) ) {
-		Say ( "Copy the file into your memory first" );
+		Say ( "Copy the file into your storage first" );
 		return;
 	}
 
@@ -199,7 +199,7 @@ void FileViewer::Tick ( int n )
 	bool const ours = source == &(player->GetGateway ( GATEWAYSTATUS_SOFTWARE )->databank) || source == &(player->GetGateway ( GATEWAYSTATUS_FILES )->databank);
 	Data *data = ours ? source->get ( sourceindex ) : NULL;
 	if ( !data || title != data->title ) {
-		Say ( "Select a file in your memory" );
+		Say ( "Select a file in your storage" );
 		return;
 	}
 

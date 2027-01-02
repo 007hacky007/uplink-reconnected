@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/hwsalesscreen_interface.cpp
 base-sha256 456d2a87823b4d05b8d9d97ba903df535897f5468e676d7cb4da914c434ba612
-result-sha256 c006a1e54332971525f478a97f87be1674609be8694f2d93849bc6d4d6d87d66
+result-sha256 cdcf9a15e8a1f7eadcb92f4c3d2554667908a84c681f730b7bc0dde97466590c
 @@ 36 0 1 -
 +#include "interface/scrollbox.h"
 @@ 37 0 1 -
@@ -125,13 +125,15 @@ result-sha256 c006a1e54332971525f478a97f87be1674609be8694f2d93849bc6d4d6d87d66
 +				return;
 +			}
 @@ 286 2 0 HWSalesScreenInterface::AcceptClick
+@@ 292 1 1 HWSalesScreenInterface::AcceptClick
++				EclRegisterCaptionChange ( "hwsales_details", "You cannot fit this amount of storage in your gateway." );
 @@ 303 2 0 HWSalesScreenInterface::AcceptClick
 @@ 314 3 3 HWSalesScreenInterface::AcceptClick
 +				DataBank *db = &gateway->databank;
 +				size_t alldatasize = 0;
 +				for ( size_t i = 0; i < db->GetDataSize (); i++ ) {
 @@ 323 1 1 HWSalesScreenInterface::AcceptClick
-+					EclRegisterCaptionChange ( "hwsales_details", "You cannot fit this security device in your gateway, you need at least 1 GB of free memory for the driver." );
++					EclRegisterCaptionChange ( "hwsales_details", "You cannot fit this security device in your gateway, you need at least 1 GB of free storage for the driver." );
 @@ 329 0 29 HWSalesScreenInterface::AcceptClick
 +
 +		//
@@ -147,7 +149,7 @@ result-sha256 c006a1e54332971525f478a97f87be1674609be8694f2d93849bc6d4d6d87d66
 +
 +			bool const replaces = strcmp ( sale->title, PHASED_ARRAY ) == 0 && gateway->IsHWInstalled ( TRACKING_DISH );
 +			if ( gateway->GetNumUpgrades () + ( replaces ? 0 : 1 ) > gd->maxupgrades ) {
-+				EclRegisterCaptionChange ( "hwsales_details", "You cannot fit this SATA II device in your gateway." );
++				EclRegisterCaptionChange ( "hwsales_details", "You cannot fit this PCIe device in your gateway." );
 +				return;
 +			}
 +
@@ -221,16 +223,17 @@ result-sha256 c006a1e54332971525f478a97f87be1674609be8694f2d93849bc6d4d6d87d66
 +		EclRegisterButton ( 80, 280, 32, 32, " ", "Show RAM chips", "hwsales_showmenu 3" );
 +		button_assignbitmaps ( "hwsales_showmenu 3", "upgrades/ram.png", "upgrades/ram_h.png", "upgrades/ram_c.png" );
 +		EclRegisterButton ( 117, 288, 100, 15, "RAM", " ", "hwsales_caption 3" );
-@@ 470 4 2 HWSalesScreenInterface::CreateMenu
+@@ 469 5 3 HWSalesScreenInterface::CreateMenu
++		EclRegisterButton ( 280, 180, 32, 32, " ", "Show Storage upgrades", "hwsales_showmenu 4" );
 +		button_assignbitmaps ( "hwsales_showmenu 4", "upgrades/memory.png", "upgrades/memory_h.png", "upgrades/memory_c.png" );
-+		EclRegisterButton ( 317, 188, 100, 15, "Memory", " ", "hwsales_caption 4" );
++		EclRegisterButton ( 317, 188, 100, 15, "Storage", " ", "hwsales_caption 4" );
 @@ 476 2 2 HWSalesScreenInterface::CreateMenu
 +		button_assignbitmaps ( "hwsales_showmenu 5", "upgrades/security.png", "upgrades/security_h.png", "upgrades/security_c.png" );
 +		EclRegisterButton ( 317, 238, 100, 15, "Security", " ", "hwsales_caption 5" );
 @@ 479 6 3 HWSalesScreenInterface::CreateMenu
 +		EclRegisterButton ( 280, 280, 32, 32, " ", "Show hardware upgrades", "hwsales_showmenu 6" );
 +		button_assignbitmaps ( "hwsales_showmenu 6", "upgrades/sata.png", "upgrades/sata_h.png", "upgrades/sata_c.png" );
-+		EclRegisterButton ( 317, 288, 100, 15, "SATA II", " ", "hwsales_caption 6" );
++		EclRegisterButton ( 317, 288, 100, 15, "PCIe", " ", "hwsales_caption 6" );
 @@ 487 2 2 HWSalesScreenInterface::CreateMenu
 +		button_assignbitmaps ( "hwsales_exit", "upgrades/exit.png", "upgrades/exit_h.png", "upgrades/exit_c.png" );
 +		EclRegisterButton ( 317, 328, 100, 15, "Exit", " ", "hwsales_exitcaption" );

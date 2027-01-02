@@ -321,7 +321,7 @@ void NewsEditScreenInterface::ShowFiles ()
 		}
 		std::string const caption = std::string ( "Submit " ) + file->title;
 		if ( !EclGetButton ( name.c_str () ) ) {
-			EclRegisterButton ( LEFT + 160 * i, EDITTOP + 45, 150, 15, caption.c_str (), "Publish this story from your memory", name.c_str () );
+			EclRegisterButton ( LEFT + 160 * i, EDITTOP + 45, 150, 15, caption.c_str (), "Publish this story from your storage", name.c_str () );
 			EclRegisterButtonCallback ( name.c_str (), SubmitClick );
 		}
 		else if ( caption != EclGetButton ( name.c_str () )->caption ) {
@@ -331,7 +331,7 @@ void NewsEditScreenInterface::ShowFiles ()
 	}
 
 	if ( ( files == 0 ) != ( shownfiles == 0 ) ) {
-		EclGetButton ( "newsedit_nofile" )->SetCaption ( files ? "" : "There is no story in your memory that you could submit." );
+		EclGetButton ( "newsedit_nofile" )->SetCaption ( files ? "" : "There is no story in your storage that you could submit." );
 		EclDirtyButton ( "newsedit_nofile" );
 	}
 	shownfiles = files;

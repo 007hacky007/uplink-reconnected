@@ -111,7 +111,7 @@ bool SdrTuner::Replace ( float version, bool byitself )
 	Gateway *gateway = game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE );
 	gateway->AdjustRAM ();
 	if ( RoomOf ( version ) > (int) gateway->freeram + RoomOf ( running->version ) ) {
-		if ( !byitself ) create_msgbox ( "Error", "Could not initialise: Out of memory" );
+		if ( !byitself ) create_msgbox ( "Error", "Could not initialise: Not enough RAM" );
 		return false;
 	}
 	SvbRemoveTask ( running );

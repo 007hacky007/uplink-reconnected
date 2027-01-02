@@ -1012,7 +1012,7 @@ int Satellites::CheckKey ( int slot, Data const *file ) const
 std::string Satellites::OldKey ( int slot ) const
 {
 
-	return "This command key is no longer valid. " + ( KeyPlace ( slot ) == Comp ( slot ) ? std::string ( "The new one is kept in the memory of this satellite." ) :
+	return "This command key is no longer valid. " + ( KeyPlace ( slot ) == Comp ( slot ) ? std::string ( "The new one is kept in the storage of this satellite." ) :
 		   std::string ( Comp ( slot )->companyname ) + " keeps the new one on their internal server. It changes every 14 days, and when they notice a visit." );
 
 }
@@ -1066,7 +1066,7 @@ std::string Satellites::NeedsKey ( int slot ) const
 
 	if ( KeyAccepted ( slot ) ) return "";
 	if ( keyslot == slot && keyline == Me ()->GetConnection ()->bounceid && InControl ( slot ) ) return OldKey ( slot );		// It was changed in the meantime
-	return "Command key needed. Select it under Key. " + ( KeyPlace ( slot ) == Comp ( slot ) ? "It is kept in the memory of this satellite." : std::string ( Comp ( slot )->companyname ) + " keeps it on their internal server." );
+	return "Command key needed. Select it under Key. " + ( KeyPlace ( slot ) == Comp ( slot ) ? "It is kept in the storage of this satellite." : std::string ( Comp ( slot )->companyname ) + " keeps it on their internal server." );
 
 }
 
@@ -1196,7 +1196,7 @@ void Satellites::UpdateCamera ()
 	file->SetContents ( contents.str ().c_str () );
 	if ( !Me ()->GetGateway ( GATEWAYSTATUS_FILES )->databank.insert ( file ) ) {
 		file->Deleteme ( true );
-		camerasays = "Your memory is full. The picture waits here.";
+		camerasays = "Your storage is full. The picture waits here.";
 		return;
 	}
 	camerasays = std::string ( "Saved as " ) + file->title;
@@ -1861,7 +1861,7 @@ void GenerateSatelliteScreens ( Computer *comp )
 
 	comp->AddComputerScreen ( Login ( title, 1, kind == Satellites::SPY ? 90 : 50 ), 0 );
 	comp->AddComputerScreen ( Page ( title, "Satellite control", SCREEN_SATELLITESCREEN, -1 ), 1 );
-	comp->AddComputerScreen ( Page ( title, "Memory", SCREEN_FILESERVERSCREEN, 1 ), 2 );
+	comp->AddComputerScreen ( Page ( title, "Storage", SCREEN_FILESERVERSCREEN, 1 ), 2 );
 	comp->AddComputerScreen ( Logs ( title, 1 ), 3 );
 
 }

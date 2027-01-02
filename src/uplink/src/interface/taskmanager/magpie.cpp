@@ -129,7 +129,7 @@ void Magpie::Tick ( int n )
 			int const place = (int) Memory ()->FindValidPlacement ( file );
 			if ( place == -1 ) {
 				char text [64];
-				UplinkSnprintf ( text, sizeof ( text ), "Memory full, %d copied", copied );
+				UplinkSnprintf ( text, sizeof ( text ), "Storage full, %d copied", copied );
 				Stop ( text );
 				return;
 			}

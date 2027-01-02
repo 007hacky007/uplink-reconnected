@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/hud_interface.cpp
 base-sha256 4f664cc7c2f0035a173f89be6af962da5cd8c1ffd25b5f06cbb7cdcd3120acae
-result-sha256 c6e21ad268c122118bbe5f688fa9268d72c10ce9471dbafc9a389997f0f66f41
+result-sha256 819ab2c1d8f005094553b254bd37f169339ad506f45bfe0270eda2ec8dfb9901
 @@ 31 0 1 -
 +#include "interface/localinterface/keymapper_interface.h"
 @@ 41 0 1 -
@@ -525,7 +525,8 @@ result-sha256 c6e21ad268c122118bbe5f688fa9268d72c10ce9471dbafc9a389997f0f66f41
 +
 +		EclRegisterButton ( 60, screenh - 70, 24, 24, "Hardware", "Show the hardware installed in your gateway", "hud_hardware" );
 +		button_assignbitmaps ( "hud_hardware", "hud/hardware.png", "hud/hardware_h.png", "hud/hardware_c.png" );
-@@ 523 1 1 HUDInterface::Create
+@@ 522 2 2 HUDInterface::Create
++		EclRegisterButton ( 60, screenh - 42, 24, 24, "Storage", "Show your storage", "hud_memory" );
 +		button_assignbitmaps ( "hud_memory", "hud/memory.png", "hud/memory_h.png", "hud/memory_c.png" );
 @@ 526 2 2 HUDInterface::Create
 +		EclRegisterButton ( 60, screenh - 70, 24, 24, "Status", "Show your status in the World", "hud_status" );

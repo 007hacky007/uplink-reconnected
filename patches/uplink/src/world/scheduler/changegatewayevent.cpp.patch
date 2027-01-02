@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/scheduler/changegatewayevent.cpp
 base-sha256 68b77f46fce4327fec90eb1ee4e30aa5f3fed0bf308f3339231c7826de843eeb
-result-sha256 401bbd109cc9da910d05d1c00b58eb75e8f8f1f0d5033fb95d799b452b8605fb
+result-sha256 42b2a1b195de3ab6089df50829ff080f69fe3aa74de82f519c04500c855027fb
 @@ 2 0 1 -
 +#include "app/app.h"
 @@ 19 0 1 ChangeGatewayEvent::ChangeGatewayEvent
@@ -37,12 +37,14 @@ result-sha256 401bbd109cc9da910d05d1c00b58eb75e8f8f1f0d5033fb95d799b452b8605fb
 +
 @@ 48 1 1 ChangeGatewayEvent::Run
 +		game->GetWorld ()->GetPlayer ()->gateways.get ( gatewayaffected )->ExchangeGateway ( newgatewaydef );
-@@ 57 1 1 ChangeGatewayEvent::Run
+@@ 57 2 2 ChangeGatewayEvent::Run
 +	msg->SetBody ( "We have finished preparing your new gateway machine. We have installed "
-@@ 60 3 3 ChangeGatewayEvent::Run
++				   "identical hardware in this new gateway, and we have copied your storage "
+@@ 60 4 4 ChangeGatewayEvent::Run
 +				   "In order to complete the upgrade, you must now log out from Uplink. When "
 +				   "you next log back in to the system, your subnetwork settings will be updated "
 +				   "to automatically redirected to your new gateway system.\n\n"
++				   "We will then immediately dismantle your old system and wipe the storage "
 @@ 71 1 1 ChangeGatewayEvent::RunWarning
 +void ChangeGatewayEvent::GatewayRemoved ( int index )
 @@ 73 0 6 ChangeGatewayEvent::RunWarning

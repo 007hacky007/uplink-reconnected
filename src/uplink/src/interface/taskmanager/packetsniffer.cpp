@@ -156,7 +156,7 @@ void PacketSniffer::CreateParts ()
 	EclRegisterButtonCallbacks ( PartName ( "status" ).c_str (), PanelDraw, NULL, NULL, NULL );
 
 	if ( installed ) {
-		AddPart ( "collect", 0, WIDTH - 120, y, 60, 15, "Collect", "Copy the captured traffic into your memory" );
+		AddPart ( "collect", 0, WIDTH - 120, y, 60, 15, "Collect", "Copy the captured traffic into your storage" );
 		EclRegisterButtonCallback ( PartName ( "collect" ).c_str (), CollectClick );
 		AddPart ( "remove", 0, WIDTH - 60, y, 60, 15, "Remove", "Remove the sniffer and what it has captured" );
 		EclRegisterButtonCallback ( PartName ( "remove" ).c_str (), RemoveClick );
@@ -409,7 +409,7 @@ void PacketSniffer::Finish ()
 		int const waiting = post ? post->days : 0;
 		char const *problem = Posts ().Collect ( comp->ip, system, login, &total );
 		char text [64];
-		UplinkSnprintf ( text, sizeof ( text ), total > waiting ? "Now %d GB in one file" : "Copied to memory", total );
+		UplinkSnprintf ( text, sizeof ( text ), total > waiting ? "Now %d GB in one file" : "Copied to storage", total );
 		Say ( problem ? problem : text );
 		if ( !problem && !login.empty () ) {
 			AddLine ( login, 2 );

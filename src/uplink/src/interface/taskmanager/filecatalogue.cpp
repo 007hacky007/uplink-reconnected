@@ -499,7 +499,7 @@ void FileCatalogue::SetTarget ( UplinkObject *uo, char const *uos, int uoi )
 		}
 
 		if ( copiermemory > software->freeram ) {
-			SetFinish ( "Out of Memory." );
+			SetFinish ( "Not enough RAM." );
 			return;
 		}
 

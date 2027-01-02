@@ -325,7 +325,7 @@ void AdminInterface::DisplayGateways ( size_t first, size_t end )
 void AdminInterface::CreatePageOne ()
 {
 
-	EclRegisterButton ( screenw - panelwidth + 5, paneltop + 25, 80, 20, "Memory Usage", "", "admin_memtitle" );
+	EclRegisterButton ( screenw - panelwidth + 5, paneltop + 25, 80, 20, "RAM Usage", "", "admin_memtitle" );
 	EclRegisterButtonCallbacks ( "admin_memtitle", MiniTitleDraw, NULL, NULL, NULL );
 	EclRegisterButton ( screenw - panelwidth + 10, paneltop + 45, panelwidth - 5, 105,
 						"Total RAM:\nAvailable RAM:\nIn use by Core System:\nHUD:\nSecurity:\nCounter Measures:\nRunning Programs:", "", "admin_ramtitles" );

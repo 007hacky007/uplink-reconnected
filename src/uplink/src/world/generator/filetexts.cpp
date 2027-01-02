@@ -82,7 +82,7 @@ static char const *const LISTS [] = {
 	"STOCK\nTerminals: {n}\nCables, short: too many\nCables, long: none\nCoffee: see cables, long",
 	"INVITED FOR {w}\n{b}\n{a}\nThe lawyers of {p}, both of them\nNobody from the press",
 	"WHO CALLED\n{n} times: no name given\nTwice: the bank\nOnce: a journalist, call back never",
-	"HARDWARE TO THROW AWAY\nTwo monitors\nA modem of 9600 baud\nThe old gateway, wipe the memory first",
+	"HARDWARE TO THROW AWAY\nTwo monitors\nA modem of 9600 baud\nThe old gateway, wipe the storage first",
 	"SHIFTS\nMorning: {a}\nEvening: {a}\nNight: whoever loses",
 	"FOUND IN THE LIFT\nAn umbrella\nA badge of another company\nA disk without a label, now with {a}",
 	"RULES FOR THE LAB\n1. No food\n2. No guests\n3. No guests with food\n4. Ask {b} before rule {n}",

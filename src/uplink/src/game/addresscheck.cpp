@@ -2136,6 +2136,14 @@ static void PartsSteps ( std::string const &step )
 		game->GetWorld ()->scheduler.ScheduleEvent ( event );
 		return;
 	}
+	if ( step == "model" ) {									// A saved game asks with the name that it had until 1.4
+		static char const *const OLD = "Gateway ALPHA  /MEMORY ";
+		GatewayDef *model = game->GetWorld ()->GetGatewayDef ( OLD );
+		if ( model ) model->SetName ( "Gateway ALPHA  /STORAGE" );
+		GatewayDef const *found = game->GetWorld ()->GetGatewayDef ( OLD );
+		printf ( "Driver: check address model %s, %d x 8 GB\n", found ? found->name : "none", found ? (int) found->maxmemory : 0 );
+		return;
+	}
 	printf ( "Driver: check address parts " );
 	for ( size_t i = 0; i < gateway->hardware.size (); ++i ) if ( gateway->hardware.get (i) ) printf ( "%s, ", gateway->hardware.get (i)->getName () );
 	printf ( "%s: %d GHz, %d GB, %d Gbit/s, %d GB\n", gateway->modemtype, (int) gateway->GetCPUSpeed (), (int) gateway->GetRAMSize (), gateway->modemspeed, gateway->memorysize );

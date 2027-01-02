@@ -1296,7 +1296,7 @@ void Jobs::SendStory ( Mission const *mission )
 	message->SetTo ( "PLAYER" );
 	message->SetSubject ( "The story for the news" );
 	message->SetBody ( ( std::string ( "This is the story for the job you accepted:\n" ) + mission->description + "\n\n"
-						 "Copy it into the memory of your gateway. The editors' page finds it there.\n" ).c_str () );
+						 "Copy it into the storage of your gateway. The editors' page finds it there.\n" ).c_str () );
 	message->AttachData ( NewsDatabase::MakeFile ( mission->completionD, Fill ( PLANTED [index].headline, company ).c_str (),
 												   Fill ( PLANTED [index].details, company ).c_str () ) );
 	message->Send ();

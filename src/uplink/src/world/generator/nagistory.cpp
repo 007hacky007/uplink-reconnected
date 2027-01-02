@@ -215,7 +215,7 @@ void NagiStory::SendCompiler ()
 		   "Agent,\n\n"
 		   "Our people have given up on Nagi. Every build that we make crashes at the first call. One of them has noticed that the "
 		   "code looks for the kernel of a gateway. Our mainframe has none. You have one.\n\n"
-		   "We have attached a Library Compiler. Copy it into your memory, and make sure that nagicore.cpp, nagidata.cpp and "
+		   "We have attached a Library Compiler. Copy it into your storage, and make sure that nagicore.cpp, nagidata.cpp and "
 		   "nagispec.cpp are there as well. Then start it and click on one of the three files. If you did not keep your copies, the "
 		   "originals should still be where you have found them.\n\n"
 		   "20000c are on your account for the trouble. We would like to know what happens.\n\n"

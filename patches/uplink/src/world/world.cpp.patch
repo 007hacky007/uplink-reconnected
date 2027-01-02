@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/world.cpp
 base-sha256 e1962905c792663a03a5610f59a0c9e0c2021c3da1387c8980a13783a0d5e482
-result-sha256 e9e467c31bb0056a465ff20dcf93fa52459de5c8182d0ab884e7cee1fb7e2acf
+result-sha256 5b78f8c46ecf2db36c27b5f48d3fb900ec2217568c38cd8bdee3bc0858c627bd
 @@ 8 1 5 -
 +#include <sstream>
 +
@@ -306,8 +306,12 @@ result-sha256 e9e467c31bb0056a465ff20dcf93fa52459de5c8182d0ab884e7cee1fb7e2acf
 +				if ( difference == 0 ) {
 +					delete [] trimmed;
 +					return gatewaydefs.get (i);
-@@ 367 1 2 World::GetGatewayDef
+@@ 367 1 6 World::GetGatewayDef
 +		delete [] trimmed;
++
++		// Saved games until 1.4 have the old name of this model
++
++		if ( strncmp ( name, "Gateway ALPHA  /MEMORY", 22 ) == 0 ) return GetGatewayDef ( "Gateway ALPHA  /STORAGE" );
 +
 @@ 374 1 1 World::GetPlayer
 +void World::UpdateComputerIndex ( Computer *computer )
