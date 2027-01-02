@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/player.cpp
 base-sha256 21ed324c0831fb7124a2d132eda1afd593bfe85d23b99f972f882b3d320a527d
-result-sha256 37a374a35c669a6fcfd28587e73ef8d1872a0f58e000848eb42b02b04ee67d1b
+result-sha256 0350efcb7ebd99e4a700d3ccb8af4f8162c98174573a31949f04c5f069ebd061
 @@ 4 0 1 -
 +#include "eclipse.h"
 @@ 5 0 1 -
@@ -10,8 +10,9 @@ result-sha256 37a374a35c669a6fcfd28587e73ef8d1872a0f58e000848eb42b02b04ee67d1b
 +#include "interface/localinterface/todo_interface.h"
 @@ 17 0 1 -
 +#include "game/diary.h"
-@@ 20 0 1 -
+@@ 20 0 2 -
 +#include "world/note.h"
++#include "world/computer/bankaccount.h"
 @@ 23 0 4 -
 +#include <algorithm>
 +#include "world/generator/satellites.h"
@@ -209,20 +210,38 @@ result-sha256 37a374a35c669a6fcfd28587e73ef8d1872a0f58e000848eb42b02b04ee67d1b
 +int Player::SharesPricePaid ( char *companyname ) const
 @@ 108 1 1 Player::SharesPricePaid
 +	char *stringdata = shares.find ( companyname );
-@@ 113 8 3 Player::SharesPricePaid
+@@ 113 1 3 Player::SharesPricePaid
 +	int value;
 +	sscanf ( stringdata, "%*d %d", &value );
 +	return value;
+@@ 115 4 17 Player::SharesPricePaid
++}
++
++bool Player::CanPay ( int cost, char const **why ) const
++{
++
++	if ( GetCurrentBalance () >= cost ) return true;
++	if ( !why ) return false;
++
++	*why = GetBalance () >= cost ? "None of your accounts has enough credits alone. Transfer some first." : "You do not have enough credits.";
++	for ( size_t i = 0; i < accounts.size (); ++i ) {
++
++		char ip [SIZE_VLOCATION_IP];
++		char accno [16];
++		sscanf ( accounts.get (i), "%23s %15s", ip, accno );
++
++		BankAccount const *account = BankAccount::GetAccount ( ip, accno );
++		if ( account && account->balance >= cost ) *why = "Your current account does not have enough credits. Choose another account first.";
+@@ 121 0 1 Player::SharesPricePaid
++	return false;
 @@ 126 0 2 Player::TradeShares
 +
 +	if ( companyname && howmany != 0 ) {
 @@ 133 1 2 Player::TradeShares
 +		char *stringdata = shares.find ( companyname );
 +			int cost = howmany * company->GetSharePrice ();
-@@ 135 0 3 Player::TradeShares
-+		int balance = GetCurrentBalance ();
-+
-+		if ( howmany > 0 && cost > balance ) return;			// You can't afford this
+@@ 135 0 1 Player::TradeShares
++		if ( howmany > 0 && !CanPay ( cost ) ) return;			// You can't afford this
 @@ 140 1 4 Player::TradeShares
 +				size_t newentrysize = 16;
 +				char *newentry = new char [newentrysize];

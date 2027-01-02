@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/sharesviewscreen_interface.cpp
 base-sha256 3bdafeb1e704786eca0fa39d9e03fec74ed84ae7bb8c8416496f470a153c6949
-result-sha256 06e6e25502e23ddd2abb53524ded1c7728d855e9b1278df4f719b1fef6fe6821
+result-sha256 2d2e3e33b69e5f2b4660b20ac5a7679f019108e505d9affc3478d2e0e6d2273f
 @@ 49 1 1 SharesViewScreenInterface::EscapeKeyPressed
 +    EclButton *button = EclGetButton (closename);
 @@ 57 1 1 SharesViewScreenInterface::DrawPriceGraph
@@ -10,6 +10,14 @@ result-sha256 06e6e25502e23ddd2abb53524ded1c7728d855e9b1278df4f719b1fef6fe6821
 +void SharesViewScreenInterface::DrawProfit ( EclButton *button, bool highlighted, bool clicked )
 @@ 128 1 1 SharesViewScreenInterface::BuyClick
 +void SharesViewScreenInterface::BuyClick ( EclButton *button )
+@@ 136 1 7 SharesViewScreenInterface::BuyClick
++		Company *company = game->GetWorld ()->GetCompany ( thisint->companyname );
++		UplinkAssert (company);
++		char const *why;
++		if ( game->GetWorld ()->GetPlayer ()->CanPay ( 10 * company->GetSharePrice (), &why ) )
++			game->GetWorld ()->GetPlayer ()->TradeShares ( thisint->companyname, 10 );
++		else
++			create_msgbox ( "Shares", why );
 @@ 144 1 1 SharesViewScreenInterface::SellClick
 +void SharesViewScreenInterface::SellClick ( EclButton *button )
 @@ 160 1 1 SharesViewScreenInterface::CloseClick

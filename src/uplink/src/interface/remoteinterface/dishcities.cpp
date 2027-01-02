@@ -106,7 +106,8 @@ void DishCities::RowClick ( EclButton *button )
 		return;
 	}
 
-	if ( game->GetWorld ()->GetPlayer ()->GetBalance () < DISH_MOVE_PRICE )	create_msgbox ( "Dish", "You cannot afford the move." );
+	char const *why;
+	if ( !game->GetWorld ()->GetPlayer ()->CanPay ( DISH_MOVE_PRICE, &why ) )	create_msgbox ( "Dish", why );
 	else if ( !satellites.MoveDish ( city ) )								create_msgbox ( "Dish", "It stands there already, or it is on its way." );
 	else {
 		BackClick ( NULL );

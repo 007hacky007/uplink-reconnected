@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/swsalesscreen_interface.cpp
 base-sha256 4392e2449b2b767aabc9ab78c881dfafb1fdb4f2a301e2170d259c98a970b294
-result-sha256 890c5dff9328576ee678723b379ffdda7c1b1d50a9a46f0acebf2337ebba9f22
+result-sha256 dd89e9da36fdbe8fe99938a174fe746810d76a48dd02ed594d29f5d131ff3488
 @@ 36 0 1 -
 +#include "world/generator/breakin.h"
 @@ 50 1 1 SWSalesScreenInterface::ClickSWButton
@@ -31,6 +31,8 @@ result-sha256 890c5dff9328576ee678723b379ffdda7c1b1d50a9a46f0acebf2337ebba9f22
 @@ 102 1 2 SWSalesScreenInterface::DrawSWButton
 +		UplinkAssert ( sv );
 +
+@@ 121 1 1 SWSalesScreenInterface::DrawSWButton
++		bool hasmoney = game->GetWorld ()->GetPlayer ()->CanPay ( sv->cost );
 @@ 130 0 1 SWSalesScreenInterface::DrawSWButton
 +		char ram [32];
 @@ 133 2 8 SWSalesScreenInterface::DrawSWButton
@@ -106,13 +108,14 @@ result-sha256 890c5dff9328576ee678723b379ffdda7c1b1d50a9a46f0acebf2337ebba9f22
 +
 +	Gateway *gateway = game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_PURCHASES );
 +	UplinkAssert ( gateway );
-@@ 227 3 1 SWSalesScreenInterface::AcceptClick
-+		if ( game->GetWorld ()->GetPlayer ()->GetBalance () < sv->cost ) {
+@@ 227 3 2 SWSalesScreenInterface::AcceptClick
++		char const *why;
++		if ( !game->GetWorld ()->GetPlayer ()->CanPay ( sv->cost, &why ) ) {
 @@ 231 3 1 SWSalesScreenInterface::AcceptClick
 +			// Not enough money
 @@ 235 1 2 SWSalesScreenInterface::AcceptClick
 +			SgPlaySound ( "sounds/failure.wav", true );
-+			EclRegisterCaptionChange ( "swsales_details", "You do not have enough credits to purchase this program." );
++			EclRegisterCaptionChange ( "swsales_details", why );
 @@ 237 1 2 SWSalesScreenInterface::AcceptClick
 +		}
 +		else {

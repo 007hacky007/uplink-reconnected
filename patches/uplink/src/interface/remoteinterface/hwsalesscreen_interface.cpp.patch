@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/hwsalesscreen_interface.cpp
 base-sha256 456d2a87823b4d05b8d9d97ba903df535897f5468e676d7cb4da914c434ba612
-result-sha256 a6b239073c9d3590c1e41fb7f0f33a923ca579a7b064521a17e34b17888a2475
+result-sha256 c006a1e54332971525f478a97f87be1674609be8694f2d93849bc6d4d6d87d66
 @@ 36 0 1 -
 +#include "interface/scrollbox.h"
 @@ 37 0 1 -
@@ -25,6 +25,8 @@ result-sha256 a6b239073c9d3590c1e41fb7f0f33a923ca579a7b064521a17e34b17888a2475
 +	sscanf ( button->name, "%*s %d", &index );
 @@ 141 1 1 HWSalesScreenInterface::DrawHWButton
 +	Sale *sale = thisint->items.get ( index );
+@@ 165 1 1 HWSalesScreenInterface::DrawHWButton
++		bool hasmoney = game->GetWorld ()->GetPlayer ()->CanPay ( sv->cost );
 @@ 174 2 5 HWSalesScreenInterface::DrawHWButton
 +
 +		int x = button->x;
@@ -70,7 +72,16 @@ result-sha256 a6b239073c9d3590c1e41fb7f0f33a923ca579a7b064521a17e34b17888a2475
 +			DishCities::Show ( NULL );
 +			return;
 +		}
-@@ 281 0 46 HWSalesScreenInterface::AcceptClick
+@@ 273 1 2 HWSalesScreenInterface::AcceptClick
++		char const *why;
++		if ( !game->GetWorld ()->GetPlayer ()->CanPay ( sv->cost, &why ) ) {
+@@ 275 1 1 HWSalesScreenInterface::AcceptClick
++			EclRegisterCaptionChange ( "hwsales_details", why );
+@@ 277 0 46 HWSalesScreenInterface::AcceptClick
++
++		}
++
++		//
 +		// Some processors need a patch of the system
 +		//
 +
@@ -113,10 +124,6 @@ result-sha256 a6b239073c9d3590c1e41fb7f0f33a923ca579a7b064521a17e34b17888a2475
 +				EclRegisterCaptionChange ( "hwsales_details", "You do not have supporting hardware on your gateway for this upgrade." );
 +				return;
 +			}
-+
-+		}
-+
-+		//
 @@ 286 2 0 HWSalesScreenInterface::AcceptClick
 @@ 303 2 0 HWSalesScreenInterface::AcceptClick
 @@ 314 3 3 HWSalesScreenInterface::AcceptClick

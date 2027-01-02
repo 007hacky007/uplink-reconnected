@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/remoteinterface/gatewayselectscreen_interface.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 c9520efb37b3cb3ccc1366a8ca4a153e802fd93b9c35663186687203b1edbbb7
-@@ 1 0 411 -
+result-sha256 418c021478c10c44a0fcd4f298469649ae75063fa697fb56ad12b806c63fc83b
+@@ 1 0 410 -
 +
 +#include <stdio.h>
 +#include <string.h>
@@ -94,10 +94,8 @@ result-sha256 c9520efb37b3cb3ccc1366a8ca4a153e802fd93b9c35663186687203b1edbbb7
 +
 +	if ( thisint->exchange && current->curgatewaydef == gd )
 +		SetColour ( "CurrentText" );
-=98 1 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
-+		int balance = player->GetBalance ();
-+		SetColour ( balance > 0 && (size_t) balance >= price ? "DefaultText" : "DimmedText" );
-+	}
+=375 1 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
++		SetColour ( refund || player->CanPay ( (int) price ) ? "DefaultText" : "DimmedText" );
 =131 2 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
 +	sprintf ( cost, refund ? "-%uc" : "%uc", price );
 =134 2 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
@@ -132,7 +130,8 @@ result-sha256 c9520efb37b3cb3ccc1366a8ca4a153e802fd93b9c35663186687203b1edbbb7
 +	int refund;
 +	int const price = (int) thisint->GetGatewayPrice ( thisint->selected, refund );
 +
-+	if ( refund || game->GetWorld ()->GetPlayer ()->GetBalance () >= price ) {
++	char const *why;
++	if ( refund || game->GetWorld ()->GetPlayer ()->CanPay ( price, &why ) ) {
 +
 +		if ( thisint->exchange ) {
 =205 4 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
@@ -145,7 +144,7 @@ result-sha256 c9520efb37b3cb3ccc1366a8ca4a153e802fd93b9c35663186687203b1edbbb7
 +
 +	}
 =375 1 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
-+		create_msgbox ( "Error", "You do not have enough credits to buy this gateway." );
++		create_msgbox ( "Error", why );
 +
 +}
 +

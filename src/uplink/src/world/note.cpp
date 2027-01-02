@@ -47,6 +47,7 @@ void Note::SetTitle ( char const *newtitle )
 	delete [] title;
 	title = new char [strlen ( newtitle ) + 1];
 	strcpy ( title, newtitle );
+	Dirty ();
 
 }
 
@@ -58,6 +59,7 @@ void Note::SetBody ( char const *newbody )
 	delete [] body;
 	body = new char [strlen ( newbody ) + 1];
 	strcpy ( body, newbody );
+	Dirty ();
 
 }
 
@@ -66,6 +68,7 @@ void Note::SetDate ( Date const *newdate )
 
 	CrissCross::System::MutexHolder lock ( &m );
 	date.SetDate ( newdate );
+	Dirty ();
 
 }
 

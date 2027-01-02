@@ -354,7 +354,7 @@ void Satellites::PlaceDish ( int city, long ready )
 bool Satellites::MoveDish ( int city )
 {
 
-	if ( !DishLevel () || dishcity == CityName ( city ) || Me ()->GetBalance () < DISH_MOVE_PRICE ) return false;
+	if ( !DishLevel () || dishcity == CityName ( city ) || !Me ()->CanPay ( DISH_MOVE_PRICE ) ) return false;
 	Me ()->ChangeBalance ( -DISH_MOVE_PRICE, ( "Move of your dish to " + CityName ( city ) ).c_str () );
 	PlaceDish ( city, Now () + DISH_MOVE_SECONDS );
 	return true;
@@ -535,7 +535,7 @@ bool Satellites::RentPass ( int station, int slot, long when )
 
 	if ( station < 0 || station >= (int) stations.size () || slot < 0 || slot >= (int) satellites.size () || !Listed ( slot ) || !Comp ( slot ) ) return false;
 	Rent const *found = FindRent ( station, slot, when );
-	if ( ( found && found->paid ) || Me ()->GetBalance () < RENT_PRICE || !AddRent ( station, slot, when, true ) ) return false;
+	if ( ( found && found->paid ) || !Me ()->CanPay ( RENT_PRICE ) || !AddRent ( station, slot, when, true ) ) return false;
 
 	Me ()->ChangeBalance ( -RENT_PRICE, ( "Rent of ground station " + ReceiverName ( station ) ).c_str () );
 	Diary::Write ( "satellite", "rented " + Name ( slot ) + " at " + ReceiverName ( station ) );
