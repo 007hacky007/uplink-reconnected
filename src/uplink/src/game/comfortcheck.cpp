@@ -419,7 +419,8 @@ static void Backup ( std::string const &state, bool job )
 
 	generateRandomData ( comp );
 	if ( state == "emptied" || state == "mine" || state == "shrunk" || state == "both" ) backup->databank.Format ();
-	if ( state == "never" ) backup->databank.Forget ();						// Nobody has looked at them yet
+	if ( state == "never" || state == "unseen" ) backup->databank.Forget ();	// Nobody has looked at them yet
+	if ( state == "unseen" ) backup->databank.Format ();						// Wiped over the console of PC Force
 	if ( state == "mine" || state == "shrunk" || state == "both" ) Upload ( backup, "mine.dat" );
 	if ( state == "both" ) backup->databank.insert ( NewFile ( comp ) );
 	if ( state == "shrunk" ) {

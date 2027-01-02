@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/computer/databank.cpp
 base-sha256 742d73e0aaab45d16ce34f8c1d14748ddb6ac3fff2eec0d5d6bdeb4d39ebdffb
-result-sha256 32c0cb6abafd2f0654917e00bbd452d97e9b3adca5aca1112f6983ed89933802
+result-sha256 9e260445a132961d98763c474f04b2cd5faccaa43f93e961aa9582f24f71c860
 @@ 11 0 3 -
 +#include "game/game.h"
 +
@@ -48,7 +48,7 @@ result-sha256 32c0cb6abafd2f0654917e00bbd452d97e9b3adca5aca1112f6983ed89933802
 +	Dirty ();
 @@ 122 1 1 DataBank::PutData
 +void DataBank::setUsed ()
-@@ 125 1 71 DataBank::PutData
+@@ 125 1 73 DataBank::PutData
 +	CrissCross::System::MutexHolder lock ( &m );
 +	lastused.SetDate ( &(game->GetWorld ()->date) );
 +	Dirty ();
@@ -84,7 +84,9 @@ result-sha256 32c0cb6abafd2f0654917e00bbd452d97e9b3adca5aca1112f6983ed89933802
 +bool DataBank::HasOwnFiles () const
 +{
 +
-+	if ( generate ) return true;
++	// Files that nobody has looked at are made later, unless somebody has wiped them unseen
++
++	if ( generate ) return !formatted;
 +	for ( size_t i = 0; i < data.size (); ++i )
 +		if ( data.valid (i) && !data.get (i)->byplayer ) return true;
 +	return false;
