@@ -21,7 +21,7 @@ def pay(*money):
     return "".join(f"check comfort pay {thing}:{case}\n" for case in money for thing in THINGS)
 
 
-STATES = ["untouched", "emptied", "mine", "shrunk", "both", "never"]
+STATES = ["untouched", "emptied", "mine", "shrunk", "both", "never", "unseen"]
 GAMES = {
     "poor": "check comfort ready now\n" + pay("split", "debt", "none") + "check comfort pay software:parts\n",
     "rich": pay("enough") + "check comfort pay refund:debt\ncheck comfort note write\ncheck comfort note draft\n",
@@ -132,7 +132,7 @@ SAVED, LOST = 8, 7  # NEWS_TYPE_DELETEDBACKUP, NEWS_TYPE_COMPUTERDESTROYED
 
 
 @pytest.mark.parametrize("job", ["", " job"])
-@pytest.mark.parametrize("state, kind", [("untouched", SAVED), ("emptied", LOST), ("mine", LOST), ("shrunk", LOST), ("both", SAVED), ("never", SAVED)])
+@pytest.mark.parametrize("state, kind", [("untouched", SAVED), ("emptied", LOST), ("mine", LOST), ("shrunk", LOST), ("both", SAVED), ("never", SAVED), ("unseen", LOST)])
 def test_surviving_backup(run, state, kind, job):
     (line,) = told(run, "backup", f"backup {state}{job}:")
     assert line.startswith(f"type {kind}, {'names it' if kind == SAVED else 'no name'}") and line.endswith("new text")
