@@ -105,8 +105,10 @@ def loaded(tmp_path_factory):
         before = folder / f"{name} before"
         shutil.copytree(saved, before)
         with sqlite3.connect(before / USERS / "neo.db") as database:
+            tables = {table for (table,) in database.execute("SELECT name FROM sqlite_master")}
             for harm in filter(None, harms.splitlines()):
-                database.execute(harm)
+                if "news" in tables or not harm.startswith("UPDATE news"):  # a new world can have no news yet, and then no table for them
+                    database.execute(harm)
         # Once more after it was saved again
         return play(folder, name.replace(" ", "-"), ENTER + CHECK + LEAVE, before)
 
