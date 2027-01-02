@@ -171,7 +171,8 @@ def test_shop_has_all_rows():
     listed = text[text.index("SOFTWARE_UPGRADES [] = {"):text.index("int const NUM_STARTINGSOFTWAREUPGRADES")]
     names = re.findall(r'^\s*"([^"]+)",\s*\d+,\s*\d+,\s*\d+,\s*\d+,', listed.split("};")[0], re.MULTILINE)
     assert {name: names.count(name) for name in TARGET} == TARGET
-    assert len(names) == 149 + sum(len(costs) for _, _, costs, _ in SHOP) + sum(TARGET.values())
+    assert names.count("SYS_AnalyserLink") == 1
+    assert len(names) == 150 + sum(len(costs) for _, _, costs, _ in SHOP) + sum(TARGET.values())
 
 
 def test_only_the_dishes_are_about_satellites():
