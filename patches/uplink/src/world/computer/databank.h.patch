@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/computer/databank.h
 base-sha256 1cf6372e690d5e7c80fec801608f6b369fa6b301121ca713eb54623a329feb21
-result-sha256 b0688ecdd57eb51fab7609b643f451108aaa0c8deeb653532cfda90dd17614d3
+result-sha256 12e7e55a75388d802a3e7d10fab054d7c44483714680c2edfca7eb9f5378cddb
 @@ 16 0 1 -
 +#include "world/date.h"
 @@ 26 0 2 -
@@ -27,9 +27,10 @@ result-sha256 b0688ecdd57eb51fab7609b643f451108aaa0c8deeb653532cfda90dd17614d3
 @@ 59 2 2 -
 +	bool insert ( Data *newdata, size_t memoryindex = -1 );			// -1 = first free place.  Returns true if the data was inserted
 +	void Copy ( DataBank *to ) const;									// Copies all files
-@@ 62 1 3 -
+@@ 62 1 4 -
 +	void remove ( size_t memoryindex, bool keepfile = false );		// Removes the file from data as well, unless told to keep it
 +	void RemoveDataFile ( size_t dataindex, bool deletefile = true );	// Removes all references in memory as well
++	bool HasHidden () const;										// A file that was deleted, but that a sentry has kept
 +	void Restore ();												// Puts files without a place back into memory
 @@ 64 1 20 -
 +	size_t IsValidPlacement ( size_t datasize, size_t memoryindex ) const;	// 0 = yes, 1 = will overwrite, 2 = no

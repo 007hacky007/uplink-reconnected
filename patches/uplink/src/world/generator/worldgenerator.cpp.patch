@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/world/generator/worldgenerator.cpp
 base-sha256 fcfc653cdcfd169b248a8c5d3fd561eb2582f36857e491bea5b768bc063d844e
-result-sha256 d324632323d4d0be13b12cdbaaf02af43415f332caf8e4328d85bf2a2d3321b8
+result-sha256 081181ae46814de02864a461def0d7f0f8d8a2d479ff41dbf059e4c56ed68e1b
 @@ 8 0 1 -
 +#include <sstream>
 @@ 16 0 2 -
@@ -550,7 +550,7 @@ result-sha256 d324632323d4d0be13b12cdbaaf02af43415f332caf8e4328d85bf2a2d3321b8
 @@ 3792 1 1 WorldGenerator::UpdateSoftwareUpgrades
 +			Computer *comp = game->GetWorld ()->GetVLocation ( vls->get ( i ) )->GetComputer ();
 @@ 3794 10 2 WorldGenerator::UpdateSoftwareUpgrades
-+			if ( comp && !game->GetWorld ()->plotgenerator.doubles.Is ( comp->ip ) && !TheSatellites ().Any ( comp->ip ) && !comp->istargetable && strcmp ( comp->companyname, "Player" ) != 0 )
++			if ( comp && !game->GetWorld ()->plotgenerator.doubles.Is ( comp->ip ) && !TheSatellites ().Any ( comp->ip ) && !comp->istargetable && comp->TYPE != COMPUTER_TYPE_LOCALMACHINE )
 +				indexes.insert ( i );
 @@ 3806 1 0 WorldGenerator::UpdateSoftwareUpgrades
 @@ 3808 1 1 WorldGenerator::UpdateSoftwareUpgrades

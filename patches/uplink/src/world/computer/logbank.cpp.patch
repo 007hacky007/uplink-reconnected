@@ -1,9 +1,10 @@
 uplink-patch 1
 file uplink/src/world/computer/logbank.cpp
 base-sha256 07a7b738d0d722b456170e6527e1123e28bb475252e397ea36ecb471fee64c8a
-result-sha256 37039c065b9df62fd8f378de8094f1cb0c7b997dcfbdff8f4c0eb3a004810746
-@@ 2 1 4 -
+result-sha256 d99f1833afbaacf8d8789c173cdee1ffbbf8fb7ebbf0296e9d2e94b04d1fadd7
+@@ 2 1 5 -
 +#include <algorithm>
++#include <set>
 +#include <sstream>
 +#include <string>
 +#include <vector>
@@ -65,7 +66,7 @@ result-sha256 37039c065b9df62fd8f378de8094f1cb0c7b997dcfbdff8f4c0eb3a004810746
 +		logs.remove (index);
 @@ 110 1 1 LogBank::TraceLog
 +	}
-@@ 112 7 252 LogBank::TraceLog
+@@ 112 7 251 LogBank::TraceLog
 +	InsertItem ( (DArray <UplinkObject *> *) &logs, index, log, this );
 +
 +}
@@ -231,9 +232,9 @@ result-sha256 37039c065b9df62fd8f378de8094f1cb0c7b997dcfbdff8f4c0eb3a004810746
 +
 +	bool forreal = !companysize && !lan;
 +
-+	BTree <char const *> done;
++	// Two logs can point at each other, so each is followed only once
 +
-+	done.insert ( first_ip, NULL );
++	std::set <AccessLog const *> done;
 +
 +	Date lowerdate;
 +	Date upperdate;
@@ -284,8 +285,7 @@ result-sha256 37039c065b9df62fd8f378de8094f1cb0c7b997dcfbdff8f4c0eb3a004810746
 +
 +		char *local_ip = log->fromip;
 +
-+		if ( done.find ( local_ip ) ) continue;
-+		done.insert ( local_ip, NULL );
++		if ( !done.insert ( log ).second ) continue;
 +
 +		int route = 0;
 +		if ( log->data2 ) sscanf ( log->data2, "%d", &route );

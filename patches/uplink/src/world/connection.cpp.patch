@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/connection.cpp
 base-sha256 d0f83b85565181b38294dad57e55d6f33017f4f5e8f885d8b7ddc977b5f342da
-result-sha256 6cd5839fa440e0dd6a5ce46d564984eef33a2102346dc570d090de490e27bc03
+result-sha256 73aa93ac9ae679807eb9e4b2affe69473941d7bdeb14c9ed7a4232c884fa1d48
 @@ 5 0 3 -
 +#include <algorithm>
 +#include <vector>
@@ -389,10 +389,11 @@ result-sha256 6cd5839fa440e0dd6a5ce46d564984eef33a2102346dc570d090de490e27bc03
 @@ 347 2 1 Connection::Disconnect
 +	comp->logbank.AddLog ( log1 );
 @@ 350 1 1 Connection::Disconnect
-+	// Its files come back
-@@ 352 2 3 Connection::Disconnect
++	// Its files come back, also those of a sentry that has been switched off in the meantime. Else nobody can delete them any more
+@@ 352 2 4 Connection::Disconnect
 +	if ( comp->TYPE == COMPUTER_TYPE_CENTRALMAINFRAME ||
-+		 comp->security.IsRunning_Audit () || comp->security.IsRunning_SAN () || comp->security.IsRunning_Sentry () )
++		 comp->security.IsRunning_Audit () || comp->security.IsRunning_SAN () || comp->security.IsRunning_Sentry () ||
++		 comp->databank.HasHidden () )
 +		comp->databank.Restore ();
 @@ 359 1 1 Connection::Disconnect
 +	if ( strcmp ( owner->name, "PLAYER" ) == 0 ) {

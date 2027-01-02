@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/contactscreen_interface.cpp
 base-sha256 277049a4dccd91aab785aa20b9295ddd16ae83a084d60cb6c059c2e4be75a0a0
-result-sha256 ee845458f5b9ac09415285c5c72b3e6409196afc65313f1fa71a4af6a2e0b7da
+result-sha256 9ab0b973d4728b54cd4af2ba932d29da714cb9fe4ff78c5119b3b870ac6e5847
 @@ 6 1 1 -
 +#include <sstream>
 @@ 11 0 2 -
@@ -142,7 +142,15 @@ result-sha256 ee845458f5b9ac09415285c5c72b3e6409196afc65313f1fa71a4af6a2e0b7da
 @@ 490 1 2 ContactScreenInterface::AskQuestion
 +							PutMessage ( 2, "You do have an excellent record. We'll give you the full" );
 +							PutMessage ( 0, "payment up front as long as the mission is completed within 24 hours." );
-@@ 510 0 10 ContactScreenInterface::AskQuestion
+@@ 510 0 18 ContactScreenInterface::AskQuestion
++					// Nobody is paid to find themselves, as on the page with the list
++
++					if ( thisint->mission->TYPE == MISSION_TRACEUSER && thisint->mission->completionC && strcmp ( thisint->mission->completionC, "PLAYER" ) == 0 ) {
++						PutMessage ( 2, "We cannot allow you to accept this mission," );
++						PutMessage ( 0, "on the specific instructions of the employer." );
++						break;
++					}
++
 +					// They may have learned something in the meantime
 +
 +					char const *const refusal = Relations::Refuses ( client );

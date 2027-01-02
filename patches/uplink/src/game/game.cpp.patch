@@ -1,9 +1,11 @@
 uplink-patch 1
 file uplink/src/game/game.cpp
 base-sha256 4cbe70db53e1d067391cd7a309b3139c6ec66ed188af7bdf6a4bba68e23f095b
-result-sha256 33de8ed5629ba24ecf5c5063c062877a7e92ea65a13bd3b14ce776bd9c247617
+result-sha256 b37ef8f1918b496336882f2013bc3889325b3e02568a768e0177292885dd75fc
 @@ 6 0 1 -
 +#include "vanbakel.h"
+@@ 17 0 1 -
++#include "game/activetime.h"
 @@ 28 0 1 -
 +#include "game/diary.h"
 @@ 31 0 3 -
@@ -101,7 +103,8 @@ result-sha256 33de8ed5629ba24ecf5c5063c062877a7e92ea65a13bd3b14ce776bd9c247617
 +	MissionGenerator::UpdateMissions ();
 @@ 159 0 1 Game::SetGameSpeed
 +	CrissCross::System::MutexHolder lock ( &m );
-@@ 160 0 1 Game::SetGameSpeed
+@@ 160 0 2 Game::SetGameSpeed
++	ActiveTime::SetPaused ( newspeed == GAMESPEED_PAUSED );
 +	Dirty ();
 @@ 173 1 1 Game::IsRunning
 +	return ( gamespeed > GAMESPEED_PAUSED && ui && world && view );

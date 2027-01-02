@@ -1,7 +1,9 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/voiceanalyser.cpp
 base-sha256 8e1b8b90d97851989ffec4cc7e44cc90cb9d75990ade85c2f5880c2f324aa8d0
-result-sha256 1d3a52d2d5e16461810918dbeb018d1a96892fe3837e140cf62d91f7db5bded3
+result-sha256 c6ffc7b99df06313a6cef177ec7f87bb96e96df3824edb1ec2cbb4a30312e6ed
+@@ 20 0 1 -
++#include "game/activetime.h"
 @@ 46 2 1 VoiceAnalyser::VoiceAnalyser
 +	memset ( sample, 0, sizeof ( sample ) );
 @@ 49 1 0 VoiceAnalyser::VoiceAnalyser
@@ -25,8 +27,9 @@ result-sha256 1d3a52d2d5e16461810918dbeb018d1a96892fe3837e140cf62d91f7db5bded3
 +	if ( thistask->status == VOICEANALYSER_STATUS_READY ) {
 @@ 131 1 1 VoiceAnalyser::PlayClick
 +		SgPlaySound ( filename, true );
-@@ 135 1 1 VoiceAnalyser::PlayClick
+@@ 135 2 2 VoiceAnalyser::PlayClick
 +        thistask->status = VOICEANALYSER_STATUS_REPRODUCING;
++		thistask->timesync = (int) ( ActiveTime::Now () + 8000 );
 @@ 158 1 1 VoiceAnalyser::PlayMouseMove
 +void VoiceAnalyser::PlayMouseMove ( EclButton *button )
 @@ 163 1 0 VoiceAnalyser::PlayMouseMove
@@ -87,10 +90,15 @@ result-sha256 1d3a52d2d5e16461810918dbeb018d1a96892fe3837e140cf62d91f7db5bded3
 +						status = VOICEANALYSER_STATUS_RECORDING;
 @@ 383 1 1 VoiceAnalyser::Tick
 +					status = VOICEANALYSER_STATUS_WAITING;
-@@ 392 1 1 VoiceAnalyser::Tick
+@@ 392 2 2 VoiceAnalyser::Tick
 +					status = VOICEANALYSER_STATUS_ANALYSING;
++					timesync = (int) ( ActiveTime::Now () + 5000 );
+@@ 404 1 1 VoiceAnalyser::Tick
++				if ( timesync > 0 && ActiveTime::Now () > timesync ) {
 @@ 408 1 1 VoiceAnalyser::Tick
 +					status = VOICEANALYSER_STATUS_READY;
+@@ 434 1 1 VoiceAnalyser::Tick
++				if ( timesync > 0 && ActiveTime::Now () > timesync ) {
 @@ 439 1 1 VoiceAnalyser::Tick
 +					status = VOICEANALYSER_STATUS_READY;
 @@ 471 1 1 VoiceAnalyser::Tick

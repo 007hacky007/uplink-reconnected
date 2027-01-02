@@ -41,6 +41,7 @@
 #include "world/computer/lanmonitor.h"
 #include "world/darwinia.h"
 #include "world/scheduler/eventscheduler.h"
+#include "world/generator/worldgenerator.h"
 #include "world/generator/plotgenerator.h"
 #include "interface/localinterface/connection_interface.h"
 #include "interface/localinterface/worldmap/worldmap_interface.h"
@@ -55,7 +56,10 @@
 #include "world/computer/computerhardware.h"
 
 #define protected public
+#include "interface/remoteinterface/contactscreen_interface.h"
 #include "interface/remoteinterface/dishcities.h"
+#include "interface/taskmanager/voiceanalyser.h"
+#include "game/activetime.h"
 #include "interface/remoteinterface/gatewayselectscreen_interface.h"
 #include "interface/remoteinterface/hwsalesscreen_interface.h"
 #include "interface/remoteinterface/sharesviewscreen_interface.h"
@@ -70,6 +74,7 @@
 #include "mainmenu/disavowed_interface.h"
 #include "interface/localinterface/localinterface.h"
 #include "interface/taskmanager/uplinktask.h"
+#include "world/computer/computerscreen/bbsscreen.h"
 #include "world/computer/computerscreen/logscreen.h"
 
 
@@ -1401,6 +1406,181 @@ static void Link ( std::string const &what, std::string const &value )
 }
 
 // ============================================================================
+// What players have reported, tried as they would do it
+
+
+static AccessLog *Bounced ( Computer *from, Computer *to, char const *name, char const *route )
+{
+
+	AccessLog *log = new AccessLog ();
+	log->SetProperties ( &(game->GetWorld ()->date), from->ip, name, LOG_SUSPICIOUS, LOG_TYPE_BOUNCE );
+	log->SetData1 ( to->ip );
+	log->SetData2 ( route );
+	return log;
+
+}
+
+static Mission *TraceJob ( char const *who )
+{
+
+	Person *hacker = strcmp ( who, "me" ) == 0 ? (Person *) Me () : game->GetWorld ()->GetPerson ( who );
+	Mission *mission = MissionGenerator::Generate_TraceHacker ( Server (), hacker, &(game->GetWorld ()->date), 1 );
+	if ( mission ) mission->SetAcceptRating ( 0 );
+	return mission;
+
+}
+
+static std::string Caption ( char const *title, char const *pattern )
+{
+
+	char name [64];
+	UplinkSnprintf ( name, sizeof ( name ), pattern, SvbLookupPID ( SvbGetTask ( title ) ) );
+	return EclGetButton ( name ) ? OneLine ( EclGetButton ( name )->caption ) : "no button";
+
+}
+
+static void Reports ( std::string const &what, std::string const &value )
+{
+
+	static int balance = 0;
+	static size_t mails = 0;
+
+	if ( what == "visitors" ) {									// Those who stand in invented logs
+		int own = 0;
+		for ( int i = 0; i < 4000; ++i ) {
+			Computer const *comp = WorldGenerator::GetRandomLocation ()->GetComputer ();
+			if ( comp && comp->TYPE == COMPUTER_TYPE_LOCALMACHINE ) ++own;
+		}
+		printf ( "Driver: check comfort report visitors %s\n", own ? "the player too" : "others only" );
+	}
+	else if ( what == "logs" ) {
+
+		// Two computers of two companies, each says that the hacker came from the other one. Also each by itself
+
+		std::vector <Company *> const &all = Companies ();
+		std::vector <Computer *> two;
+		for ( size_t i = 0; i < all.size () && two.size () < 2; ++i ) {
+			Computer *comp = game->GetWorld ()->GetComputer ( NameGenerator::GeneratePublicAccessServerName ( all [i]->name ) );
+			if ( comp ) two.push_back ( comp );
+		}
+		for ( int i = 0; i < 2; ++i ) {
+			two [i]->logbank.AddLog ( Bounced ( two [1 - i], two [1 - i], "PLAYER", "77" ) );
+			two [i]->logbank.AddLog ( Bounced ( two [i], two [i], "PLAYER", "78" ) );
+		}
+		int const begun = (int) EclGetAccurateTime ();
+		int const ratings [] = { 1, 5, 7, 10, 16 };
+		int found = 0;
+		for ( int r = 0; r < 5; ++r )
+			for ( int i = 0; i < 2; ++i ) {
+				LList <Computer *> *traced = two [i]->logbank.TraceLog ( two [i]->ip, NULL, ratings [r], NULL, NULL, false );
+				found += (int) traced->size ();
+				delete traced;
+				int size = 0;
+				bool lan = false;
+				delete two [i]->logbank.TraceLog ( two [i]->ip, NULL, ratings [r], &size, &lan );
+				two [i]->logbank.LeadsToPlayer ( two [i]->ip, &(game->GetWorld ()->date) );
+			}
+		for ( int day = 0; day < 30; ++day ) Day ();
+		printf ( "Driver: check comfort report logs answered, %d found, %s\n", found, (int) EclGetAccurateTime () - begun < 120000 ? "in time" : "slowly" );
+
+	}
+	else if ( what == "fast" ) {									// The clock itself
+		if ( value == "on" ) game->SetGameSpeed ( GAMESPEED_MEGAFAST );
+		else game->SetGameSpeed ( GAMESPEED_NORMAL );
+		printf ( "Driver: check comfort report fast %s\n", value.c_str () );
+	}
+	else if ( what == "mail" && value == "write" ) {
+
+		while ( Me ()->missions.size () ) Me ()->RemoveMission ( 0 );
+		char const *const name = game->GetWorld ()->GetPerson ( "Internal Services" ) ? "Internal Services" : WorldGenerator::GetRandomPerson ()->name;
+		Mission *mission = TraceJob ( name );
+		Uplink ()->RemoveMission ( Uplink ()->missions.find ( mission ) );
+		Me ()->GiveMission ( mission );
+		balance = AccountOf ( 0 )->balance;
+		mails = Me ()->messages.size ();
+		game->GetInterface ()->GetLocalInterface ()->RunScreen ( SCREEN_SENDMAIL );
+		EclGetButton ( "sendmail_to" )->SetCaption ( mission->contact );
+		EclGetButton ( "sendmail_subject" )->SetCaption ( "The name" );
+		EclGetButton ( "sendmail_body box" )->SetCaption ( ( std::string ( name ) + "\n\n" + mission->description ).c_str () );		// As the Reply button quotes it
+		printf ( "Driver: check comfort report mail written, %d job for %d\n", (int) Me ()->missions.size (), mission->payment );
+
+	}
+	else if ( what == "mail" ) {
+
+		for ( int i = 0; i < 3; ++i ) Day ();
+		int answers = 0;
+		for ( size_t i = mails; i < Me ()->messages.size (); ++i ) printf ( "Driver: check comfort report got %s: %s\n", Me ()->messages.get (i)->from, Me ()->messages.get (i)->GetSubject () );
+		for ( size_t i = mails; i < Me ()->messages.size (); ++i ) answers += strstr ( Me ()->messages.get (i)->GetSubject (), "ompleted" ) != NULL;
+		printf ( "Driver: check comfort report mail paid %d, %d answers, %d jobs\n", AccountOf ( 0 )->balance - balance, answers, (int) Me ()->missions.size () );
+
+	}
+	else if ( what == "myself" ) {
+
+		while ( Me ()->missions.size () ) Me ()->RemoveMission ( 0 );
+		Mission *mission = TraceJob ( "me" );
+		Computer *comp = game->GetWorld ()->GetComputer ( NAME_UPLINKINTERNALSERVICES );
+		Go ( comp->ip );
+		for ( size_t i = 0; i < comp->screens.size (); ++i )
+			if ( comp->screens.valid (i) && comp->screens.get (i)->GetOBJECTID () == OID_BBSSCREEN ) Remote ()->RunScreen ( ( (BBSScreen *) comp->screens.get (i) )->contactpage, comp );
+		ContactScreenInterface *contact = (ContactScreenInterface *) Remote ()->GetInterfaceScreen ();
+		contact->SetTYPE ( CONTACT_TYPE_MISSION );
+		contact->SetMission ( mission );
+		ContactScreenInterface::AskQuestion ( 6 );
+		std::string const said = contact->messagequeue.size () ? contact->messagequeue.get ( contact->messagequeue.size () - 1 ) : "nothing";
+		printf ( "Driver: check comfort report myself %s, still offered %s, %s\n", Me ()->missions.size () ? "accepted" : "refused", Uplink ()->missions.find ( mission ) == -1 ? "no" : "yes", OneLine ( said ).c_str () );
+		Leave ();
+
+	}
+	else if ( what == "tracker" ) {
+
+		if ( value == "begin" ) {
+			Own ( "Trace_Tracker", 4 );
+			Route ( Server (), 8 );
+			Me ()->GetConnection ()->BeginTrace ();
+			Tasks ()->RunSoftware ( "Trace_Tracker", 4 );
+			Tasks ()->SetTargetProgram ( -1 );
+		}
+		printf ( "Driver: check comfort report tracker %s: step %d, %s\n", value.c_str (), Me ()->GetConnection ()->traceprogress, Caption ( "Trace_Tracker", "tracetracker_display %d" ).c_str () );
+
+	}
+	else if ( what == "voice" ) {
+
+		if ( value == "begin" ) {
+			Own ( "Voice_Analyser", 1 );
+			Tasks ()->RunSoftware ( "Voice_Analyser", 1 );
+			Tasks ()->SetTargetProgram ( -1 );
+			VoiceAnalyser *task = (VoiceAnalyser *) SvbGetTask ( "Voice_Analyser" );
+			task->status = VOICEANALYSER_STATUS_ANALYSING;
+			task->timesync = ActiveTime::Now () + 5000;
+		}
+		VoiceAnalyser *task = (VoiceAnalyser *) SvbGetTask ( "Voice_Analyser" );
+		printf ( "Driver: check comfort report voice %s: %s\n", value.c_str (), task->status == VOICEANALYSER_STATUS_ANALYSING ? "busy" : "ready" );
+
+	}
+	else if ( what == "sentry" ) {
+
+		// The file is deleted while the Sentry runs, or after it. Then the Sentry is switched off before the player leaves, or not
+
+		Guard ( SECURITY_TYPE_SENTRY, true );
+		DataBank &bank = Server ()->databank;
+		Empty ( bank );
+		bank.insert ( NewFile ( "Wanted", DATATYPE_DATA, 2, 0, 0, 1, 0 ) );
+		Route ( Server (), 2 );
+		bank.remove ( 0, Server ()->security.IsRunning_Sentry () );					// As the File Deleter
+		int left = 0;
+		for ( size_t i = 0; i < bank.GetSize (); ++i ) left += bank.get (i) != NULL;
+		bool const hidden = left == 0 && bank.ContainsData ( "Wanted" );
+		if ( value == "off" ) Server ()->security.GetSystemType ( SECURITY_TYPE_SENTRY )->Disable ();
+		Leave ();
+		int shown = 0;
+		for ( size_t i = 0; i < bank.GetSize (); ++i ) shown += bank.get (i) != NULL;
+		printf ( "Driver: check comfort report sentry %s: %s, then %s, %s for the client\n", value.c_str (), hidden ? "hidden" : "gone", shown ? "can be seen" : "cannot be seen", bank.ContainsData ( "Wanted" ) ? "still there" : "gone" );
+
+	}
+
+}
+
+// ============================================================================
 
 
 void ComfortCheck ( char const *what, char const *step );
@@ -1419,6 +1599,7 @@ void ComfortCheck ( char const *what, char const *step )
 	else if ( name == "same" || name == "entries" || name == "refused" || name == "change" || name == "copier" || name == "show" || name == "state" )
 									Menus ( name, first );
 	else if ( name == "link" )		Link ( first, second );
+	else if ( name == "report" )	Reports ( first, second );
 	else if ( name == "banks" )		Banks ();
 	else if ( name == "answers" )	Answers ( first, atoi ( second.c_str () ) );
 	else if ( name == "backup" )	Backup ( first, second == "job" );

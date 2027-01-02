@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/computer/databank.cpp
 base-sha256 742d73e0aaab45d16ce34f8c1d14748ddb6ac3fff2eec0d5d6bdeb4d39ebdffb
-result-sha256 e77d162676faa1d8995f2cad720d86ce6bec21601561ba7627ac0ae14997e803
+result-sha256 32c0cb6abafd2f0654917e00bbd452d97e9b3adca5aca1112f6983ed89933802
 @@ 11 0 3 -
 +#include "game/game.h"
 +
@@ -196,10 +196,19 @@ result-sha256 e77d162676faa1d8995f2cad720d86ce6bec21601561ba7627ac0ae14997e803
 +
 +		if ( file && deletefile ) file->Deleteme ( true );
 @@ 177 1 1 DataBank::GetData
++bool DataBank::HasHidden () const
+@@ 180 2 3 DataBank::GetData
++	for ( size_t i = 0; i < data.size (); ++i )
++		if ( data.valid (i) && data.get (i) && data.get (i)->position == -1 ) return true;
++	return false;
+@@ 183 1 80 DataBank::GetData
++}
++
 +void DataBank::Restore ()
-@@ 180 2 1 DataBank::GetData
++{
++
 +	bool restored = false;
-@@ 183 1 73 DataBank::GetData
++
 +	for ( int i = 0; i < data.size (); ++i ) {
 +		if ( data.valid (i) ) {
 +
