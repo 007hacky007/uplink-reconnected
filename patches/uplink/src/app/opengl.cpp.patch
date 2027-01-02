@@ -1,12 +1,15 @@
 uplink-patch 1
 file uplink/src/app/opengl.cpp
 base-sha256 c67fe9d15e5bd45430a1300162b5e318cb6baf2853c1cf729bc5883c0f1f0f93
-result-sha256 b515aa02634be58cc9013321535c874e94f54991dd435169c331e9e851998263
+result-sha256 093a58bba69e47b9b0176ed525f9549f3dec8d9d5824de6c1f837942ef07ce99
+@@ 14 0 1 -
++#include <SDL/SDL.h>
 @@ 37 0 1 -
 +#include "interface/dropdownmenu.h"
 @@ 40 0 1 -
 +#include "interface/localinterface/connection_interface.h"
-@@ 41 0 2 -
+@@ 41 0 3 -
++#include "interface/localinterface/mapdrag.h"
 +#include "interface/localinterface/mission_interface.h"
 +#include "interface/localinterface/worldmap/worldmap_interface.h"
 @@ 45 0 2 -
@@ -463,7 +466,8 @@ result-sha256 b515aa02634be58cc9013321535c874e94f54991dd435169c331e9e851998263
 +		keyMods [key - GCI_KEY_CTRL] = false;
 +
 +	EclUnClickButton ();
-@@ 513 16 1 idle
+@@ 513 16 2 idle
++	MapDrag::NewFrame ();
 +	EclUpdateAllAnimations ();
 @@ 530 1 0 idle
 @@ 532 15 1 idle
@@ -473,9 +477,12 @@ result-sha256 b515aa02634be58cc9013321535c874e94f54991dd435169c331e9e851998263
 +			EclButton *button = EclGetButton ( name );
 +			if ( button ) button->MouseDown ();
 +		}
-@@ 559 4 1 mouse
+@@ 559 4 3 mouse
++		MapDrag::Press ( x, y );
++
 +		DropDownMenu::hideUnclicked ( x, y );
-@@ 569 1 0 mouse
+@@ 569 1 1 mouse
++		if ( MapDrag::Release () ) return;
 @@ 572 4 4 mouse
 +
 +		if ( name ) {
@@ -486,7 +493,7 @@ result-sha256 b515aa02634be58cc9013321535c874e94f54991dd435169c331e9e851998263
 +			if ( game->IsRunning () &&
 @@ 592 1 1 mouse
 +		if ( game->IsRunning () ) {
-@@ 594 2 59 mouse
+@@ 594 2 64 mouse
 +			if ( game->GetInterface ()->GetTaskManager ()->GetTargetProgram () ) {
 +
 +				// Put down any programs that are linked to the cursur
@@ -526,6 +533,11 @@ result-sha256 b515aa02634be58cc9013321535c874e94f54991dd435169c331e9e851998263
 +	}
 +	else if ( button == GCI_WHEEL_UP || button == GCI_WHEEL_DOWN ) {
 +
++		// A notch is a button that goes down and up again. Over a map it belongs to the map
++
++		int const step = state != GCI_DOWN ? 0 : button == GCI_WHEEL_UP ? 1 : -1;
++		if ( MapDrag::Wheel ( x, y, step, ( SDL_GetModState () & KMOD_SHIFT ) != 0 ) ) return;
++
 +		// The first scroll box to the right of the mouse
 +
 +		ScrollBox *found = NULL;
@@ -550,8 +562,13 @@ result-sha256 b515aa02634be58cc9013321535c874e94f54991dd435169c331e9e851998263
 +local void mousedraw ( EclButton *button, bool highlighted, bool clicked )
 @@ 644 1 1 passivemouse
 +		EclButton *mouse = EclGetButton ( "mouse" );
+@@ 655 0 2 passivemouse
++	if ( MapDrag::IsDragging () ) return;
++
 @@ 658 1 1 passivemouse
 +		EclButton *button = EclGetButton ( name );
+@@ 683 0 1 mousemove
++	MapDrag::Move ( x, y );
 @@ 697 1 1 mousemove
 +		EclButton *mouse = EclGetButton ( "mouse" );
 @@ 725 2 0 resize

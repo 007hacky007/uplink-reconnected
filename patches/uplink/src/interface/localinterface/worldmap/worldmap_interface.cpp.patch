@@ -1,12 +1,13 @@
 uplink-patch 2
 file uplink/src/interface/localinterface/worldmap/worldmap_interface.cpp
 base-sha256 820cc063deda547665c99d85c50f4c32a47b743d3e0719562743a619cd589140
-result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
+result-sha256 43d0cb502797764659cd72e10821258da4d6fbf1cb6d3f55d8827f4e29e29175
 @@ 31 0 1 -
 +#include "interface/localinterface/worldmap/satellitemap.h"
-@@ 34 1 2 -
+@@ 34 1 3 -
 +#include "interface/localinterface/connection_interface.h"
 +#include "interface/localinterface/keymapper_interface.h"
++#include "interface/localinterface/mapdrag.h"
 @@ 38 0 4 -
 +#include "world/generator/satellites.h"
 +#include "world/generator/numbergenerator.h"
@@ -157,15 +158,26 @@ result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 +
 +    }
 +
-+    // Draw all labels, from a display list until the map moves or has another number of them
++    // Draw all labels, from a display list until the map moves, has another number of them, or has found better places for them
 @@ 284 1 0 WorldMapInterface::DrawAllObjects
-@@ 286 1 21 WorldMapInterface::DrawAllObjects
-+    static size_t csum = (size_t) ( scrollX * mapWidth + scrollY * mapHeight ) + labels.used ();
+@@ 286 1 32 WorldMapInterface::DrawAllObjects
++    static float drawnx = -1, drawny = -1, drawnzoom = -1;
++    static size_t drawnlabels = 0;
++    static unsigned drawnplaces = 1;
 +
-+    if ( (size_t) ( scrollX * mapWidth + scrollY * mapHeight ) + labels.used () != csum ) {
++    unsigned places = 0;
++    if ( layout->IsLayoutComplete () )
++        for ( size_t p = 0; p < labels.size (); ++p )
++            if ( labels.valid (p) ) places = places * 31 + labels.get (p)->GetExtent ().x1 * 7 + labels.get (p)->GetExtent ().y1;
++
++    if ( places != drawnplaces || scrollX != drawnx || scrollY != drawny || zoom != drawnzoom || labels.used () != drawnlabels ) {
 +        if ( glIsList ( 1 ) )
 +            glDeleteLists ( 1, 1 );
-+        csum = (size_t) ( scrollX * mapWidth + scrollY * mapHeight ) + labels.used ();
++        drawnx = scrollX;
++        drawny = scrollY;
++        drawnzoom = zoom;
++        drawnlabels = labels.used ();
++        drawnplaces = places;
 +    }
 +
 +    if ( glIsList ( 1 ) ) {
@@ -175,12 +187,14 @@ result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 +
 +    glNewList ( 1, GL_COMPILE_AND_EXECUTE );
 +
-+    for ( size_t i = 0; i < labels.used (); ++i ) {
++    for ( size_t i = 0; i < labels.size (); ++i ) {
 +
 +        if ( !labels.valid (i) )
 +            continue;
 +
 +        WorldMapInterfaceLabel *object = labels.get (i);
+@@ 288 3 1 WorldMapInterface::DrawAllObjects
++        object->Draw ( scrollX * mapWidth, scrollY * mapHeight, zoom );
 @@ 294 11 1 WorldMapInterface::DrawAllObjects
 +    glEndList ();
 @@ 308 1 1 WorldMapInterface::DrawWorldMapSmall
@@ -343,6 +357,23 @@ result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 +	if ( screenh < screenw / 4 * 3 )				// A wide screen
 +		return screenh - 150;
 +
+@@ 891 0 16 WorldMapInterface::RemoveTempConnectionButton
++// Where a dot is when all of the map is shown. The names are laid out for that, whatever the zoom is
++
++int WorldMapInterface::WholeMapX ( int x )
++{
++
++    return (int) ( (float) x / VIRTUAL_WIDTH * GetLargeMapWidth () ) + GetLargeMapX1 () - 3;
++
++}
++
++int WorldMapInterface::WholeMapY ( int y )
++{
++
++    return (int) ( (float) y / VIRTUAL_HEIGHT * GetLargeMapHeight () ) + GetLargeMapY1 () - 3;
++
++}
++
 @@ 894 1 1 WorldMapInterface::RemoveTempConnectionButton
 +	EclButton *button = NULL;
 @@ 931 1 1 WorldMapInterface::ProgramLayoutEngine
@@ -352,25 +383,27 @@ result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 @@ 935 0 1 WorldMapInterface::ProgramLayoutEngine
 +        if ( TheSatellites ().SlotOf ( vl->ip ) != -1 ) continue;			// Those move, see SatelliteMap
 @@ 939 7 0 WorldMapInterface::ProgramLayoutEngine
-@@ 951 1 1 WorldMapInterface::ProgramLayoutEngine
-+        			    	      vl->computer, vl->ip, notDisplayed, false );
+@@ 949 3 1 WorldMapInterface::ProgramLayoutEngine
++            layout->AddLocation ( WholeMapX ( vl->x ), WholeMapY ( vl->y ), vl->computer, vl->ip, notDisplayed, false );
 @@ 953 3 0 WorldMapInterface::ProgramLayoutEngine
 @@ 985 1 1 WorldMapInterface::ProgramLayoutEngine
 +    for ( size_t j = 0; j < links.size (); ++j ) {
 @@ 987 1 1 WorldMapInterface::ProgramLayoutEngine
 +        VLocation *vl = game->GetWorld ()->GetVLocation ( links.get (j) );
-@@ 992 7 0 WorldMapInterface::ProgramLayoutEngine
-@@ 1004 3 0 WorldMapInterface::ProgramLayoutEngine
+@@ 992 3 0 WorldMapInterface::ProgramLayoutEngine
+@@ 996 3 1 WorldMapInterface::ProgramLayoutEngine
++            layout->AddLocation ( WholeMapX ( vl->x ), WholeMapY ( vl->y ), vl->computer, vl->ip );
+@@ 1000 7 0 WorldMapInterface::ProgramLayoutEngine
 @@ 1031 1 1 WorldMapInterface::ProgramLayoutEnginePartial
 +    for ( size_t i = 0; i < conn.size(); ++i) {
 @@ 1033 1 1 WorldMapInterface::ProgramLayoutEnginePartial
 +        VLocation *vl = game->GetWorld ()->GetVLocation ( conn.get (i) );
 @@ 1036 1 1 WorldMapInterface::ProgramLayoutEnginePartial
 +        if ( i != 0 && ( !vl->displayed || !player->HasLink ( vl->ip ) ) && TheSatellites ().SlotOf ( vl->ip ) == -1 ) {
-@@ 1038 7 0 WorldMapInterface::ProgramLayoutEnginePartial
-@@ 1048 1 1 WorldMapInterface::ProgramLayoutEnginePartial
-+        			    	      vl->computer, vl->ip, true, false );
-@@ 1050 3 0 WorldMapInterface::ProgramLayoutEnginePartial
+@@ 1038 3 0 WorldMapInterface::ProgramLayoutEnginePartial
+@@ 1042 3 1 WorldMapInterface::ProgramLayoutEnginePartial
++            layout->AddLocation ( WholeMapX ( vl->x ), WholeMapY ( vl->y ), vl->computer, vl->ip, true, false );
+@@ 1046 7 0 WorldMapInterface::ProgramLayoutEnginePartial
 @@ 1085 17 1 WorldMapInterface::SaveCurrentConnection
 +	game->GetWorld ()->GetPlayer ()->SaveConnection ();
 @@ 1108 1 1 WorldMapInterface::LoadConnection
@@ -433,30 +466,85 @@ result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 +    DeleteLListData ( &savedconnection );
 +    savedconnection.empty ();
 +
-@@ 1430 1 1 WorldMapInterface::ScrollX
+@@ 1408 1 1 WorldMapInterface::ScrollX
++void WorldMapInterface::PlaceButtons ()
+@@ 1411 1 1 WorldMapInterface::ScrollX
++    MapRectangle mapRect = GetLargeMapRect();
+@@ 1413 10 0 WorldMapInterface::ScrollX
+@@ 1426 1 1 WorldMapInterface::ScrollX
++    LList <char *> *links = &(game->GetWorld ()->GetPlayer ()->links);
+@@ 1428 1 1 WorldMapInterface::ScrollX
 +    for ( size_t i = 0; i < links->size (); ++i ) {
-@@ 1432 1 1 WorldMapInterface::ScrollX
+@@ 1430 3 1 WorldMapInterface::ScrollX
 +        VLocation *vl = game->GetWorld ()->GetVLocation ( links->get (i) );
+@@ 1435 1 0 WorldMapInterface::ScrollX
 @@ 1438 1 1 WorldMapInterface::ScrollX
 +        EclButton *button = EclGetButton ( name );
+@@ 1441 1 1 WorldMapInterface::ScrollX
++            button->y = GetScaledY ( vl->y, WORLDMAP_LARGE ) + y1 - 3;
+@@ 1443 1 1 WorldMapInterface::ScrollX
++
 @@ 1448 1 1 WorldMapInterface::ScrollX
 +	EclButton *button = NULL;
-@@ 1493 1 1 WorldMapInterface::ScrollY
-+    for ( size_t i = 0; i < links->size (); ++i ) {
-@@ 1495 1 1 WorldMapInterface::ScrollY
-+        VLocation *vl = game->GetWorld ()->GetVLocation ( links->get (i) );
-@@ 1501 1 1 WorldMapInterface::ScrollY
-+        EclButton *button = EclGetButton ( name );
-@@ 1511 1 1 WorldMapInterface::ScrollY
-+	EclButton *button = NULL;
-@@ 1566 1 1 WorldMapInterface::SetZoom
-+    for ( size_t i = 0; i < links->size (); ++i ) {
-@@ 1568 1 1 WorldMapInterface::SetZoom
-+        VLocation *vl = game->GetWorld ()->GetVLocation ( links->get (i) );
-@@ 1574 1 1 WorldMapInterface::SetZoom
-+        EclButton *button = EclGetButton ( name );
-@@ 1584 1 1 WorldMapInterface::SetZoom
-+	EclButton *button = NULL;
+@@ 1471 0 29 WorldMapInterface::ScrollY
++void WorldMapInterface::SetView ( float x, float y, float z )
++{
++
++    zoom = z;
++    if ( zoom < 1.0f ) zoom = 1.0f;
++    if ( zoom > MAXZOOM ) zoom = MAXZOOM;
++
++    float const window = 1.0f / zoom;
++
++    scrollX = x;
++    scrollY = y;
++    if ( scrollX + window > 1.0f ) scrollX = 1.0f - window;
++    if ( scrollY + window > 1.0f ) scrollY = 1.0f - window;
++    if ( scrollX < 0.0f ) scrollX = 0.0f;
++    if ( scrollY < 0.0f ) scrollY = 0.0f;
++
++    EclDirtyButton ( "worldmap_largemap" );
++    EclDirtyButton ( "worldmap_zoom" );
++    PlaceButtons ();
++
++}
++
++void WorldMapInterface::ScrollX ( float x )
++{
++
++    SetView ( scrollX + x, scrollY, zoom );
++
++}
++
+@@ 1474 1 1 WorldMapInterface::ScrollY
++    SetView ( scrollX, scrollY + y, zoom );
+@@ 1476 2 1 WorldMapInterface::ScrollY
++}
+@@ 1479 4 2 WorldMapInterface::ScrollY
++void WorldMapInterface::MoveBy ( int dx, int dy )
++{
+@@ 1484 4 1 WorldMapInterface::ScrollY
++    SetView ( scrollX - dx / ( GetLargeMapWidth () * zoom ), scrollY - dy / ( GetLargeMapHeight () * zoom ), zoom );
+@@ 1489 1 1 WorldMapInterface::ScrollY
++}
+@@ 1491 1 2 WorldMapInterface::ScrollY
++void WorldMapInterface::ZoomAt ( int x, int y, float step )
++{
+@@ 1493 7 2 WorldMapInterface::ScrollY
++    float const left = (float) ( x - GetLargeMapX1 () ) / GetLargeMapWidth (), top = (float) ( y - GetLargeMapY1 () ) / GetLargeMapHeight ();
++    float const placex = scrollX + left / zoom, placey = scrollY + top / zoom;
+@@ 1501 30 2 WorldMapInterface::ScrollY
++    SetZoom ( zoom + step );
++    SetView ( placex - left / zoom, placey - top / zoom, zoom );
+@@ 1537 2 2 WorldMapInterface::SetZoom
++    if ( z < 1.0f ) z = 1.0f;
++    if ( z > MAXZOOM ) z = MAXZOOM;
+@@ 1540 9 1 WorldMapInterface::SetZoom
++    // The middle stays in the middle
+@@ 1550 6 2 WorldMapInterface::SetZoom
++    float const half = ( 1.0f / zoom - 1.0f / z ) / 2.0f;
++    SetView ( scrollX + half, scrollY + half, z );
+@@ 1557 49 0 WorldMapInterface::SetZoom
 @@ 1621 2 0 WorldMapInterface::CheckLinksChanged
 @@ 1626 1 1 WorldMapInterface::CheckLinksChanged
 +	long count = 0;
@@ -498,12 +586,17 @@ result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 +	EclButton *button = NULL;
 @@ 1716 1 1 WorldMapInterface::UpdateAccessLevel
 +				button->nameend = game->GetWorld ()->GetPlayer ()->HasAccount ( vl->ip );
-@@ 1733 0 1 WorldMapInterface::Update
+@@ 1732 1 2 WorldMapInterface::Update
++    if ( !MapDrag::IsDragging () ) layout->PartialLayoutLabels();			// No name jumps under the hand
 +    SatelliteMap::Update ();
 @@ 1757 0 1 WorldMapInterface::Update
 +                UpdateDelay ();
 @@ 1782 1 1 WorldMapInterface::Update
 +            EclButton *worldmap = EclGetButton ( "worldmap_largemap" );
+@@ 1796 0 3 WorldMapInterface::Update
++
++            bool const atedge = abs ( dX ) > scrollThresholdX || abs ( dY ) > scrollThresholdY;
++            if ( MapDrag::EdgesRest ( atedge ) ) return;
 @@ 1818 1 1 WorldMapInterface::IsVisible
 +bool WorldMapInterface::IsVisible () const
 @@ 1825 1 1 WorldMapInterface::ScreenID

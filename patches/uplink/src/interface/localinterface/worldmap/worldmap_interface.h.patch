@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/worldmap/worldmap_interface.h
 base-sha256 1af398d9867811f33ae423a0eb7e2a070f566d693a08fdf089afc24b2e2d812c
-result-sha256 3b44e14ecb56a2c1619b03dda63f4d3c2f422c7d28fbf3f6a50639ec6bd35eb8
+result-sha256 8173252db77122ec1d20cf1c1b1570e89ad5d396905bcac2a436166cbf9cb190
 @@ 37 2 2 -
 +    static void FullScreenClick ( EclButton *button );	
 +    static void LocationClick   ( EclButton *button );
@@ -27,6 +27,9 @@ result-sha256 3b44e14ecb56a2c1619b03dda63f4d3c2f422c7d28fbf3f6a50639ec6bd35eb8
 +    static void DrawWorldMapSmall ( EclButton *button, bool highlighted, bool clicked );
 +    static void DrawWorldMapLarge ( EclButton *button, bool highlighted, bool clicked );
 +    static void DrawLocation ( EclButton *button, bool highlighted, bool clicked );
+@@ 63 0 2 -
++    static int WholeMapX ( int x );
++    static int WholeMapY ( int y );
 @@ 64 1 0 -
 @@ 71 0 8 -
 +
@@ -45,6 +48,15 @@ result-sha256 3b44e14ecb56a2c1619b03dda63f4d3c2f422c7d28fbf3f6a50639ec6bd35eb8
 +protected:
 +
 @@ 89 1 0 -
+@@ 99 0 3 -
++    static void SetView ( float x, float y, float z );			// The upper left corner and the zoom, all within their limits
++    static void PlaceButtons ();
++
+@@ 106 0 4 -
++    void MoveBy ( int dx, int dy );								// Pixels. The map goes with the pointer
++    void ZoomAt ( int x, int y, float step );					// What is there on the screen stays there
++
++
 @@ 112 1 0 -
 @@ 121 1 1 -
 +    bool IsVisible () const;					

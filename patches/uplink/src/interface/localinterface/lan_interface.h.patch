@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/lan_interface.h
 base-sha256 ee4139ad6df0a9a7c0593e4cb38afda4554201dde6070e1cf780808e56944d32
-result-sha256 eb3960f90d5ce98d0d8c54c3ae93bbc54eac190f7a3f4de707f3085f509d7f2a
+result-sha256 7e3d0f12e0c74950315ab0c2a3ba98968827f0330dd984b747b406836ac97461
 @@ 16 0 2 -
 +
 +#include <string>
@@ -27,8 +27,12 @@ result-sha256 eb3960f90d5ce98d0d8c54c3ae93bbc54eac190f7a3f4de707f3085f509d7f2a
 +    static void BackMouseMove       ( EclButton *button );
 +    static void BackClick           ( EclButton *button );
 @@ 82 2 0 -
-@@ 88 1 1 -
+@@ 88 1 5 -
 +    static void ScrollClick ( EclButton *button );
++
++public:
++
++	void Scroll ( int dx, int dy );					// Keeps at least one system in view
 @@ 99 0 2 -
 +
 +	static std::string SystemName ( LanComputer *comp, int index );		// With a number when there are more of that kind

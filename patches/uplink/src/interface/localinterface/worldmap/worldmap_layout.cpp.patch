@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/worldmap/worldmap_layout.cpp
 base-sha256 64268a3fc6718aaba669f301845569a04028700f2e6dd456cc47acccdce917b2
-result-sha256 9289a30846ad22ea4b143fbd86744c83569931c8e39b51b9da83f904aecb8cc2
+result-sha256 ea8da578f00bacfe5bb4c7237e13149e803ab8c10a2e0382346acd8c69826bcd
 @@ 16 0 1 -
 +#include "app/serialise.h"
 @@ 19 0 2 -
@@ -118,6 +118,8 @@ result-sha256 9289a30846ad22ea4b143fbd86744c83569931c8e39b51b9da83f904aecb8cc2
 +    memset ( possLabelPos, 0, sizeof ( possLabelPos ) );
 @@ 206 2 1 WorldMapInterfaceLabel::SetCaption
 +    caption = cc_newstr ( newcaption );
+@@ 223 1 1 WorldMapInterfaceLabel::Draw
++void WorldMapInterfaceLabel::Draw ( float xOffset, float yOffset, float zoom )
 @@ 225 3 0 WorldMapInterfaceLabel::Draw
 @@ 230 12 0 WorldMapInterfaceLabel::Draw
 @@ 243 2 2 WorldMapInterfaceLabel::Draw
@@ -191,7 +193,12 @@ result-sha256 9289a30846ad22ea4b143fbd86744c83569931c8e39b51b9da83f904aecb8cc2
 +	    objective.AddObject(label);
 +	}
 +	
-@@ 571 5 0 WorldMapLayout::PartialLayoutLabels
+@@ 571 3 3 WorldMapLayout::PartialLayoutLabels
++    // Names that have their places stay there
++
++    if (layoutStarted && layoutComplete)
+@@ 575 1 1 WorldMapLayout::PartialLayoutLabels
++
 @@ 579 0 5 WorldMapLayout::PartialLayoutLabels
 +    int n = labels.used();
 +    

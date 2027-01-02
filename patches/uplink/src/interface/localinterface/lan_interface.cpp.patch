@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/lan_interface.cpp
 base-sha256 4d380d94c218b120a2edb58402d2cc2d2f263e5aba100d43223d609b1b2f094b
-result-sha256 10a1f59241dcfb2edc30e97fa71e0ab8b0fd59ef02a6004911e928bf61864814
+result-sha256 9bb3fff103661887235fd9e0ba85efcef47fb478d8cdf261e3af422b25cfc798
 @@ 23 0 1 -
 +#include "world/company/mission.h"
 @@ 27 0 1 -
@@ -143,6 +143,52 @@ result-sha256 10a1f59241dcfb2edc30e97fa71e0ab8b0fd59ef02a6004911e928bf61864814
 @@ 863 1 0 LanInterface::ScrollClick
 @@ 865 1 1 LanInterface::ScrollClick
 +    sscanf ( button->name, "%*s %d", &direction );
+@@ 869 5 0 LanInterface::ScrollClick
+@@ 876 1 44 LanInterface::ScrollClick
++
++    if      ( direction == 1 ) thisInt->Scroll ( 0, scrollSpeed );
++    else if ( direction == 2 ) thisInt->Scroll ( 0, -scrollSpeed );
++    else if ( direction == 3 ) thisInt->Scroll ( scrollSpeed, 0 );
++    else if ( direction == 4 ) thisInt->Scroll ( -scrollSpeed, 0 );
++
++}
++
++void LanInterface::Scroll ( int dx, int dy )
++{
++
++	if ( !IsVisible () ) return;
++	Computer *comp = game->GetWorld ()->GetVLocation ( game->GetWorld ()->GetPlayer ()->remotehost )->GetComputer ();
++	if ( !comp || comp->TYPE != COMPUTER_TYPE_LAN ) return;
++	LanComputer *lancomp = (LanComputer *) comp;
++	EclButton *background = EclGetButton ( "lan_background" );
++
++	offsetX += dx;
++	offsetY += dy;
++
++	// One of the known systems has to stay in view, the nearest one comes back if none does
++
++	int backx = 0, backy = 0, nearest = -1;
++
++	for ( size_t i = 0; i < lancomp->systems.size (); ++i ) {
++		if ( !lancomp->systems.valid (i) ) continue;
++		LanComputerSystem *system = lancomp->systems.get (i);
++		if ( system->visible == LANSYSTEMVISIBLE_NONE ) continue;
++
++		int const left = system->x + offsetX, right = background->width - lanInterfaceObjects [system->TYPE].width - left;
++		int const top = system->y + offsetY, bottom = background->height - lanInterfaceObjects [system->TYPE].height - top;
++		int const x = left < 0 ? -left : right < 0 ? right : 0;
++		int const y = top < 0 ? -top : bottom < 0 ? bottom : 0;
++		int const distance = abs ( x ) + abs ( y );
++		if ( nearest == -1 || distance < nearest ) {
++			nearest = distance;
++			backx = x;
++			backy = y;
++		}
++	}
++
++	offsetX += backx;
++	offsetY += backy;
++	PositionLayout ();
 @@ 887 0 6 -
 +
 +	while ( highlights.size () > 0 ) {

@@ -10,6 +10,8 @@
 #ifndef MOD_PORT
 
 #include <unistd.h>
+#include <math.h>
+#include <algorithm>
 #include <sstream>
 
 #include <GL/gl.h>
@@ -23,7 +25,18 @@
 #include "interface/localinterface/localinterfacescreen.h"
 #include "interface/localinterface/worldmap/rectangle.h"
 
+#include "app/app.h"
+#include "app/globals.h"
+#include "app/miscutils.h"
+#include "app/opengl.h"
+
+#include "interface/scrollbox.h"
+
 #define protected public
+#include "interface/localinterface/hud_interface.h"
+#include "interface/localinterface/lan_interface.h"
+#include "interface/localinterface/worldmap/worldmap_layout.h"
+#include "world/computer/lanmonitor.h"
 #include "world/darwinia.h"
 #include "world/scheduler/eventscheduler.h"
 #include "world/generator/plotgenerator.h"
@@ -620,6 +633,148 @@ static void Endings ( std::string const &what, std::string const &how )
 }
 
 // ============================================================================
+// Maps that are dragged, and the wheel
+
+
+static WorldMapInterface &BigMap ()
+{
+
+	return game->GetInterface ()->GetLocalInterface ()->GetHUD ()->wmi;
+
+}
+
+// Where a place of the world is under the pointer, and how far that place is away from it now
+
+static float markx = 0, marky = 0;
+
+static void Mark ( bool set )
+{
+
+	MapRectangle const map = WorldMapInterface::GetLargeMapRect ();
+	WorldMapInterface &wmi = BigMap ();
+	float const px = (float) ( get_mouseX () - map.x1 ) / map.width, py = (float) ( get_mouseY () - map.y1 ) / map.height;
+	if ( set ) {
+		markx = wmi.scrollX + px / wmi.zoom;
+		marky = wmi.scrollY + py / wmi.zoom;
+		printf ( "Driver: check comfort map marked\n" );
+	}
+	else printf ( "Driver: check comfort map off %.1f %.1f\n", ( markx - wmi.scrollX - px / wmi.zoom ) * map.width * wmi.zoom, ( marky - wmi.scrollY - py / wmi.zoom ) * map.height * wmi.zoom );
+
+}
+
+static void ShowMap ( std::string const &what, std::string const &value )
+{
+
+	WorldMapInterface &wmi = BigMap ();
+	Connection *route = Me ()->GetConnection ();
+	if ( what == "open" ) {
+
+		// InterNIC stands in the Atlantic, where nothing else is in the way
+
+		VLocation *internic = game->GetWorld ()->GetVLocation ( IP_INTERNIC );
+		internic->SetPLocation ( 230, 190 );
+		WorldMapInterface::CreateWorldMapInterface ( WORLDMAP_LARGE );
+		printf ( "Driver: check comfort map open\n" );
+	}
+	else if ( what == "zoom" )		wmi.SetZoom ( (float) atof ( value.c_str () ) );
+	else if ( what == "mark" )		Mark ( true );
+	else if ( what == "off" )		Mark ( false );
+	else if ( what == "where" )		printf ( "Driver: check comfort map where %.2f %.3f %.3f\n", wmi.zoom, wmi.scrollX, wmi.scrollY );
+	else if ( what == "route" )		printf ( "Driver: check comfort map route %d %s\n", (int) route->GetSize (), route->Connected () ? "connected" : "open" );
+	else if ( what == "small" )		WorldMapInterface::CreateWorldMapInterface ( WORLDMAP_SMALL );
+	else if ( what == "laid" ) {
+		wmi.layout->FullLayoutLabels ();
+		printf ( "Driver: check comfort map laid %s\n", wmi.layout->IsLayoutComplete () ? "out" : "halfway" );
+	}
+	else if ( what == "fresh" )		glDeleteLists ( 1, 1 );			// The names are drawn anew
+	else if ( what == "labels" ) {
+
+		// How far the names are from their dots. They stand beside them, whatever the zoom is
+
+		DArray <WorldMapInterfaceLabel *> &labels = wmi.layout->GetLabels ();
+		MapRectangle const map = WorldMapInterface::GetLargeMapRect ();
+		float most = 0;
+		int count = 0;
+		for ( size_t i = 0; i < labels.size (); ++i ) {
+			if ( !labels.valid (i) ) continue;
+			WorldMapInterfaceLocation *place = labels.get (i)->featurePoint;
+			VLocation *vl = game->GetWorld ()->GetVLocation ( place->GetIP () );
+			float const x = ( place->baseX - map.x1 - wmi.scrollX * map.width ) * wmi.zoom - WorldMapInterface::GetScaledX ( vl->x, WORLDMAP_LARGE );
+			float const y = ( place->baseY - map.y1 - wmi.scrollY * map.height ) * wmi.zoom - WorldMapInterface::GetScaledY ( vl->y, WORLDMAP_LARGE );
+			most = std::max ( most, std::max ( fabsf ( x ), fabsf ( y ) ) );
+			++count;
+		}
+		printf ( "Driver: check comfort map labels %d %.0f\n", count, most );
+	}
+	else if ( what == "list" ) {
+
+		// A list above the map, and one behind it
+
+		ScrollBox::CreateScrollBox ( "comfort_above", 300, 5, 15, 40, 200, 10, 50, NULL );
+		ScrollBox::CreateScrollBox ( "comfort_behind", 600, 60, 15, 200, 200, 10, 50, NULL );
+	}
+	else if ( what == "listed" )
+		printf ( "Driver: check comfort map listed %d %d\n", ScrollBox::GetScrollBox ( "comfort_above" )->currentIndex, ScrollBox::GetScrollBox ( "comfort_behind" )->currentIndex );
+
+}
+
+static LanComputer *TheLan ()
+{
+
+	return (LanComputer *) game->GetWorld ()->GetVLocation ( Me ()->remotehost )->GetComputer ();
+
+}
+
+static int LanInView ()
+{
+
+	LanComputer *lan = TheLan ();
+	EclButton const *view = EclGetButton ( "lan_background" );
+	int count = 0;
+	for ( size_t i = 0; i < lan->systems.size (); ++i ) {
+		if ( !lan->systems.valid (i) || lan->systems.get (i)->visible == LANSYSTEMVISIBLE_NONE ) continue;
+		char name [64];
+		UplinkSnprintf ( name, sizeof ( name ), "lansystem %d", (int) i );
+		EclButton const *system = EclGetButton ( name );
+		if ( system->x >= view->x && system->y >= view->y && system->x + system->width <= view->x + view->width && system->y + system->height <= view->y + view->height ) ++count;
+	}
+	return count;
+
+}
+
+static void ShowLan ( std::string const &what, std::string const &value )
+{
+
+	LanInterface *view = (LanInterface *) game->GetInterface ()->GetLocalInterface ()->GetInterfaceScreen ();
+	if ( what == "where" ) printf ( "Driver: check comfort lan where %d %d, selected %d, in view %d\n", LanInterface::offsetX, LanInterface::offsetY, LanMonitor::currentSelected, LanInView () );
+	else if ( what == "other" ) {
+
+		// Another system than the selected one comes to the middle
+
+		LanComputer *lan = TheLan ();
+		EclButton const *back = EclGetButton ( "lan_background" );
+		for ( size_t i = 0; i < lan->systems.size (); ++i ) {
+			if ( !lan->systems.valid (i) || (int) i == LanMonitor::currentSelected || lan->systems.get (i)->visible < LANSYSTEMVISIBLE_TYPE ) continue;
+			LanInterface::offsetX = back->width / 2 - lan->systems.get (i)->x - 10;
+			LanInterface::offsetY = back->height / 2 - lan->systems.get (i)->y - 10;
+			view->PositionLayout ();
+			printf ( "Driver: check comfort lan other %d\n", (int) i );
+			return;
+		}
+	}
+	else if ( what == "far" ) {
+		int const x = value == "left" ? -310 : value == "right" ? 310 : 0, y = value == "up" ? -290 : value == "down" ? 290 : 0;
+		int least = 1000;
+		for ( int i = 0; i < 50; ++i ) {
+			view->Scroll ( x, y );
+			least = std::min ( least, LanInView () );
+		}
+		printf ( "Driver: check comfort lan far %s %d\n", value.c_str (), least );
+	}
+
+}
+
+// ============================================================================
 
 
 void ComfortCheck ( char const *what, char const *step );
@@ -633,6 +788,8 @@ void ComfortCheck ( char const *what, char const *step )
 	else if ( name == "pay" )		Pay ( first, second );
 	else if ( name == "note" )		Notes ( first );
 	else if ( name == "ending" )	Endings ( first, second );
+	else if ( name == "map" )		ShowMap ( first, second );
+	else if ( name == "lan" )		ShowLan ( first, second );
 	else if ( name == "banks" )		Banks ();
 	else if ( name == "answers" )	Answers ( first, atoi ( second.c_str () ) );
 	else if ( name == "backup" )	Backup ( first, second == "job" );

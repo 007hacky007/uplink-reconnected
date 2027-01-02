@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/worldmap/worldmap_layout.h
 base-sha256 189a7db33eefc3bc26b95fff5f93668f270027219bba2032bf34b10ea6985c72
-result-sha256 fe8ebcf4f131322e9f15a874fc37f9968ed1fc832f92d160dbc0f1c269f11c83
+result-sha256 3e74636939f721230e459fd1b6475eecb76c101f3735a3c1563fa8784bddc89a
 @@ 3 4 0 -
 @@ 11 1 3 -
 +class WorldMapInterfaceLabel;
@@ -37,6 +37,8 @@ result-sha256 fe8ebcf4f131322e9f15a874fc37f9968ed1fc832f92d160dbc0f1c269f11c83
 @@ 62 1 2 -
 +    bool Overlaps(WorldMapInterfaceLabel *other) const;
 +    bool Overlaps(WorldMapInterfaceLocation *other) const;
+@@ 64 1 1 -
++    virtual void Draw( float xOffset = 0, float yOffset = 0, float zoom = 1.0  );
 @@ 74 0 1 -
 +    const WorldMapInterfaceLocation *featurePoint; // Does not own featurePoint
 @@ 75 1 3 -
