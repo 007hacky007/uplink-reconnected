@@ -24,7 +24,7 @@ def pay(*money):
 STATES = ["untouched", "emptied", "mine", "shrunk", "both", "never"]
 GAMES = {
     "poor": "check comfort ready now\n" + pay("split", "debt", "none") + "check comfort pay software:parts\n",
-    "rich": pay("enough") + "check comfort pay refund:debt\ncheck comfort note write\n",
+    "rich": pay("enough") + "check comfort pay refund:debt\ncheck comfort note write\ncheck comfort note draft\n",
     "jobs": "check comfort banks now\n" + "".join(f"check comfort answers {field}:{n}\n" for field in ("Loan", "Balance") for n in (0, 500, 12000))
     + "".join(f"check comfort route {target}\n" for target in ("server", "internic", "none")),
     "backup": "".join(f"check comfort backup {state}{job}\n" for state in STATES for job in ("", ":job")) + "check comfort oldbackup write\n",
@@ -90,6 +90,11 @@ def test_edited_note_is_saved(run, tmp_path):
     assert told(run, "rich", "note write") == ["new"]
     log, _ = play_steps(tmp_path, "check comfort note read\n", before=run("rich", True), name="again")
     assert said(log, "check comfort note read") == ["new"]
+
+
+def test_note_that_is_thrown_away_is_not_saved(run):
+    """The notepad deletes its empty note at once. That ends the game if the note still waits to be saved."""
+    assert told(run, "rich", "note draft") == ["belongs to nobody"]
 
 
 @pytest.mark.parametrize("kind", ["ACADEMIC", "DNS"])
