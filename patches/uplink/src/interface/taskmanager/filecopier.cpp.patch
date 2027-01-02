@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/taskmanager/filecopier.cpp
 base-sha256 79eb6f89cc01d05bd13d5932da6b19cbfce6163e8623603d3c7adf00ddeee249
-result-sha256 d0cd476f787be3a6384cf1a5a1e2fe7762c2efacd96b2e93e22272eccaf04b8f
+result-sha256 467f1a161f4b296a989759846dcfad62567af09eb966cb981b833e6a232329f8
 @@ 10 0 2 -
 +
 +#include <algorithm>
@@ -81,9 +81,10 @@ result-sha256 d0cd476f787be3a6384cf1a5a1e2fe7762c2efacd96b2e93e22272eccaf04b8f
 +		copy->SetTitle ( AseCrypt ( copy->title, 'm' ) );
 @@ 191 4 1 FileCopier::BorderDraw
 +	if ( playerDatabank != to ) {
-@@ 196 11 2 FileCopier::BorderDraw
+@@ 196 11 3 FileCopier::BorderDraw
 +		if ( comp->security.IsRunning_Audit () ) copy->corrupt = -1;
 +		if ( comp->security.IsRunning_Sentry () ) return false;
++		copy->SetByPlayer ( true );
 @@ 210 95 2 -
 +	to->insert ( copy, memoryindex );
 +	return true;

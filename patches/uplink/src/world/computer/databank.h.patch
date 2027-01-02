@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/computer/databank.h
 base-sha256 1cf6372e690d5e7c80fec801608f6b369fa6b301121ca713eb54623a329feb21
-result-sha256 d2815c4389366313f52e4d857788fc59c1e9ade6e71c7d2292469f3ef2e49306
+result-sha256 b0688ecdd57eb51fab7609b643f451108aaa0c8deeb653532cfda90dd17614d3
 @@ 16 0 1 -
 +#include "world/date.h"
 @@ 26 0 2 -
@@ -31,7 +31,7 @@ result-sha256 d2815c4389366313f52e4d857788fc59c1e9ade6e71c7d2292469f3ef2e49306
 +	void remove ( size_t memoryindex, bool keepfile = false );		// Removes the file from data as well, unless told to keep it
 +	void RemoveDataFile ( size_t dataindex, bool deletefile = true );	// Removes all references in memory as well
 +	void Restore ();												// Puts files without a place back into memory
-@@ 64 1 19 -
+@@ 64 1 20 -
 +	size_t IsValidPlacement ( size_t datasize, size_t memoryindex ) const;	// 0 = yes, 1 = will overwrite, 2 = no
 +	size_t FindValidPlacement ( Data const *newdata ) const;		// -1 = failure
 +	size_t FindValidPlacement ( size_t datasize ) const;
@@ -46,6 +46,7 @@ result-sha256 d2815c4389366313f52e4d857788fc59c1e9ade6e71c7d2292469f3ef2e49306
 +	size_t GetMemoryIndex ( size_t dataindex ) const;				// Finds first memory index pointing to the data
 +
 +	bool OnlyOrdinary () const;										// No file that somebody could miss
++	bool HasOwnFiles () const;										// Others than what the player has put there. True if they are still to be made
 +	void Forget ();													// There will be other files for the next visitor
 +
 +	void Format ( bool keepstate = false );							// Wipes everything
@@ -72,14 +73,16 @@ result-sha256 d2815c4389366313f52e4d857788fc59c1e9ade6e71c7d2292469f3ef2e49306
 +	int position;						// In memory, -1 = has no place
 @@ 110 0 1 -
 +	int corrupt;						// -1 = beyond repair
-@@ 113 0 2 -
+@@ 113 0 3 -
 +	char *contents;						// Text of the file, or NULL
 +	bool vault;							// PC_Vault keeps it from thieves
++	bool byplayer;						// The player has put it on this server
 @@ 117 1 1 -
 +	Data ( Data const *copyme );
-@@ 120 4 11 -
+@@ 120 4 12 -
 +	void SetTitle ( char const *newtitle );
 +	void SetVault ( bool newvault );
++	void SetByPlayer ( bool newbyplayer );
 +	void SetDetails ( int newTYPE, size_t newsize, 
 +					  int newencrypted = 0, int newcompressed = 0, int newcorrupt = 0,
 +					  float newversion = 1.0, int newsoftwareTYPE = SOFTWARETYPE_NONE, char const *newcontents = NULL );

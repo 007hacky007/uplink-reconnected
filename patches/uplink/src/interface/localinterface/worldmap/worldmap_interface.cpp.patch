@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/interface/localinterface/worldmap/worldmap_interface.cpp
 base-sha256 820cc063deda547665c99d85c50f4c32a47b743d3e0719562743a619cd589140
-result-sha256 50fa8691d502ea8cc13db1b2f55ec3dbc7c22d11d6dc72f7c8198156d24f806c
+result-sha256 23fd081b655a43d44c4d885b100a71e0ad45424d08eb039ff2090a3074f4bf21
 @@ 31 0 1 -
 +#include "interface/localinterface/worldmap/satellitemap.h"
 @@ 34 1 2 -
@@ -57,7 +57,7 @@ result-sha256 50fa8691d502ea8cc13db1b2f55ec3dbc7c22d11d6dc72f7c8198156d24f806c
 +            ConnectionInterface::DialNumber ( 100, 100, game->GetWorld ()->GetPlayer ()->GetConnection ()->GetTarget (), 96, NULL );
 @@ 159 1 1 WorldMapInterface::AfterPhoneDialler
 +void WorldMapInterface::RandomClick ( EclButton *button )
-@@ 162 2 31 WorldMapInterface::AfterPhoneDialler
+@@ 162 2 10 WorldMapInterface::AfterPhoneDialler
 +	if ( !game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->SYSActive ( SYSUPGRADE_CHAOSLIB ) ) return;
 +
 +	if ( game->GetWorld ()->GetPlayer ()->IsConnected () ) {
@@ -67,28 +67,7 @@ result-sha256 50fa8691d502ea8cc13db1b2f55ec3dbc7c22d11d6dc72f7c8198156d24f806c
 +
 +	}
 +
-+	game->GetWorld ()->GetPlayer ()->connection.Reset ();
-+
-+	// Every known computer that runs, in any order
-+
-+	LList <char *> *links = &(game->GetWorld ()->GetPlayer ()->links);
-+	LList <char *> *left = new LList <char *> ();
-+
-+	for ( size_t i = 0; i < links->size (); i++ )
-+		left->insert_back ( links->get (i) );
-+
-+	while ( left->size () > 0 ) {
-+
-+		size_t index = NumberGenerator::RandomNumber ( (int) left->size () );
-+		char *ip = left->get (index);
-+
-+		if ( !strchr ( ip, '-' ) && game->GetWorld ()->GetVLocation ( ip )->GetComputer ()->isrunning &&
-+			 TheSatellites ().SlotOf ( ip ) == -1 && TheSatellites ().PlaceOf ( ip ) == -1 )
-+			game->GetWorld ()->GetPlayer ()->connection.AddVLocation ( ip );
-+
-+		left->remove (index);
-+
-+	}
++	ConnectionInterface::RandomRoute ( game->GetWorld ()->GetPlayer ()->GetConnection (), game->GetWorld ()->GetPlayer ()->links );
 @@ 167 1 1 WorldMapInterface::ConnectMouseMove
 +void WorldMapInterface::ConnectMouseMove ( EclButton *button )
 @@ 185 1 1 WorldMapInterface::ConnectMouseDown

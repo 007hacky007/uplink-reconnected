@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/computer/databank.cpp
 base-sha256 742d73e0aaab45d16ce34f8c1d14748ddb6ac3fff2eec0d5d6bdeb4d39ebdffb
-result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
+result-sha256 e77d162676faa1d8995f2cad720d86ce6bec21601561ba7627ac0ae14997e803
 @@ 11 0 3 -
 +#include "game/game.h"
 +
@@ -48,7 +48,7 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +	Dirty ();
 @@ 122 1 1 DataBank::PutData
 +void DataBank::setUsed ()
-@@ 125 1 61 DataBank::PutData
+@@ 125 1 71 DataBank::PutData
 +	CrissCross::System::MutexHolder lock ( &m );
 +	lastused.SetDate ( &(game->GetWorld ()->date) );
 +	Dirty ();
@@ -78,6 +78,16 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +		if ( !contents || strncmp ( contents, "COMMANDKEY;", 11 ) != 0 ) return false;		// The key of a satellite comes back by itself
 +	}
 +	return true;
++
++}
++
++bool DataBank::HasOwnFiles () const
++{
++
++	if ( generate ) return true;
++	for ( size_t i = 0; i < data.size (); ++i )
++		if ( data.valid (i) && !data.get (i)->byplayer ) return true;
++	return false;
 +
 +}
 +
@@ -486,9 +496,10 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +	position = 0;
 @@ 423 0 1 Data::Data
 +	corrupt = 0;
-@@ 425 0 2 Data::Data
+@@ 425 0 3 Data::Data
 +	contents = NULL;
 +	vault = false;
++	byplayer = false;
 @@ 428 1 1 Data::Data
 +Data::Data ( Data const *copyme )
 @@ 431 1 1 Data::Data
@@ -501,9 +512,10 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +	position = copyme->position;
 @@ 438 0 1 Data::Data
 +	corrupt = copyme->corrupt;
-@@ 440 0 4 Data::Data
+@@ 440 0 5 Data::Data
 +	contents = cc_newstr ( copyme->contents );
 +	vault = false;								// The copy lies somewhere else
++	byplayer = false;
 +
 +	Dirty ();
 @@ 445 1 0 -
@@ -546,8 +558,17 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +	compressed = newcompressed;
 +	Dirty ();
 @@ 506 1 1 Data::Print
++void Data::SetByPlayer ( bool newbyplayer )
+@@ 508 4 99 Data::Print
++
++	CrissCross::System::MutexHolder lock ( &m );
++	byplayer = newbyplayer;
++	Dirty ();
++
++}
++
 +void Data::SetVault ( bool newvault )
-@@ 508 4 88 Data::Print
++{
 +
 +	CrissCross::System::MutexHolder lock ( &m );
 +	vault = newvault;
@@ -614,6 +635,7 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +	text = data->getData ( "contents" );
 +	contents = text ? cc_newstr ( text ) : NULL;
 +	vault = data->getInt ( "vault" ) != 0;
++	byplayer = data->getInt ( "byplayer" ) != 0;
 +
 +}
 +
@@ -634,6 +656,7 @@ result-sha256 c534277633c58b01050390518ed8982b780523f59eb8c3a89bc59f83e3101966
 +	data->insert ( "softwaretype", softwareTYPE );
 +	data->insert ( "contents", contents, DataFormat::TYPE_STRING );
 +	data->insert ( "vault", vault );
++	data->insert ( "byplayer", byplayer );
 +
 +	return data;
 @@ 519 8 1 Data::GetID

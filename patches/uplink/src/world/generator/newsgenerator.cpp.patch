@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/generator/newsgenerator.cpp
 base-sha256 358078026fc5e198a8dd67a284ca5a1cdfeaaefe8db80af43d386b29792197cc
-result-sha256 afa1c00fd0804bcb6fb36eb63ccc9a223927b4ef5fbd0208c60f1795d41e007b
+result-sha256 76c2bbb503e1060ee9ba18367b26329e1f791d05eaba819a7d635400db5ab466
 @@ 3 1 1 -
 +#include <sstream>
 @@ 31 1 5 NewsGenerator::ComputerHacked
@@ -127,7 +127,7 @@ result-sha256 afa1c00fd0804bcb6fb36eb63ccc9a223927b4ef5fbd0208c60f1795d41e007b
 +
 +}
 +
-+void NewsGenerator::ComputerDestroyed ( Computer *comp, bool filesdeleted, bool backupsdeleted )
++void NewsGenerator::ComputerDestroyed ( Computer *comp, bool filesdeleted, bool backupsdeleted, Computer const *backup )
 @@ 411 2 2 NewsGenerator::ComputerDestroyed
 +	std::ostringstream headline;
 +	std::ostringstream part1, part2, part3, part4;
@@ -144,7 +144,7 @@ result-sha256 afa1c00fd0804bcb6fb36eb63ccc9a223927b4ef5fbd0208c60f1795d41e007b
 @@ 459 1 3 NewsGenerator::ComputerDestroyed
 +	else if ( !backupsdeleted )
 +		part2 << "\n\nExtensive damage was done to the primary system, however, the company has been able to salvage "
-+				 "all of the data via a backup systems and have taken steps to backup their data off-site.";
++				 "all of the data from its backup, " << ( backup ? backup->name : "a second system" ) << ", and has taken steps to backup its data off-site.";
 @@ 461 2 1 NewsGenerator::ComputerDestroyed
 +	// Only without a copy the data is lost for good
 @@ 464 1 1 NewsGenerator::ComputerDestroyed

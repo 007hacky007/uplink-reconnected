@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/game/data/data.cpp
 base-sha256 3052ce27a90142038ab26535531f196675ccab81776244dcbc4bd5309a5d85cc
-result-sha256 eae4ada6358a8b93ccdd51aa4d5d434afa97fde8e012011176d83bd88fb673f0
+result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 @@ 39 1 1 -
 +								"Veteran",			1000,  
 @@ 73 1 7 -
@@ -969,7 +969,7 @@ result-sha256 eae4ada6358a8b93ccdd51aa4d5d434afa97fde8e012011176d83bd88fb673f0
 +
 +							"Compressor",				1,		6000,	5,		5,	"COMPRESSOR V5.0\n"
 +                                                                                        "TYPE: software.FileUtil\n\n"
-+                                                                                        "Compresses any file as much as 4 GB. This version comes with a new packing algorithm to allow packing of binary formats. Due to the natural of such formats, packing is not typically as efficient and executable binary files will be be able to be run while compressed.\n"
++                                                                                        "Compresses any file as much as 4 GB. This version comes with a new packing algorithm to allow packing of binary formats. Due to the nature of such formats, packing is not typically as efficient. Compressed programs run only with SYS Z+ FileSystem.\n"
 +                                                                                        "Market standard decompressors can be used to unpack files compressed with this version.",
 +
 +							"Denial",					15,		6500,	3,		1,	"DENIAL V1.0\n"

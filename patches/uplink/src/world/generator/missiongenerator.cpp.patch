@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/world/generator/missiongenerator.cpp
 base-sha256 8fcddd8079c71328f253c0469ee0583f1ae1c9ada02fdcdd48809307e8a2660d
-result-sha256 2ca7182ba70a0aaf7a4bd3f9d8b0cde3a176f430b7c249d590a4838a687f0fbd
+result-sha256 2a79036a5a0971c3a30a411155710fb12b19e340a70ee50d3eaa5c6be0c0578d
 @@ 11 0 4 -
 +#include <sstream>
 +#include <set>
@@ -379,11 +379,13 @@ result-sha256 2ca7182ba70a0aaf7a4bd3f9d8b0cde3a176f430b7c249d590a4838a687f0fbd
 +		case MISSION_FRAMEUSER		:		return Generate_FrameUser ( employer, 9, NULL, NULL );
 +		case MISSION_REMOVEUSER		:		return Generate_RemoveUser ( employer );
 +		case MISSION_CLOSEACCOUNT	:		return Generate_RemoveRecord_CloseAccount ( employer );
-@@ 142 2 6 MissionGenerator::GenerateMission
+@@ 142 2 8 MissionGenerator::GenerateMission
 +		case MISSION_CHANGEACCOUNT	:
 +		{
 +			Computer *source = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER, "Uplink" );
-+			Computer *target = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER, "Uplink" );
++			Computer *target = source;
++			for ( int i = 0; i < 50 && target == source; ++i ) target = WorldGenerator::GetRandomComputer ( COMPUTER_TYPE_PUBLICBANKSERVER, "Uplink" );
++			if ( !source || !target || target == source ) return NULL;
 +			return Generate_TransferMoney ( employer, source, target );
 +		}
 @@ 145 46 5 MissionGenerator::GenerateMission
@@ -2782,11 +2784,27 @@ result-sha256 2ca7182ba70a0aaf7a4bd3f9d8b0cde3a176f430b7c249d590a4838a687f0fbd
 +
 +	MissionNotCompleted ( mission, person, message, "The information you have provided appears to be invalid." );
 +	return false;
-@@ 3175 37 4 MissionGenerator::IsMissionComplete_FindData
+@@ 3175 5 4 MissionGenerator::IsMissionComplete_FindData
 +	if ( mission->completionC [0] != 0 )
 +		return IsMissionComplete_FindFinancial ( mission, person, message );
 +	else
 +		return IsMissionComplete_FindBankAccount ( mission, person, message );
+@@ 3181 2 1 MissionGenerator::IsMissionComplete_FindData
++}
+@@ 3184 2 1 MissionGenerator::IsMissionComplete_FindData
++// The number stands alone in the text and is no part of a longer one
+@@ 3187 5 2 MissionGenerator::IsMissionComplete_FindData
++static bool Names ( char const *text, int number )
++{
+@@ 3193 6 3 MissionGenerator::IsMissionComplete_FindData
++	char wanted [16];
++	UplinkSnprintf ( wanted, sizeof ( wanted ), "%d", number );
++	size_t const length = strlen ( wanted );
+@@ 3200 1 2 MissionGenerator::IsMissionComplete_FindData
++	for ( char const *found = strstr ( text, wanted ); found; found = strstr ( found + 1, wanted ) )
++		if ( ( found == text || !isdigit ( (unsigned char) found [-1] ) ) && !isdigit ( (unsigned char) found [length] ) ) return true;
+@@ 3202 10 1 MissionGenerator::IsMissionComplete_FindData
++	return false;
 @@ 3225 5 1 MissionGenerator::IsMissionComplete_FindFinancial
 +	char *field = mission->completionC;
 @@ 3231 1 1 MissionGenerator::IsMissionComplete_FindFinancial
@@ -2796,8 +2814,12 @@ result-sha256 2ca7182ba70a0aaf7a4bd3f9d8b0cde3a176f430b7c249d590a4838a687f0fbd
 +		MissionFailed ( mission, person, "Now that the account has been closed,It will take us time to find the new account of that person and the information we want.\nThat person will also be more careful which will complicate the task.\nWe are sure you had your reasons but we urge you to refrain that behavior." );
 +		return false;
 +	}
+@@ 3238 4 1 MissionGenerator::IsMissionComplete_FindFinancial
++        if ( Names ( message->GetBody (), source_account->balance ) ) {
 @@ 3249 1 1 MissionGenerator::IsMissionComplete_FindFinancial
 +            MissionNotCompleted ( mission, person, message, "Could you please verify your results. We have reason to believe they are not accurate." );
+@@ 3257 4 1 MissionGenerator::IsMissionComplete_FindFinancial
++        if ( Names ( message->GetBody (), source_account->loan ) ) {
 @@ 3268 1 1 MissionGenerator::IsMissionComplete_FindFinancial
 +            MissionNotCompleted ( mission, person, message, "Could you please verify your results. We have reason to believe they are not accurate." );
 @@ 3276 1 1 MissionGenerator::IsMissionComplete_FindFinancial

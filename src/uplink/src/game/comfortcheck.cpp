@@ -20,6 +20,16 @@
 
 #include "app/opengl_interface.h"
 
+#include "interface/localinterface/localinterfacescreen.h"
+#include "interface/localinterface/worldmap/rectangle.h"
+
+#define protected public
+#include "interface/localinterface/connection_interface.h"
+#include "interface/localinterface/worldmap/worldmap_interface.h"
+#include "world/connection.h"
+#include "world/generator/missiongenerator.h"
+#undef protected
+
 #include "game/checktools.h"
 #include "game/data/satellitedata.h"
 
@@ -35,6 +45,8 @@
 #include "interface/remoteinterface/swsalesscreen_interface.h"
 #include "world/generator/satellites.h"
 #undef protected
+#include "world/generator/newsgenerator.h"
+#include "interface/localinterface/localinterface.h"
 
 
 // ============================================================================
@@ -254,6 +266,200 @@ static void Notes ( std::string const &step )
 }
 
 // ============================================================================
+// Jobs, news and routes
+
+
+static void Banks ()
+{
+
+	int made = 0, same = 0;
+	for ( int i = 0; i < 4000 && made < 200; ++i ) {
+		Mission *mission = MissionGenerator::GenerateMission ( MISSION_CHANGEACCOUNT );
+		if ( !mission ) continue;
+		char from [SIZE_VLOCATION_IP], to [SIZE_VLOCATION_IP];
+		sscanf ( mission->completionA, "%23s", from );
+		sscanf ( mission->completionB, "%23s", to );
+		++made;
+		same += strcmp ( from, to ) == 0;
+		Uplink ()->RemoveMission ( Uplink ()->missions.find ( mission ) );
+		mission->Deleteme ( true );
+	}
+	printf ( "Driver: check comfort banks %d jobs, %d with the same bank\n", made, same );
+
+}
+
+// Which of these answers does the client of a job about an account accept?
+
+static void Answers ( std::string const &field, int actual )
+{
+
+	char number [16], longer [32], unit [32], sentence [64], after [32];
+	UplinkSnprintf ( number, sizeof ( number ), "%d", actual );
+	UplinkSnprintf ( longer, sizeof ( longer ), "I found 1%dc", actual );
+	UplinkSnprintf ( after, sizeof ( after ), "I found %d5c", actual );
+	UplinkSnprintf ( unit, sizeof ( unit ), "%dc", actual );
+	UplinkSnprintf ( sentence, sizeof ( sentence ), "I looked at 7 of them, 3%d is wrong. It is %dc.", actual, actual );
+	char const *const bodies [] = { "I found 10500c", longer, after, "nothing", number, unit, sentence };
+	Accounts ( std::vector <int> ( 1, 3000 ) );
+	AccountOf ( 0 )->SetBalance ( field == "Balance" ? actual : 77, field == "Loan" ? actual : 77 );
+	char ip [SIZE_VLOCATION_IP], account [16];
+	sscanf ( Me ()->accounts.get (0), "%23s %15s", ip, account );
+
+	printf ( "Driver: check comfort answers %s %d:", field.c_str (), actual );
+	for ( int i = 0; i < 7; ++i ) {
+		Mission *mission = TestMission ( Companies () [0], MISSION_FINDDATA );
+		mission->SetCompletion ( ip, account, field.c_str (), NULL, NULL );
+		mission->SetPayment ( 0, 0 );
+		Message *mail = new Message ();
+		mail->SetTo ( mission->contact );
+		mail->SetFrom ( "PLAYER" );
+		mail->SetSubject ( "Test" );
+		mail->SetBody ( bodies [i] );
+		printf ( " %s", MissionGenerator::IsMissionComplete_FindFinancial ( mission, Me (), mail ) ? "yes" : "no" );
+		mail->Deleteme ( true );
+		mission->Deleteme ( true );
+	}
+	printf ( "\n" );
+
+}
+
+static Computer *WithBackup ()
+{
+
+	std::vector <Computer *> const servers = Servers ();
+	for ( size_t i = 0; i < servers.size (); ++i ) if ( At ( servers [i]->gatewayip ) && servers [i]->TYPE == COMPUTER_TYPE_INTERNALSERVICESMACHINE ) return servers [i];
+	return NULL;
+
+}
+
+static void Upload ( Computer *comp, char const *title )					// As the File Copier does
+{
+
+	Data *file = new Data ();
+	file->SetTitle ( title );
+	file->SetDetails ( DATATYPE_DATA, 1 );
+	Go ( comp->ip );
+	FileCopier::Store ( file, &comp->databank, (int) comp->databank.FindValidPlacement ( file ) );
+	Leave ();
+
+}
+
+// The server is destroyed, its files are gone.  What do the news and the client say?
+
+static void Backup ( std::string const &state, bool job )
+{
+
+	Computer *comp = WithBackup (), *backup = At ( comp->gatewayip );
+	comp->security.RemoveAllSystems ();
+	backup->security.RemoveAllSystems ();
+	while ( Uplink ()->news.size () ) Uplink ()->DeleteNews ( 0 );
+
+	generateRandomData ( comp );
+	if ( state == "emptied" || state == "mine" || state == "shrunk" || state == "both" ) backup->databank.Format ();
+	if ( state == "never" ) backup->databank.Forget ();						// Nobody has looked at them yet
+	if ( state == "mine" || state == "shrunk" || state == "both" ) Upload ( backup, "mine.dat" );
+	if ( state == "both" ) backup->databank.insert ( NewFile ( comp ) );
+	if ( state == "shrunk" ) {
+		TaskManager *tasks = game->GetInterface ()->GetTaskManager ();
+		Data *file = backup->databank.get ( "mine.dat" );
+		file->SetSize ( 4 );
+		Go ( backup->ip );
+		tasks->RunSoftware ( "Compressor", 1.0f );
+		UplinkTask *task = Task ( "Compressor" );
+		task->SetTarget ( &backup->databank, "hud_mainmenu", (int) backup->databank.GetMemoryIndex ( 0 ) );
+		for ( int i = 0; i < 400 && Task ( "Compressor" ); ++i ) task->Tick ( 5 );
+		SvbRemoveTask ( SvbLookupPID ( task ) );
+		Leave ();
+	}
+	comp->databank.Format ();
+
+	Mission *mission = NULL;
+	if ( job ) {
+		mission = TestMission ( Companies () [0], MISSION_DESTROYFILE );
+		mission->SetCompletion ( comp->ip, "ALL", NULL, NULL, NULL );
+		Me ()->GiveMission ( mission );
+	}
+	comp->SetIsRunning ( false );
+	comp->CheckForSecurityBreaches ();
+	News *news = Uplink ()->news.size () ? Uplink ()->news.get ( 0 ) : NULL;			// The newest comes first
+	std::string answer;
+	if ( job ) {
+		Message *mail = new Message ();
+		mail->SetTo ( mission->contact );
+		mail->SetFrom ( "PLAYER" );
+		mail->SetSubject ( "Done" );
+		mail->SetBody ( "Done" );
+		answer = MissionGenerator::IsMissionComplete_DestroyFile ( mission, Me (), mail ) ? ", client pays" : ", client refuses";
+		mail->Deleteme ( true );
+	}
+	printf ( "Driver: check comfort backup %s%s: type %d, %s%s, %s\n", state.c_str (), job ? " job" : "", news ? news->NEWSTYPE : -1,
+			 news && strstr ( news->GetDetails (), ( std::string ( "from its backup, " ) + backup->name + "," ).c_str () ) ? "names it" : "no name", answer.c_str (), news && strstr ( news->GetDetails (), "via a backup systems" ) ? "old text" : "new text" );
+
+}
+
+static void OldBackup ( std::string const &step )
+{
+
+	Computer *comp = WithBackup (), *backup = At ( comp->gatewayip );
+	if ( step == "write" ) {
+		generateRandomData ( comp );
+		backup->databank.Format ();
+		Upload ( backup, "mine.dat" );
+		SaveNow ();
+	}
+	int marked = 0;
+	for ( size_t i = 0; i < backup->databank.GetDataSize (); ++i ) marked += backup->databank.GetDataFile (i) && backup->databank.GetDataFile (i)->byplayer;
+	printf ( "Driver: check comfort oldbackup %s: %d files, %d marked, %s\n", step.c_str (), (int) backup->databank.NumDataFiles (), marked, backup->databank.HasOwnFiles () ? "counts" : "does not count" );
+
+}
+
+static std::string Shown ( Connection const &connection )
+{
+
+	std::string text;
+	for ( size_t i = 0; i < connection.vlocations.size (); ++i ) text += std::string ( i ? " " : "" ) + connection.vlocations.get (i);
+	return text;
+
+}
+
+static void RandomRoutes ( std::string const &target )						// By both buttons, with the same links
+{
+
+	Me ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->GiveSYSUpgrade ( SYSUPGRADE_CHAOSLIB );
+	std::vector <Computer *> const servers = Servers ();
+	for ( int i = 0; i < 8; ++i ) Me ()->GiveLink ( servers [i]->ip );
+	Me ()->GiveLink ( IP_INTERNIC );
+	DArray <VLocation *> *all = game->GetWorld ()->locations.ConvertToDArray ();
+	for ( size_t i = 0; i < all->size (); ++i ) if ( all->valid (i) && strchr ( all->get (i)->ip, '-' ) && all->get (i)->GetComputer () ) { Me ()->GiveLink ( all->get (i)->ip ); break; }
+	delete all;
+	for ( int i = 0; i < (int) Sats ().satellites.size (); ++i ) if ( Sats ().Comp ( i ) ) { Me ()->GiveLink ( Sats ().satellites [i].ip.c_str () ); break; }
+	servers [3]->SetIsRunning ( false );
+	LocalInterface *screens = game->GetInterface ()->GetLocalInterface ();
+	Connection *connection = Me ()->GetConnection ();
+
+	for ( int way = 0; way < 2; ++way ) {
+		connection->Reset ();
+		if ( target == "server" ) connection->AddVLocation ( servers [5]->ip );
+		if ( target == "internic" ) connection->AddVLocation ( IP_INTERNIC );
+		if ( way == 0 ) {
+			screens->RunScreen ( SCREEN_CONNECTION );
+			ConnectionInterface::BounceRandomClick ( NULL );
+			screens->RunScreen ( SCREEN_NONE );
+		}
+		else {
+			WorldMapInterface::CreateWorldMapInterface ( WORLDMAP_LARGE );
+			WorldMapInterface::RandomClick ( NULL );
+			WorldMapInterface::CreateWorldMapInterface ( WORLDMAP_SMALL );
+		}
+		printf ( "Driver: check comfort route %s %s: %s\n", target.c_str (), way ? "map" : "manager", Shown ( *connection ).c_str () );
+	}
+	printf ( "Driver: check comfort route %s known: down %s, target %s, links %d\n", target.c_str (), servers [3]->ip, servers [5]->ip, (int) Me ()->links.size () );
+	servers [3]->SetIsRunning ( true );
+	connection->Reset ();
+
+}
+
+// ============================================================================
 
 
 void ComfortCheck ( char const *what, char const *step );
@@ -266,6 +472,11 @@ void ComfortCheck ( char const *what, char const *step )
 	if ( name == "ready" )			printf ( "Driver: check comfort ready\n" );
 	else if ( name == "pay" )		Pay ( first, second );
 	else if ( name == "note" )		Notes ( first );
+	else if ( name == "banks" )		Banks ();
+	else if ( name == "answers" )	Answers ( first, atoi ( second.c_str () ) );
+	else if ( name == "backup" )	Backup ( first, second == "job" );
+	else if ( name == "oldbackup" )	OldBackup ( first );
+	else if ( name == "route" )		RandomRoutes ( first );
 	else							printf ( "Driver: check comfort %s is unknown\n", what );
 	fflush ( stdout );
 

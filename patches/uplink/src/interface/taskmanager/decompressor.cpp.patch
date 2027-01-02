@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/decompressor.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 2f0eee49e6cdd5b932b835a5f735807c6a112b5fbb6546cffd47c79490d43291
-@@ 1 0 251 -
+result-sha256 a45da216df99d892ea388c9ae94bee5c7ca36813f4ce8580da5fd33bdb4d5ba4
+@@ 1 0 252 -
 =1 23 uplink/src/interface/taskmanager/decrypter.cpp
 +#include "interface/remoteinterface/remoteinterface.h"
 +#include "interface/taskmanager/taskmanager.h"
@@ -135,6 +135,7 @@ result-sha256 2f0eee49e6cdd5b932b835a5f735807c6a112b5fbb6546cffd47c79490d43291
 +							int newsize = data->size + data->compressed;
 +
 +							Data *result = new Data ( data );
++							result->SetByPlayer ( data->byplayer );
 +							result->SetSize ( newsize );
 +							result->SetCompression ( 0 );
 +

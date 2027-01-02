@@ -69,6 +69,8 @@ public:
 	static void LinkDraw ( EclButton *button, bool highlighted, bool clicked );
 	static void FilterHighlight ( EclButton *button );
 
+	static void RandomRoute ( Connection *connection, LList <char *> const &links );		// InterNIC first, the target last, all the others between them
+
 	static void DialNumber ( EclButton *button );
 	static void UndoClick ( EclButton *button );
 	static void ClearClick ( EclButton *button );

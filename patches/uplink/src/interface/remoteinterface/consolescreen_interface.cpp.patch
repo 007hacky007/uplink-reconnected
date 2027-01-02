@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/interface/remoteinterface/consolescreen_interface.cpp
 base-sha256 2f0135ffc145e2aaf8bdbcba0962730843da76ed3bb9c81064b4fbfd0410cd0d
-result-sha256 b9e96aef3af16ea65264e7511be97851596b1bc8cbb795fcc299fab406583f5b
+result-sha256 06f973c2c2732dcf96895af4f0c8ce514c9ceafb6643fbbdeb8f42e6a6faa7ae
 @@ 5 2 0 -
 @@ 23 0 1 -
 +#include "world/darwinia.h"
@@ -383,7 +383,7 @@ result-sha256 b9e96aef3af16ea65264e7511be97851596b1bc8cbb795fcc299fab406583f5b
 +					else if ( !comp->security.IsRunning_Sentry () ) {
 @@ 643 7 1 ConsoleScreenInterface::RunCommand_RUN
 +						game->GetWorld ()->plotgenerator.RunFaith ( comp->ip, data->version, true );
-@@ 651 1 70 ConsoleScreenInterface::RunCommand_RUN
+@@ 651 1 72 ConsoleScreenInterface::RunCommand_RUN
 +						if ( comp->isinfected_revelation > 0.0f ) {
 +							queue.insert_front ( new ConsoleCommand ( CMDTYPE_TEXT, "Revelation is still running", 0 ) );
 +							queue.insert_front ( new ConsoleCommand ( CMDTYPE_TEXT, "Failed", 0 ) );
@@ -434,6 +434,7 @@ result-sha256 b9e96aef3af16ea65264e7511be97851596b1bc8cbb795fcc299fab406583f5b
 +					Data *viewer = new Data ();
 +					viewer->SetTitle ( "Porn_Viewer" );
 +					viewer->SetDetails ( DATATYPE_PROGRAM, 2 );
++					viewer->SetByPlayer ( true );								// Who else would run this
 +					comp->databank.insert ( viewer );
 +
 +					char *title = new char [64];
@@ -446,6 +447,7 @@ result-sha256 b9e96aef3af16ea65264e7511be97851596b1bc8cbb795fcc299fab406583f5b
 +						Data *porn = new Data ();
 +						porn->SetTitle ( title );
 +						porn->SetDetails ( DATATYPE_DATA, 3 );
++						porn->SetByPlayer ( true );
 +						comp->databank.insert ( porn );
 +
 +					}

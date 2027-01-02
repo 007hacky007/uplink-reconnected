@@ -947,25 +947,19 @@ static float Distance ( VLocation *a, VLocation *b )
 
 }
 
-void ConnectionInterface::BounceRandomClick ( EclButton *button )
+void ConnectionInterface::RandomRoute ( Connection *connection, LList <char *> const &links )
 {
-
-	ConnectionInterface *thisInt = (ConnectionInterface *) game->GetInterface ()->GetLocalInterface ()->GetInterfaceScreen ();
-	UplinkAssert (thisInt);
-
-	if ( !thisInt->connection->Connected () ) {
-	if ( game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->SYSActive ( SYSUPGRADE_CHAOSLIB ) ) {
 
 	// Everything that a connection can go through
 
 	LList <char const *> left;
-	char *internic = NULL;
+	char const *internic = NULL;
 
-	for ( int i = thisInt->fulllist->size () - 1; i >= 0; --i ) {
+	for ( int i = (int) links.size () - 1; i >= 0; --i ) {
 
-		char *link = thisInt->fulllist->get (i);
+		char const *link = links.get (i);
 
-		if ( thisInt->connection->LocationIncluded ( link ) ) continue;
+		if ( connection->LocationIncluded ( link ) ) continue;
 
 		VLocation *vl = game->GetWorld ()->GetVLocation ( link );
 
@@ -976,20 +970,17 @@ void ConnectionInterface::BounceRandomClick ( EclButton *button )
 
 	}
 
-	// InterNIC comes first, the others behind it
+	// InterNIC comes first and the others behind it, but the target stays the last one
 
 	size_t place = 1;
 
-	for ( size_t i = 1; i < (size_t) thisInt->connection->GetSize (); ++i )
-		if ( strcmp ( thisInt->connection->vlocations.get (i), IP_INTERNIC ) == 0 ) {
-			place = i + 1;
+	for ( size_t i = 1; i < (size_t) connection->GetSize (); ++i )
+		if ( strcmp ( connection->vlocations.get (i), IP_INTERNIC ) == 0 ) {
+			place = i + 1 < (size_t) connection->GetSize () ? i + 1 : i;
 			break;
 		}
 
-	if ( internic && place == 1 ) {
-		thisInt->connection->AddVLocation ( internic, place );
-		place++;
-	}
+	if ( internic ) connection->AddVLocation ( internic, place++ );
 
 	// Always go on to the nearest of those that are left
 
@@ -1014,19 +1005,32 @@ void ConnectionInterface::BounceRandomClick ( EclButton *button )
 
 		}
 
-		thisInt->connection->AddVLocation ( nearest->ip, place );
+		connection->AddVLocation ( nearest->ip, place );
 		place++;
 		left.remove ( best );
 		from = nearest;
 
 	}
 
+}
+
+void ConnectionInterface::BounceRandomClick ( EclButton *button )
+{
+
+	ConnectionInterface *thisInt = (ConnectionInterface *) game->GetInterface ()->GetLocalInterface ()->GetInterfaceScreen ();
+	UplinkAssert (thisInt);
+
+	if ( thisInt->connection->Connected () ) {
+		tooltip_update ( "You cannot alter a connection while connected. Please disconnect first." );
+		return;
+	}
+
+	if ( !game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->SYSActive ( SYSUPGRADE_CHAOSLIB ) ) return;
+
+	RandomRoute ( thisInt->connection, *thisInt->fulllist );
 	thisInt->ApplyLinkFilter ( NULL );
 	thisInt->ApplyConnectionFilter ( NULL );
 
-	}
-	}
-	else tooltip_update ( "You cannot alter a connection while connected. Please disconnect first." );
 }
 
 void ConnectionInterface::BounceCloseClick ( EclButton *button )

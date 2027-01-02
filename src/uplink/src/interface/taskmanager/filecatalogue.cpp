@@ -688,6 +688,7 @@ void FileCatalogue::Tick ( int n )
 
 			catalogue->TYPE = DATATYPE_CATALOGUE;
 			catalogue->SetTitle ( title );
+			catalogue->SetByPlayer ( remote );
 			source->insert ( catalogue, sourceindex );
 			catalogue = NULL;
 
@@ -755,7 +756,9 @@ void FileCatalogue::Tick ( int n )
 				return;
 			}
 
-			db->insert ( new Data ( data ), memoryindex );
+			Data *copy = new Data ( data );
+			copy->SetByPlayer ( !remote );
+			db->insert ( copy, memoryindex );
 			if ( over ) TheSatellites ().Received ( data, !remote );
 			done = 0;
 			if ( !over ) ticksdone -= needed;

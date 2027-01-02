@@ -1,12 +1,12 @@
 uplink-patch 1
 file uplink/src/world/generator/newsgenerator.h
 base-sha256 41d9a01b8f0fb2433e83a90c1195497298c3a3e4d8e2b338d4fdd205ef1dabc1
-result-sha256 bfd36dc92b8ac38fba69244cd1eca59fbd036269d0e5db4706c0ba4003e1ba55
+result-sha256 24693874bc4a2266972abf8630613856e4cc7b2127ef1701c1e0340718dba27e
 @@ 32 0 1 -
 +	static void GenerateNews ();
 @@ 35 4 5 -
 +	static void ComputerHacked		( Computer *comp, Date *date );					// Hacked by unknown person
-+	static void ComputerDestroyed	( Computer *comp, bool filesdeleted, bool backupsdeleted );
++	static void ComputerDestroyed	( Computer *comp, bool filesdeleted, bool backupsdeleted, Computer const *backup = NULL );
 +	static void ComputerDDoSed		( Computer *comp );
 +	static void AllFilesStolen		( Computer *comp, char const *filetype, int totalfilesize );
 +	static void AllFilesDeleted		( Computer *comp, char const *filetype );

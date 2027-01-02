@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/computer/computer.cpp
 base-sha256 68beb1a819b3f69f1723735b8c292d1bca8b9dc3f76c6c14207811de6664a759
-result-sha256 3190145f72086cdbe4cbec1d6b50881212ec0cadf876fcd9e371117338d454d2
+result-sha256 a91838c3f8a0a0302006d7ba4c3aad1ca46cf81688ee06447f5ad3577f20c674
 @@ 12 0 4 -
 +#include "world/generator/satellites.h"
 +#include "world/generator/puzzle.h"
@@ -330,7 +330,7 @@ result-sha256 3190145f72086cdbe4cbec1d6b50881212ec0cadf876fcd9e371117338d454d2
 +
 +				if ( gatewayip [0] != '\0' ) {
 +					Computer *backup = game->GetWorld ()->GetVLocation ( gatewayip )->GetComputer ();
-+					NewsGenerator::ComputerDestroyed ( this, databank.NumDataFiles () == 0, backup->databank.NumDataFiles () == 0 );
++					NewsGenerator::ComputerDestroyed ( this, databank.NumDataFiles () == 0, !backup->databank.HasOwnFiles (), backup );
 +				}
 +				else
 +					NewsGenerator::ComputerDestroyed ( this, databank.NumDataFiles () == 0, true );
