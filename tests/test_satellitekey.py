@@ -120,8 +120,8 @@ def test_file_deleted_after_accepting(run):
 
 @pytest.mark.parametrize("why", ["noticed", "days"])
 def test_key_changed_during_the_line(run, why):
-    _, is_open, sentence = shown(run("during"), why)
-    assert is_open == "closed" and sentence.startswith("This command key is no longer valid. ")
+    lock, is_open, sentence = shown(run("during"), why)
+    assert (lock, is_open) == ("OLD KEY", "closed") and sentence.startswith("This command key is no longer valid. ")
 
 
 def test_controls_say_that_the_key_is_old(run):

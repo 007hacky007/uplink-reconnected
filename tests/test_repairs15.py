@@ -25,6 +25,8 @@ STATES = ["untouched", "emptied", "mine", "shrunk", "both", "never"]
 GAMES = {
     "poor": "check comfort ready now\n" + pay("split", "debt", "none") + "check comfort pay software:parts\n",
     "rich": pay("enough") + "check comfort pay refund:debt\ncheck comfort note write\ncheck comfort note draft\n",
+    "late": "check comfort pay newdish:late\ncheck comfort pay exchange:late\n",
+    "steps": "check comfort pay newdish:enough\ncheck comfort pay exchange:enough\n",
     "jobs": "check comfort banks now\n" + "".join(f"check comfort answers {field}:{n}\n" for field in ("Loan", "Balance") for n in (0, 500, 12000))
     + "".join(f"check comfort route {target}\n" for target in ("server", "internic", "none")),
     "backup": "".join(f"check comfort backup {state}{job}\n" for state in STATES for job in ("", ":job")) + "check comfort oldbackup write\n",
@@ -79,6 +81,18 @@ def test_no_account_cannot_buy(run, thing):
 @pytest.mark.parametrize("thing", THINGS)
 def test_overdrawn_cannot_buy(run, thing):
     assert paid(run, "poor", thing, "debt") == ([0], 0, TOO_LITTLE)
+
+
+@pytest.mark.parametrize("thing", ["newdish", "exchange"])
+def test_account_changed_before_the_second_step(run, thing):
+    """Both ask something more after the first click. The account that is current at the end has to have enough."""
+    assert paid(run, "late", thing, "late") == ([0, 0], 0, OTHER_ACCOUNT)
+
+
+@pytest.mark.parametrize("thing", ["newdish", "exchange"])
+def test_purchase_in_two_steps(run, thing):
+    (mine, other), fines, _ = paid(run, "steps", thing, "enough")
+    assert mine < 0 and other == 0 and fines == 0
 
 
 def test_refund_of_a_gateway_needs_no_money(run):

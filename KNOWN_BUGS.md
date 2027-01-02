@@ -265,8 +265,6 @@ source. Whoever repairs one can take it off this list. [CHANGES.md](CHANGES.md) 
   the two lists of access codes it makes for a finished mission.
 - **A mission is skipped.** After a finished mission is taken off the player's list,
   `Person::Update` goes on with the next number and misses the one that moved up.
-- **The chaos button of the world map loses memory.** `WorldMapInterface::RandomClick`
-  makes its own list of the known computers for each click and never frees it.
 - **Scrolling the mailbox redraws the wrong rows.** `InboxInterface::ScrollChange` marks
   the rows of the mission list as changed instead of those of the mailbox. The mailbox
   shows the new place only at its next regular update.

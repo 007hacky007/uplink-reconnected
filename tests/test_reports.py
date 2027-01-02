@@ -6,6 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from tests.jobs import play_steps, said
+from tests.test_improved import NEW_GAME
+from tests.test_play import ENTER, LEAVE, play
 
 pytestmark = [pytest.mark.container, pytest.mark.inputs, pytest.mark.xdist_group("reports")]
 
@@ -38,6 +40,14 @@ def test_logs_that_point_at_each_other(run):
 def test_player_is_not_in_invented_logs(run):
     """Companies log visits that nobody made. The own gateway could be one of those visitors, with its inner number."""
     assert said(run("world"), "check comfort report visitors") == ["others only"]
+
+
+def test_clock_goes_on_in_the_next_game(tmp_path):
+    """A game that ends stands still, and the next one of the same run has to go on."""
+    back = "click hud_mainmenu\nwait userid_proceed\npause 1000\n"
+    clock = f"{CHECK}clock:begin\npause 1500\n{CHECK}clock:end\n"
+    log, _ = play(tmp_path, "twice", f"{NEW_GAME}{clock}{CHECK}clock:pause\n{clock}{back}{ENTER}{clock}{LEAVE}")
+    assert said(log, "check comfort report clock") == ["goes", "stands", "goes"]
 
 
 def test_sent_twice_is_paid_once(run):

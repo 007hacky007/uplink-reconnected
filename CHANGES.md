@@ -428,7 +428,7 @@ The plot of ARC and Arunmor from 1.55 is still there.
 - Options for vsync, sound effects, volume, random music, mission kinds and more missions at the start.
 - World map: hold the left button on a free place and move the map with the mouse. The wheel zooms to the place under the pointer. The edges and buttons work as before.
 - Local networks: move the map the same way. The wheel moves it up and down, with Shift left and right.
-- Right mouse button on a file or a log: a menu with what your programs can do with it, for example Copy, Delete, Decrypt or View. It starts the newest version you have. A program from this menu closes when it is done.
+- Right mouse button on a file or a log: a menu with what your programs can do with it, for example Copy, Delete, Decrypt or View. It starts the newest version you have. A program from this menu closes when it is done, only the File Viewer stays open.
 - SYS AnalyserLink: with an empty hand, a click on a system in the Connection Analyser starts your best Bypass for it, or your best Disable if you have no Bypass. You still start the Disable yourself. It does not tell you the level of the system.
 - The random route on the world map goes over InterNIC first and keeps your target at the end, like the one in the Connection Manager.
 - Three world maps instead of two. The new one is finer and is the standard.
