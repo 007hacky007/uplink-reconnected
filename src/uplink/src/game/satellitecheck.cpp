@@ -4029,7 +4029,7 @@ static void KeyState ( std::string const &when )
 	}
 	int const ms = page->KeyTime ();
 	std::string const text = page->control == Satellites::KEY && EclGetButton ( "satellite_text" ) ? OneLine ( EclGetButton ( "satellite_text" )->caption ) : "";
-	printf ( "Driver: check satellite state %s: %s; %s; %s\n", when.c_str (), ms < 0 ? "no file" : ms < KeyAnimation::LENGTH ? "loading" : KeyAnimation::Word ( page->ending ), sats.KeyAccepted ( slot ) ? "open" : "closed", text.c_str () );
+	printf ( "Driver: check satellite state %s: %s; %s; %s\n", when.c_str (), ms < 0 ? "no file" : ms < KeyAnimation::LENGTH ? "loading" : KeyAnimation::Word ( page->KeyEnding () ), sats.KeyAccepted ( slot ) ? "open" : "closed", text.c_str () );
 
 }
 

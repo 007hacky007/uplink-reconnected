@@ -57,6 +57,7 @@ protected:
 	void UpdateKey ();
 	void ForgetKey ();
 	int KeyTime () const;									// Of the animation, -1 = there is none
+	int KeyEnding () const;									// How the lock looks at the end
 
 	static void TabDraw     ( EclButton *button, bool highlighted, bool clicked );
 	static void TabClick    ( EclButton *button );

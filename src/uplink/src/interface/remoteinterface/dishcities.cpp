@@ -24,6 +24,7 @@
 #include "game/data/data.h"
 #include "game/data/satellitedata.h"
 
+#include "world/company/sale.h"
 #include "world/world.h"
 #include "world/player.h"
 #include "world/company/companyuplink.h"
@@ -98,15 +99,22 @@ void DishCities::RowClick ( EclButton *button )
 	sscanf ( button->name, "%*s %d", &city );
 	Satellites &satellites = TheSatellites ();
 	Sale *const wanted = sale;
+	char const *why;
 
 	if ( wanted ) {
+
+		// Another account can be the current one since the shop has asked
+
+		if ( !game->GetWorld ()->GetPlayer ()->CanPay ( wanted->GetVersion ( 1 )->cost, &why ) ) {
+			create_msgbox ( "Dish", why );
+			return;
+		}
 		satellites.PlaceDish ( city );
 		BackClick ( NULL );
 		HWSalesScreenInterface::Buy ( wanted );
 		return;
 	}
 
-	char const *why;
 	if ( !game->GetWorld ()->GetPlayer ()->CanPay ( DISH_MOVE_PRICE, &why ) )	create_msgbox ( "Dish", why );
 	else if ( !satellites.MoveDish ( city ) )								create_msgbox ( "Dish", "It stands there already, or it is on its way." );
 	else {

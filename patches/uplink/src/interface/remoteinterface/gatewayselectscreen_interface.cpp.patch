@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/remoteinterface/gatewayselectscreen_interface.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 418c021478c10c44a0fcd4f298469649ae75063fa697fb56ad12b806c63fc83b
-@@ 1 0 410 -
+result-sha256 7d1f04e284bfc4ac3eb68e656d36f96bde60d74b030da3f87cbc80143496f287
+@@ 1 0 417 -
 +
 +#include <stdio.h>
 +#include <string.h>
@@ -155,6 +155,13 @@ result-sha256 418c021478c10c44a0fcd4f298469649ae75063fa697fb56ad12b806c63fc83b
 =69 2 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
 +	int refund;
 +	size_t price = thisint->GetGatewayPrice ( thisint->selected, refund );
++
++	// Another account can be the current one since the first question
++
++	char const *why;
++	if ( !refund && !game->GetWorld ()->GetPlayer ()->CanPay ( (int) price, &why ) ) {
++		create_msgbox ( "Error", why );
+=65 3 uplink/src/interface/remoteinterface/changegatewayscreen_interface.cpp
 +	game->GetWorld ()->GetPlayer ()->ChangeBalance ( refund ? (int) price : - (int) price, "Uplink Corporation gateway purchase" );
 +
 +	Message *mail = new Message ();

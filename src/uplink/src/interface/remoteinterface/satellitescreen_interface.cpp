@@ -606,6 +606,15 @@ int SatelliteScreenInterface::KeyTime () const
 
 }
 
+int SatelliteScreenInterface::KeyEnding () const
+{
+
+	// A key that was accepted can become old while the page is open
+
+	return began && !handed && ending == KeyAnimation::ACCEPTED && !TheSatellites ().KeyAccepted ( Slot () ) ? (int) KeyAnimation::OLD : ending;
+
+}
+
 void SatelliteScreenInterface::ForgetKey ()
 {
 
@@ -727,7 +736,7 @@ void SatelliteScreenInterface::KeyDraw ( EclButton *button, bool highlighted, bo
 	SatelliteScreenInterface const *thisint = Shown ();
 	int const slot = thisint->Slot ();
 	if ( slot == -1 ) return;
-	int ms = thisint->KeyTime (), ending = thisint->ending;
+	int ms = thisint->KeyTime (), ending = thisint->KeyEnding ();
 	if ( ms >= KeyAnimation::LENGTH && ending != KeyAnimation::ACCEPTED ) ms = KeyAnimation::LENGTH;
 	if ( ms < 0 && TheSatellites ().KeyAccepted ( slot ) ) {										// Somebody has come back to this page
 		ms = KeyAnimation::LENGTH + 1000 + ActiveTime::Now () % 30000;

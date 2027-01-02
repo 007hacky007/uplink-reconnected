@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/game/game.cpp
 base-sha256 4cbe70db53e1d067391cd7a309b3139c6ec66ed188af7bdf6a4bba68e23f095b
-result-sha256 b37ef8f1918b496336882f2013bc3889325b3e02568a768e0177292885dd75fc
+result-sha256 713cae53d041b7846d41e416929320f0952aa095f56df2ee91a49c42ca69d7e9
 @@ 6 0 1 -
 +#include "vanbakel.h"
 @@ 17 0 1 -
@@ -82,6 +82,8 @@ result-sha256 b37ef8f1918b496336882f2013bc3889325b3e02568a768e0177292885dd75fc
 +
 @@ 127 0 1 Game::NewGame
 +
+@@ 128 0 1 Game::NewGame
++	ActiveTime::SetPaused ( false );											// The game before this one may have ended
 @@ 134 1 3 Game::NewGame
 +
 +	g_console->Write ( "Generating world history... " );
@@ -159,9 +161,10 @@ result-sha256 b37ef8f1918b496336882f2013bc3889325b3e02568a768e0177292885dd75fc
 +			gob->Load ( object );
 +			delete object;
 +		}
-@@ 332 9 2 Game::Load
+@@ 332 9 3 Game::Load
 +		int speed = data->getInt ( "speed" );
 +		gamespeed = speed >= 0 ? GAMESPEED_NORMAL : speed;
++		ActiveTime::SetPaused ( false );
 @@ 344 6 3 Game::Load
 +		ui	    = new Interface ();
 +		view    = new View ();

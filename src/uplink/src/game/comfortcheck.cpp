@@ -219,6 +219,27 @@ static std::string TryToBuy ( std::string const &what, std::string const &money 
 		GatewaySelectScreenInterface::BuyClick ( EclGetButton ( "changegateway_buy" ) );
 		if ( what == "refund" && !EclGetButton ( "msgbox_text" ) ) GatewaySelectScreenInterface::BuyConfirmClick ( NULL );
 	}
+	else if ( what == "exchange" ) {
+		ShowScreen ( services, SCREEN_CHANGEGATEWAY, 1 );
+		GatewaySelectScreenInterface *shop = (GatewaySelectScreenInterface *) Remote ()->GetInterfaceScreen ();
+		shop->ShowGateway ( 1 );
+		GatewaySelectScreenInterface::BuyClick ( EclGetButton ( "changegateway_buy" ) );
+		if ( money == "late" ) Me ()->SetCurrentAccount ( 1 );
+		if ( !EclGetButton ( "msgbox_text" ) ) GatewaySelectScreenInterface::BuyConfirmClick ( NULL );
+	}
+	else if ( what == "newdish" ) {
+		Me ()->GetGateway ( GATEWAYSTATUS_PURCHASES )->curgatewaydef->SetMaxUpgrades ( 3 );
+		ShowScreen ( services, SCREEN_HWSALESSCREEN, 1 );
+		HWSalesScreenInterface *shop = (HWSalesScreenInterface *) Remote ()->GetInterfaceScreen ();
+		shop->RemoveMenu ();
+		shop->SetHWType ( GATEWAYUPGRADETYPE_UPGRADE );
+		shop->CreateSalesMenu ( shop->GetComputerScreen () );
+		for ( size_t i = 0; i < shop->items.size (); ++i ) if ( strcmp ( shop->items.get (i)->title, TRACKING_DISH ) == 0 ) HWSalesScreenInterface::currentselect = (int) i;
+		HWSalesScreenInterface::AcceptClick ( NULL );
+		if ( money == "late" ) Me ()->SetCurrentAccount ( 1 );
+		if ( EclGetButton ( "dish_city 3" ) ) DishCities::RowClick ( EclGetButton ( "dish_city 3" ) );
+		else answer = "no list of cities";
+	}
 	else if ( what == "station" ) {
 		ShowScreen ( At ( Sats ().stations [0].c_str () ), SCREEN_STATIONSCREEN, 1 );
 		StationScreenInterface *page = (StationScreenInterface *) Remote ()->GetInterfaceScreen ();
@@ -267,6 +288,7 @@ static void Pay ( std::string const &what, std::string const &money )
 	else if ( money == "parts" ) { balances.push_back ( 250 ); balances.push_back ( 250 ); balances.push_back ( 250 ); }
 	else if ( money == "enough" ) { balances.push_back ( 60000 ); balances.push_back ( 70 ); }
 	else if ( money == "debt" ) balances.push_back ( -500 );
+	else if ( money == "late" ) { balances.push_back ( 60000 ); balances.push_back ( 70 ); }		// The second one becomes the current one on the way
 	Accounts ( balances );
 	if ( what == "refund" ) AccountOf ( 0 )->SetBalance ( 0, 0 );
 	int const fines = Fines ();
@@ -1483,6 +1505,12 @@ static void Reports ( std::string const &what, std::string const &value )
 		for ( int day = 0; day < 30; ++day ) Day ();
 		printf ( "Driver: check comfort report logs answered, %d found, %s\n", found, (int) EclGetAccurateTime () - begun < 120000 ? "in time" : "slowly" );
 
+	}
+	else if ( what == "clock" ) {									// Of Trace Tracker, Voice Analyser and the key
+		static int began = 0;
+		if ( value == "pause" )			game->SetGameSpeed ( GAMESPEED_PAUSED );
+		else if ( value == "begin" )	began = ActiveTime::Now ();
+		else printf ( "Driver: check comfort report clock %s\n", ActiveTime::Now () - began > 300 ? "goes" : "stands" );
 	}
 	else if ( what == "fast" ) {									// The clock itself
 		if ( value == "on" ) game->SetGameSpeed ( GAMESPEED_MEGAFAST );
