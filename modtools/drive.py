@@ -21,6 +21,11 @@ VERBS = {
     "text": True,  # report its caption
     "type": True,
     "key": True,
+    "at": True,  # the pointer goes to the middle of this button, or to X Y
+    "move": True,  # the pointer goes on by X Y
+    "press": True,  # left or right, where the pointer is
+    "release": True,
+    "wheel": True,  # up or down, then how often within one frame, then shift if it is held
     "shortcut": True,  # a letter with keys held down, like ctrl+alt+shift+a, as SDL 2 reports it
     "pause": True,  # milliseconds
     "networks": True,  # make so many local networks of each size, let the game check them
@@ -58,6 +63,12 @@ def read(text: str) -> list[Step]:
             verb in ("networks", "pause", "date") and not word.isdecimal()
         ) or (verb == "picture" and not re.fullmatch(r"[a-z0-9-]+", word)) or (verb == "connect" and not re.fullmatch(r"\d[\d.-]+( \d[\d.-]+)*", word)) or (
             verb == "scene" and not re.fullmatch(r"\d+( \d+){1,2}", word)
+        ) or (
+            verb in ("press", "release") and word not in ("left", "right")
+        ) or (
+            verb == "move" and not re.fullmatch(r"-?\d+ -?\d+", word)
+        ) or (
+            verb == "wheel" and not re.fullmatch(r"(up|down)( [1-9]\d*)?( shift)?", word)
         ) or (
             verb == "tour" and not re.fullmatch(r"\d[\d.-]+( \d[\d.-]+)?( as \w+)?", word)
         ):

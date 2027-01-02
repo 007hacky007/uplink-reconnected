@@ -67,20 +67,20 @@ LIBRARIES = public_root() / "port/libraries.txt"
 SYSTEMS = ("mac", "windows", "linux")
 
 
-def _patched_crisscross(ws: Path, build: Path) -> Path:
-    """CrissCross with the changes for other processors, see port/patches."""
-    target = build / "crisscross"
-    patch = public_root() / "port/patches/crisscross.patch"
+def _patched(source: Path, name: str, build: Path) -> Path:
+    """A library with the changes in port/patches."""
+    target = build / name
+    patch = public_root() / f"port/patches/{name}.patch"
     if not shutil.which("patch"):
         raise BuildError("the command `patch` is missing, please install it")
     with tempfile.TemporaryDirectory(dir=build) as scratch:
-        fresh = Path(scratch) / "crisscross"
-        shutil.copytree(ws / "inputs/crisscross/source", fresh)
+        fresh = Path(scratch) / name
+        shutil.copytree(source, fresh)
         done = subprocess.run(
             ["patch", "-p1", "-s", "-i", patch], cwd=fresh, capture_output=True, text=True
         )
         if done.returncode:
-            raise BuildError(f"{patch.name} does not fit this CrissCross: {done.stdout}")
+            raise BuildError(f"{patch.name} does not fit this {name}: {done.stdout}")
         renew(fresh, target)
     return target
 
@@ -107,7 +107,7 @@ def _cmake(values: dict[str, list]) -> str:
 
 def write_sources(ws: Path, tree: Path, build: Path, system: str) -> Path:
     """The names of all sources for port/CMakeLists.txt, from the lists of the Linux build."""
-    crisscross = _patched_crisscross(ws, build)
+    crisscross = _patched(ws / "inputs/crisscross/source", "crisscross", build)
     named = build / "named"
     named.mkdir(exist_ok=True)
     for name, place in NEW_NAMED.items():
@@ -162,6 +162,8 @@ def write_sources(ws: Path, tree: Path, build: Path, system: str) -> Path:
     values["ZLIB_SOURCE"] = [ws / ZLIB]
 
     libraries = fetch(ws / "inputs/port", read_libraries(LIBRARIES))
+    if system == "mac":  # the wheel with Shift
+        libraries["sdl12-compat"] = _patched(libraries["sdl12-compat"], "sdl12-compat", build)
     values |= {f"LIB_{name}": [path] for name, path in libraries.items()}
     values["MIKMOD"] = [_mikmod(libraries, build)]
     out = build / "sources.cmake"

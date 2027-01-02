@@ -25,7 +25,7 @@ def test_steps_are_read():
     ]
 
 
-@pytest.mark.parametrize("line", ["shortcut a+ctrl", "shortcut ctrl+1", "press ok", "click", "key f13", "pause soon", "networks many", "tour home", "tour 1.2.3.4 1.2.3.5 1.2.3.6", "tour 1.2.3.4 as", "connect", "connect 1.2.3.4 home", "date soon", "scene 1", "scene 1 2 3 4", "quit now", "picture", "picture ../up"])
+@pytest.mark.parametrize("line", ["shortcut a+ctrl", "shortcut ctrl+1", "press ok", "press middle", "release", "move 3", "at", "wheel left", "wheel up 0", "click", "key f13", "pause soon", "networks many", "tour home", "tour 1.2.3.4 1.2.3.5 1.2.3.6", "tour 1.2.3.4 as", "connect", "connect 1.2.3.4 home", "date soon", "scene 1", "scene 1 2 3 4", "quit now", "picture", "picture ../up"])
 def test_wrong_step_is_refused_with_its_line(line):
     with pytest.raises(InputError, match="line 2"):
         drive.read(f"buttons\n{line}\n")

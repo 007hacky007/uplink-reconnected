@@ -97,6 +97,18 @@ def test_equal_files_are_not_compiled_again(tmp_path):
     assert not (tmp_path / "old/gone").exists()
 
 
+@pytest.mark.inputs
+def test_shift_and_the_wheel_arrive_on_a_mac(tmp_path):
+    """macOS turns the wheel sideways while Shift is held, and SDL 1.2 knows no such wheel."""
+    libraries = port.fetch(workspace() / "inputs/port", port.read_libraries(port.LIBRARIES))
+    source = port._patched(libraries["sdl12-compat"], "sdl12-compat", tmp_path) / "src/SDL12_compat.c"
+    wheel = source.read_text().split("case SDL_MOUSEWHEEL:")[1].split("break;")[0]
+    assert "wheel.x == 0 || !(SDL20_GetModState() & KMOD_SHIFT)" in wheel
+    include = libraries["SDL2"] / "include"
+    done = subprocess.run(["cc", "-fsyntax-only", "-w", f"-I{include}", source], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+
+
 INCLUDE = re.compile(rb'^\s*#\s*include\s*"([^"]+)"', re.M)
 
 

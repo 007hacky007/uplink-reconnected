@@ -95,6 +95,8 @@ static int mousex = 0, mousey = 0;
 static unsigned since = 0, tenth = 0;
 static int tenths = 0;					// Since the step began
 static bool started = false, frame = false, stuck = false;
+static bool again = false;				// The next event belongs to the same frame
+static bool shift = false;				// Held while the wheel turns
 
 static std::map <std::string, EclButton *> InReach ()
 {
@@ -191,6 +193,28 @@ static int Click ( SDL_Event *event, EclButton *button )
 		default:
 			return Next ( Button ( event, SDL_MOUSEBUTTONUP ) );
 	}
+}
+
+static int Move ( SDL_Event *event, int x, int y )
+{
+	mousex = x;
+	mousey = y;
+	event->type = SDL_MOUSEMOTION;
+	event->motion.x = x;
+	event->motion.y = y;
+	return 1;
+}
+
+// A notch of the wheel is a button that goes down and up at once. The word is DIRECTION [COUNT] [shift]
+static int Wheel ( SDL_Event *event, std::string const &word )
+{
+	int const digit = word.find_first_of ( "123456789" );
+	int const count = digit == (int) std::string::npos ? 1 : atoi ( word.c_str () + digit );
+	shift = word.find ( "shift" ) != std::string::npos;
+	Button ( event, phase % 2 ? SDL_MOUSEBUTTONUP : SDL_MOUSEBUTTONDOWN );
+	event->button.button = word.compare ( 0, 2, "up" ) == 0 ? SDL_BUTTON_WHEELUP : SDL_BUTTON_WHEELDOWN;
+	again = ++phase < 2 * count;
+	return again ? 1 : Next ( 1 );
 }
 
 static int Type ( SDL_Event *event, int character )
@@ -364,7 +388,31 @@ static int Do ( SDL_Event *event )
 {
 	std::string verb = step->verb;
 
-	if ( verb == "wait" || verb == "click" || verb == "gone" || verb == "text" )
+	if ( verb == "move" || verb == "at" )
+	{
+		int x, y;
+		if ( sscanf ( step->word, "%d %d", &x, &y ) == 2 )
+		{
+			Report ();
+			return Next ( verb == "move" ? Move ( event, mousex + x, mousey + y ) : Move ( event, x, y ) );
+		}
+	}
+
+	if ( verb == "press" || verb == "release" )
+	{
+		Report ();
+		Button ( event, verb == "press" ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP );
+		if ( !strcmp ( step->word, "right" ) ) event->button.button = SDL_BUTTON_RIGHT;
+		return Next ( 1 );
+	}
+
+	if ( verb == "wheel" )
+	{
+		if ( phase == 0 ) Report ();
+		return Wheel ( event, step->word );
+	}
+
+	if ( verb == "wait" || verb == "click" || verb == "gone" || verb == "text" || verb == "at" )
 	{
 		// A look takes long, so the game gets some time to go on after one in vain
 		static unsigned vain = 0;
@@ -376,6 +424,11 @@ static int Do ( SDL_Event *event )
 			Step const *before = step;
 			int result = Click ( event, button );
 			if ( result || step != before ) return result;
+		}
+		else if ( verb == "at" && button )
+		{
+			Report ();
+			return Next ( Move ( event, button->x + button->width / 2, button->y + button->height / 2 ) );
 		}
 		else if ( ( button != NULL ) != ( verb == "gone" ) )
 		{
@@ -509,7 +562,9 @@ extern "C" int __wrap_SDL_PollEvent ( SDL_Event *event )
 		event->type = SDL_QUIT;
 		return 1;
 	}
-	frame = !frame;
+	shift = false;
+	if ( !again ) frame = !frame;
+	again = false;
 	if ( frame || stuck || !step->verb ) return 0;
 	memset ( event, 0, sizeof ( *event ) );
 	return Do ( event );
@@ -536,4 +591,11 @@ extern "C" Uint8 __wrap_SDL_GetMouseState ( int *x, int *y )
 	if ( x ) *x = mousex;
 	if ( y ) *y = mousey;
 	return 0;
+}
+
+extern "C" SDLMod __real_SDL_GetModState ();
+
+extern "C" SDLMod __wrap_SDL_GetModState ()
+{
+	return shift ? KMOD_LSHIFT : __real_SDL_GetModState ();
 }
