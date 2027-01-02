@@ -34,7 +34,7 @@ REFUSED = {
     "damaged-locked": ("DAMAGED", "The command key is damaged. Copy it again."),
     "locked-zipped": ("ENCRYPTED", "The command key is still encrypted. Use the Decrypter on it."),
     "zipped": ("COMPRESSED", "The command key is still compressed. Use the Decompressor on it."),
-    "inside-old": ("OLD KEY", "This command key is no longer valid. The new one is kept in the memory of this satellite."),
+    "inside-old": ("OLD KEY", "This command key is no longer valid. The new one is kept in the storage of this satellite."),
 }
 FIRST = list(REFUSED)[:6]
 ACCEPTED = {
@@ -94,7 +94,7 @@ def test_answers(run, kind):
     satellite = said(report, f"check satellite enter {kind}:")[0].split(" of ", 1)[0]
     wanted = sentence.replace("NAME", operator(report, kind)).replace("SATELLITE", satellite)
     assert shown(report, kind) == [word, "closed", wanted]
-    place = "It is kept in the memory of this satellite." if kind == "inside-old" else f"{operator(report, kind)} keeps it on their internal server."
+    place = "It is kept in the storage of this satellite." if kind == "inside-old" else f"{operator(report, kind)} keeps it on their internal server."
     assert said(report, f"check satellite controls {kind}:") == [f"Command key needed. Select it under Key. {place}"]
 
 
@@ -180,7 +180,7 @@ def test_list(run):
     many = rows(run, "many")
     assert "scrolls" in many and many.count("|") < 15
     assert rows(run, "scrolled").split("|")[0] == many.split("|")[3]
-    assert rows(run, "empty").strip(" ;") == "There are no files in your memory."
+    assert rows(run, "empty").strip(" ;") == "There are no files in your storage."
 
 
 def test_list_changes_while_open(run):

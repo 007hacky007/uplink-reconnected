@@ -5,6 +5,7 @@ import sqlite3
 
 import pytest
 
+from modtools.inputs import public_root
 from tests.jobs import play_steps, said
 from tests.test_play import TREE, USERS
 
@@ -82,9 +83,34 @@ def test_no_old_unit_in_any_text():
     assert wrong == []
 
 
-def test_no_old_unit_in_the_data():
-    from modtools.inputs import public_root
+# Files lie in the storage and programs run in the RAM. Only these texts mean something else
+MEMORY = {
+    "game/data/data.cpp": ("Memory ( ",),  # to rename the parts of older agents
+    "world/world.cpp": ("Gateway ALPHA  /MEMORY",),  # the same for their gateway
+    "game/scriptlibrary.cpp": ("Checking gateway HARDWARE : 24 GB DR-RAM memory...", "Initialising TSR programs in memory..."),
+    "world/generator/computergenerator.cpp": ("In Loving Honour and Memory",),
+}
 
+
+@pytest.mark.inputs
+def test_storage_and_pcie():
+    wrong = []
+    for path in sorted([*SOURCE.rglob("*.cpp"), *SOURCE.rglob("*.h")]):
+        name = path.relative_to(SOURCE).as_posix()
+        if name.endswith("check.cpp") or name in ("ExceptionHandler.cpp", "uplink.cpp"):
+            continue
+        for text in words(path):
+            if re.search(r"\bmemory\b(?!\.png)|sata ?ii", text, re.IGNORECASE) and text not in MEMORY.get(name, ()):
+                wrong.append(f"{name}: {text}")
+    assert wrong == []
+
+
+def test_storage_in_the_list_of_gateways():
+    text = (public_root() / "port/data/data/newgatewaydefs.txt").read_text(encoding="latin-1")
+    assert not re.search(r"\bmemory\b", text, re.IGNORECASE) and "Gateway ALPHA  /STORAGE" in text
+
+
+def test_no_old_unit_in_the_data():
     folder = public_root() / "port"
     wrong = [str(p) for p in folder.rglob("*") if p.suffix in {".txt", ".inc", ".cpp", ".html", ".md"} and OLD.search(p.read_text(encoding="latin-1"))]
     assert wrong == []
@@ -120,6 +146,29 @@ def test_old_parts_get_new_names(tmp_path):
     first, then = said(log, "check address parts")
     assert first == f"{have}: 60 GHz, 96 GB, 6 Gbit/s, 128 GB"
     assert "CPU ( Turbo 200 GHz )" in then and ": 200 GHz, 96 GB, 6 Gbit/s, 128 GB" in then
+
+
+@pytest.mark.container
+@pytest.mark.inputs
+def test_memory_on_its_way_arrives_as_storage(tmp_path):
+    """Ordered in version 1.4, which still called it Memory."""
+    _, home = play_steps(tmp_path, "check address parts give\n")
+    with sqlite3.connect(home / USERS / "neo.db") as database:
+        tables = [t for (t,) in database.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        event = next(t for t in tables if "product" in [row[1] for row in database.execute(f'PRAGMA table_info("{t}")')])
+        assert database.execute(f'UPDATE "{event}" SET product = ? WHERE product LIKE ?', ("Memory ( 1x8 GB )", "CPU%")).rowcount == 1
+        database.execute("UPDATE gateway SET memorysize = 16")
+    log, _ = play_steps(tmp_path, "check address parts show\ndate 3\npause 1000\ncheck address parts show\n", home, "again")
+    first, then = said(log, "check address parts")
+    assert first.endswith(", 16 GB") and then.endswith(", 24 GB")
+
+
+@pytest.mark.container
+@pytest.mark.inputs
+def test_old_name_of_a_gateway_still_finds_it(tmp_path):
+    """Else the agent would have the smallest gateway after loading. The data file for tests has an older list, so the check renames it."""
+    log, _ = play_steps(tmp_path, "check address parts model\n")
+    assert said(log, "check address model") == ["Gateway ALPHA  /STORAGE, 8 x 8 GB"]
 
 
 @pytest.mark.inputs

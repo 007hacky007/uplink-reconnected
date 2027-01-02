@@ -100,7 +100,7 @@ def test_list_is_taken_from_home(run, more, paid):
 
 
 def test_full_memory_keeps_the_page(run):
-    assert told(run, "rest", "full:") == ["Not enough free memory, 1 pages, 3 logins"]
+    assert told(run, "rest", "full:") == ["Not enough free storage, 1 pages, 3 logins"]
 
 
 def test_clock_stops_when_there_are_enough(run):

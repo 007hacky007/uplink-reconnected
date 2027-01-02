@@ -35,11 +35,11 @@ def run(tmp_path_factory):
 def test_tabs_by_kind(run):
     """A control that a satellite does not have is not there."""
     assert said(run("use"), "check satellite tabs") == [
-        "relay: Transponder Orbit Power Key Memory Log",
-        "weather: Camera Orbit Power Key Memory Log",
-        "communication: Transponder Camera Orbit Power Key Memory Log",
-        "spy: Camera Orbit Key Memory Log",
-        "lantern: Memory Log",
+        "relay: Transponder Orbit Power Key Storage Log",
+        "weather: Camera Orbit Power Key Storage Log",
+        "communication: Transponder Camera Orbit Power Key Storage Log",
+        "spy: Camera Orbit Key Storage Log",
+        "lantern: Storage Log",
     ]
 
 
@@ -63,7 +63,7 @@ def test_picture_comes_line_by_line(run):
 
 
 def test_picture_with_full_memory(run):
-    assert said(run("use"), "check satellite full") == ["Your memory is full. The picture waits here.;part stays;then it is there"]
+    assert said(run("use"), "check satellite full") == ["Your storage is full. The picture waits here.;part stays;then it is there"]
 
 
 def test_file_viewer_shows_it(run):

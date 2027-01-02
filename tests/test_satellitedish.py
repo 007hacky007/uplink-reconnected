@@ -33,7 +33,7 @@ def run(tmp_path_factory):
 
 
 def test_no_slot_no_dish(run):
-    assert said(run("buy"), "check satellite noslot") == ["You cannot fit this SATA II device in your gateway.;0 cities;0 credits"]
+    assert said(run("buy"), "check satellite noslot") == ["You cannot fit this PCIe device in your gateway.;0 cities;0 credits"]
 
 
 def test_buy_a_dish_for_a_city(run):

@@ -106,7 +106,7 @@ def test_copier_1_asks_for_a_place(run):
 def test_refused_then_closed(run, why):
     box, program, ram, hand, file = said(run("rules"), f"check comfort refused {why}:")[0].rsplit(", ", 4)
     assert (program, ram, hand, file) == ("closed", "0 ram", "hand empty", "file there")
-    words = {"firewall": "Denied access by Firewall", "proxy": "Denied access by Proxy", "memory": "Out of memory"}
+    words = {"firewall": "Denied access by Firewall", "proxy": "Denied access by Proxy", "memory": "Not enough RAM"}
     assert words.get(why, "no box") in box
 
 

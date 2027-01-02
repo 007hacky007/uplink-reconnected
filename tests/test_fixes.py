@@ -190,7 +190,7 @@ def test_second_gateway_is_lost_with_orders_for_it(run):
 
 
 def test_only_a_dish_looks_like_one(run):
-    """Every part for a SATA II slot had the picture of a dish, also the receiver of a faster modem."""
+    """Every part for a PCIe slot had the picture of a dish, also the receiver of a faster modem."""
     report = run("check bug parts\npause 1500\npicture parts\n")
     assert said(report, "check part") == [
         "Microwave Receiver: gateway/tower.png", "Tracking Dish: gateway/sata.png", "q-Bit Receiver: gateway/card.png",

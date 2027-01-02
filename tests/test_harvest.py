@@ -173,7 +173,7 @@ def test_computer_that_is_gone_takes_its_sniffer_along(games):
 
 
 def test_capture_waits_when_the_memory_is_full(games):
-    assert said(games["rest"].result()[0], "check full") == ["Not enough free memory, days 3"]
+    assert said(games["rest"].result()[0], "check full") == ["Not enough free storage, days 3"]
 
 
 def test_parts_become_one_file(games):

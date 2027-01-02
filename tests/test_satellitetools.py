@@ -49,7 +49,7 @@ def test_recording_that_was_cut_begins_anew(run):
 
 def test_recording_with_full_memory(run):
     """It waits until there is room."""
-    assert said(run("recorder"), "check satellite full record") == ["Your memory is full. Make room for 1 GB.;0 files;then 1 file"]
+    assert said(run("recorder"), "check satellite full record") == ["Your storage is full. Make room for 1 GB.;0 files;then 1 file"]
 
 
 def test_recording_leaves_no_log_and_no_trace(run):

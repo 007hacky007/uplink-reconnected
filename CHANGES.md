@@ -1,6 +1,6 @@
 # All changes, compared with Uplink 1.55
 
-Prices are in credits (c). The size of a program is the memory it takes, and a running one needs
+Prices are in credits (c). The size of a program is the storage it takes, and a running one needs
 half of that as RAM. The [README](README.md) has the short version.
 
 Version 1.5 is about comfort and repairs: drag and zoom the maps, a menu for the right mouse button, programs that start from the
@@ -44,7 +44,7 @@ Uplink's shop has 195 entries instead of 73 (an entry is one version of one prog
 | Decompressor | v1-4: 400, 600, 800, 1100 | 2, 2, 2, 3 | the way back |
 | File Copier | v2: 1000 | 1 | finds the place for a download itself |
 | LAN Agent | v1: 25000 | 3 | shows the session key to a local network that asks for one |
-| File Viewer | v1: 500 | 1 | shows the text of a file in your memory, see "Files with texts" |
+| File Viewer | v1: 500 | 1 | shows the text of a file in your storage, see "Files with texts" |
 | HUD PcForce | v1: 20000 | 5 | panel for breaking into personal computers, with their login screen. See "Interface" |
 | PC MainMenuInject | v1: 5000 | 1 | lets PC Force open the main menu |
 | PC AdminMenuInject | v1: 15000 | 2 | lets PC Force open the administration menu, also of lifting and access control servers |
@@ -128,8 +128,9 @@ Uplink sells 44 pieces instead of 19, and Uplink Laboratories 17 more.
 - The 10 Gbit/s modem is now called Dual Channel Fibre Modem. Same price.
 - Microwave Receiver, 45000, until 1.3 Satellite Receiver: doubles the bandwidth that the gateway allows for microwave modems.
 - RAM, a new kind of hardware: 1, 2, 4, 6, 8, 16, 24, 32, 64, 96, 128 GB for 300, 600, 1200, 1600, 2400, 4800, 7200, 9600, 19000, 25000, 35000. A new agent has 16 GB.
-- Bigger memory: 48, 64, 96 and 128 GB for 15000, 20000, 27500 and 35000.
-- Tracking Dish, 55000: your own dish for satellites. It needs a SATA II slot and stands in a city of your choice.
+- What was called memory is called storage now, because files lie in it and programs run in the RAM. Saved games get the new names, also the gateway ALPHA /STORAGE, which was ALPHA /MEMORY.
+- Bigger storage: 48, 64, 96 and 128 GB for 15000, 20000, 27500 and 35000.
+- Tracking Dish, 55000: your own dish for satellites. It needs a PCIe slot and stands in a city of your choice.
 - Wireless Router, 60000: when a trace has found you, only the router is taken and you keep the gateway. It works once and does not help against an unpaid fine. It has an address of its own, and it is one more hop for a trace.
 
 ### Sold only by Uplink Laboratories
@@ -145,14 +146,14 @@ Uplink sells 44 pieces instead of 19, and Uplink Laboratories 17 more.
 ### Gateways
 
 - 11 models instead of 10. The new one is ALPHA /RAM.
-- Every model has slots for RAM, and most of the bigger ones have SATA II slots for receivers and cooling managers.
+- Every model has slots for RAM, and most of the bigger ones have PCIe slots for receivers, dishes and cooling managers. They were called SATA II until 1.4.
 - Most models cost more:
 
-| Model | Uplink 1.55 | Now | CPU | RAM | Memory | SATA II | Security | Bandwidth |
+| Model | Uplink 1.55 | Now | CPU | RAM | Storage | PCIe | Security | Bandwidth |
 |---|---|---|---|---|---|---|---|---|
 | ALPHA | 15000 | 17000 | 1 | 1 | 4 | 0 | 0 | 1 |
 | ALPHA /CPU | 20000 | 22000 | 2 | 1 | 4 | 0 | 0 | 1 |
-| ALPHA /MEMORY | 20000 | 24000 | 1 | 1 | 8 | 0 | 0 | 2 |
+| ALPHA /STORAGE | 20000 | 24000 | 1 | 1 | 8 | 0 | 0 | 2 |
 | ALPHA /RAM | not there | 29000 | 1 | 2 | 8 | 0 | 0 | 2 |
 | VIRTUANET R-Access | 27000 | 27000 | 2 | 1 | 6 | 0 | 0 | 2 |
 | KRONOS 80-860 | 38000 | 63000 | 2 | 1 | 8 | 1 | 1 | 4 |
@@ -190,7 +191,7 @@ Bigger companies have more of these. The number is the size of the company from 
 - Company gateway server (from 55): stands before the mainframe. Shutting it down opens the way.
 - Bosses and administrators of big companies get mails "Security Update" with the VDPIN and VSEC codes. Read them on their personal computers. New codes follow after an attack.
 - Token Lock, on the freight database: six digits that change every 5 seconds. The Token Cloner has to hear 5 codes (v1), 4 (v2) or 3 (v3) and then knows the next one. Codes stay good for a day, so two short visits work too. "Use now" tries it with one code less, and fits half of the time.
-- Retina Scanner, on the news database: names the editor on duty and wants to see that person's eye. Copy the sample from the medical or social security record into your memory and use the Retina Printer. Another editor is on duty every week, and after a noticed hack.
+- Retina Scanner, on the news database: names the editor on duty and wants to see that person's eye. Copy the sample from the medical or social security record into your storage and use the Retina Printer. Another editor is on duty every week, and after a noticed hack.
 - Route Limiter, on the news database (600 ms), and in new worlds on two banks (600 ms) and a third of the mainframes of companies between size 60 and 71 (400 ms): refuses a connection that takes too long. Nothing is logged and no trace starts. Every link of a route takes 12 ms and more for a long way, so choose servers that are close to each other. The sum stands beside "Connect" on the world map. IP Probe and the client name the limit.
 - Intrusion Detector, on internal servers, local networks and mainframes: finds a Packet Sniffer after some days. The suspicion grows faster on level 2 and 3, and by 25% with every hack that is noticed there. The visit that installs the sniffer does not count, and neither does one whose logs you have deleted there before you leave. Shortly before that, the administrator may log in while you are there.
 - ARP Guard, on local networks of companies from size 65: the ARP Poisoner has only half of the time.
@@ -228,7 +229,7 @@ Bigger companies have more of these. The number is the size of the company from 
 - New: plant a file on somebody else's file server. The file comes by mail.
 - New: change a medical record. Only in new worlds.
 - New: shipping. Send a consignment to somebody else, change its papers or hold it at the customs before it departs. One in eight clients offers a piece of hardware instead of the credits, if you change the number of units as well.
-- New: harvest. Leave a Packet Sniffer on a company's server or in its local network, come back after some days and send what it has collected. Up to 3 GB more than ordered are paid with 15% each, but the longer it stays, the sooner it is found. You can collect it in parts: the traffic of one place becomes one file in your memory, and a sniffer that you remove and install again starts at 0%.
+- New: harvest. Leave a Packet Sniffer on a company's server or in its local network, come back after some days and send what it has collected. Up to 3 GB more than ordered are paid with 15% each, but the longer it stays, the sooner it is found. You can collect it in parts: the traffic of one place becomes one file in your storage, and a sniffer that you remove and install again starts at 0%.
 - New: passwords. Collect 4 or 5 logins of a rival's customers with a DNS Poisoner. Change the address of their public server on their name server and delete the log. Every 20 to 40 minutes somebody falls for it. Take the list from home whenever you like: up to 4 logins more than ordered are paid with 10% each, but every visitor makes the administrator more suspicious. You can have three pages at a time.
 - A list with at least 4 logins sometimes holds one for you, when somebody of that company uses the same code at work.
 - New: news. Withdraw a story, let it accuse somebody else, or plant one that never happened. Some days later the news have a second story about it.
@@ -264,9 +265,9 @@ somebody who can reach them, and Uplink explains it in a mail. None of it is eve
 - Camera: takes a picture of what is below, line by line. The File Viewer shows it.
 - Orbit: a small change moves the next passes for 3 days, a big one brings the satellite down. A new one comes weeks later.
 - Power: more for the line or more for the camera, for this pass.
-- Memory and log, as on other servers.
+- Storage and log, as on other servers.
 - Camera, orbit and power need the command key: a file on the internal server of the owner. It changes every 14 days, and when they notice a visit.
-- Key: here you select that file in the memory of your gateway. The satellite takes a moment to check it, and says what is wrong if it refuses. An accepted key counts until you disconnect, after that it has to be selected again. Until 1.4 a key in your memory was used by itself.
+- Key: here you select that file in the storage of your gateway. The satellite takes a moment to check it, and says what is wrong if it refuses. An accepted key counts until you disconnect, after that it has to be selected again. Until 1.4 a key in your storage was used by itself.
 
 ### Places without a cable
 
@@ -391,7 +392,7 @@ gateway, it can be found again after 60 days.
 | Program | Size | From rating | What it does |
 |---|---|---|---|
 | Night Shift | 2 | Confident | no administrator logs in while it runs |
-| Magpie | 3 | Intermediate | copies all files of a server, one after the other, until your memory is full |
+| Magpie | 3 | Intermediate | copies all files of a server, one after the other, until your storage is full |
 | Long Ear | 2 | Intermediate | names the client and the target of a job before you accept it, and what both think of you |
 | Mimic | 3 | Skilled | writes the name of another company into the log of a connection. The victim blames them, it is in the news, and the two are rivals for 60 days |
 | Deep Freeze | 4 | Experienced | stops a trace for 20 seconds, once per connection |
@@ -416,7 +417,7 @@ The plot of ARC and Arunmor from 1.55 is still there.
 - Connection Manager: all links on one side, the route on the other, a filter for each, save and load, and a phone keypad.
 - Saved route: a switch above your list of links. When it is on, one click on a link connects you over the route that you have saved on the world map or in the Connection Manager. It shows how many computers of that route are running.
 - Links can be marked in a colour of your choice. Links from missions and mails are marked in green.
-- PC Force: for a personal computer or a company's gateway, lifting or access control server it shows the owner, the addresses and four coded passwords. Each cracked password lets you put in the next screen: login, main menu, admin menu, console. All but the first need their own program in your memory. The admin one also shows the owner's bank account.
+- PC Force: for a personal computer or a company's gateway, lifting or access control server it shows the owner, the addresses and four coded passwords. Each cracked password lets you put in the next screen: login, main menu, admin menu, console. All but the first need their own program in your storage. The admin one also shows the owner's bank account.
 - PC Secure and Terminal Server: the last two grey buttons of the bar work, see "You are the target".
 - PC Control: lists the computers with a backdoor, a Packet Sniffer, a false page or a Record Monitor of yours, how long they have been there, what has been collected and how high the suspicion is. A click connects you by the route you have saved. The button comes with your first Backdoor, Packet Sniffer, DNS Poisoner or Record Monitor.
 - Biometrics: lists your copied eyes, printed eyes and recorded voices, with name, face and the days they are still good for. A click gives them to the Retina Printer or the Voice Analyser. The button comes with the first of these two programs.
@@ -462,7 +463,7 @@ The plot of ARC and Arunmor from 1.55 is still there.
 - New agents start with the rating Novice instead of Registered.
 - Bigger companies than before are content with a warning or a fine: up to size 10 and 24 instead of 5 and 12.
 - Spam: from rating Novice on about every ten days. One in four has a file that looks like a tool. Uplink warns you before the first.
-- Three kinds of virus hide in such files. One fills your memory, one deletes files, one only shows a message.
+- Three kinds of virus hide in such files. One fills your storage, one deletes files, one only shows a message.
 
 ## Saved games and systems
 

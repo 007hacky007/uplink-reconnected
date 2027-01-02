@@ -398,7 +398,7 @@ SCREEN = (
     + at("We will discuss how") + "click hud_notepad\n" + told("Using this interface")
     + at("Click on the flashing HARDWARE") + "click hud_hardware\n"
     + told("This screen shows the status", "In reality, the gateway", "At the moment your Gateway")
-    + at("Click on the flashing MEMORY") + "click hud_memory\n"
+    + at("Click on the flashing STORAGE") + "click hud_memory\n"
     + told("This screen shows all of the files")
     + at("Click on the flashing PERSONAL") + "click hud_status\n"
     + told("This screen shows your official", "As your rating increases")
@@ -581,7 +581,7 @@ def test_first_mission(games, easy):
         + OFF + f"connect {way}\npause 1000\n" + run("Crackers", "Password_Breaker")
         + f"click useridscreen_code\nwait useridscreen_code = {code}\npause 200\n"
         + "click useridscreen_proceed\n" + choose("File Server") + run("File Utilities", "File_Copier")
-        + f"click fileserverscreen_file {row}\nwait filecopier_progress * = Select memory*\n"
+        + f"click fileserverscreen_file {row}\nwait filecopier_progress * = Select storage*\n"
         + "click hud_memory\npause 800\nclick memory_block 5\npause 1000\n"
         + "click filecopier_close *\nclick fileserverscreen_click*\n" + choose("Admin")
         + choose("View logs") + run("Security", "Log_Deleter") + "click logscreen_log 0\npause 500\n"
@@ -654,7 +654,7 @@ def test_agent_leaves_during_a_copy(games, easy):
     _, home = play(games[1], "leaves", ENTER + copy + LEAVE, leaving)
     assert sorted(rows(home, "neo", PROGRAMS)) == sorted(before)
     assert len(rows(home, "neo", CONNECTED)) == 1  # Only the gateway
-    after = "gone filecopier_title *\n" + copy + "wait filecopier_progress * = Select memory*\nclick hud_memory\npause 800\n"
+    after = "gone filecopier_title *\n" + copy + "wait filecopier_progress * = Select storage*\nclick hud_memory\npause 800\n"
     after += f"click memory_block {free_place(home, 6)}\nwait filecopier_progress * = Select source*\n" + OFF + LEAVE
     _, home = play(games[1], "copies-again", ENTER + after, home)
     assert sorted(rows(home, "neo", PROGRAMS)) == sorted([*before, (title,)])

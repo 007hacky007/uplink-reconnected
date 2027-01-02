@@ -132,7 +132,7 @@ def test_magpie_copies_everything_and_stops_when_full(run):
     all_of_them, full = (line.split(";") for line in said(run("tools"), "check prototype magpie"))
     assert all_of_them[0] == "5: Finished, 5 copied" and all_of_them[1] == "5 there"
     assert abs(numbers(all_of_them[2])[0] - numbers(all_of_them[3])[0]) <= 5  # as fast as File_Copier 3
-    assert full[0] == "2: Memory full, 2 copied" and full[1] == "7 there"
+    assert full[0] == "2: Storage full, 2 copied" and full[1] == "7 there"
 
 
 def test_long_ear_names_client_and_target_on_the_page(run):

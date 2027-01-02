@@ -29,7 +29,7 @@ def inject(menu):
 
 
 def refused(menu):
-    return f"click pcforce_inject_{menu}\npause 2500\ntext msgbox_text\nclick msgbox_close\ngone msgbox_text\ncheck world pcforce state\n"
+    return f"click pcforce_inject_{menu}\npause 3500\ntext msgbox_text\nclick msgbox_close\ngone msgbox_text\ncheck world pcforce state\n"
 
 
 PANEL = "pause 1500\nclick hud_pcforce\nclick pcforce_nextpage\nwait pcforce_inject_login\npause 1500\n"
@@ -67,7 +67,7 @@ GAMES["biometrics"] = (
     + "click biometrics_row 4\npause 4000\ncheck world biometrics tools\ntext analyser_text *\npicture tools\n"
 )
 GAMES["pccontrol"] = (
-    "gone hud_pc\ncheck give Packet_Sniffer 1\n"
+    "gone hud_pc\ncheck give Packet_Sniffer 1\nwait hud_pc\npause 1500\n"
     "click hud_pc\nwait pccontrol_title\npause 1500\npicture nothing\ncheck world scrollbar pccontrol_scroll\ntext pccontrol_nothing\nclick hud_pc\ngone pccontrol_title\n"
     + "check world pccontrol fill\ndate 2\nclick hud_pc\nwait pccontrol_title\npause 1500\n"
     + "".join(f"text pccontrol_row {n}\n" for n in range(3)) + "picture pccontrol\n"
@@ -123,14 +123,14 @@ def test_login_needs_only_the_panel(run):
 def test_menu_needs_its_program(run, menu):
     program, number = MENUS[menu], list(MENUS).index(menu)
     states, messages = said(run("pcforce"), "check pcforce"), texts(run("pcforce"), "msgbox_text")
-    assert messages[3 + number] == f"You do not have {program} in your memory."
+    assert messages[3 + number] == f"You do not have {program} in your storage."
     assert states[4 + number] == "open login"
     assert menu not in states[6 + number].split() and menu in states[7 + number].split()
 
 
 def test_admin_menu_of_a_lifting_server_needs_it_too(run):
     states = said(run("lifter"), "check pcforce")
-    assert texts(run("lifter"), "msgbox_text") == ["You do not have PC_AdminMenuInject in your memory."]
+    assert texts(run("lifter"), "msgbox_text") == ["You do not have PC_AdminMenuInject in your storage."]
     assert states == ["open login"] * 2 + ["open login admin"]
 
 
