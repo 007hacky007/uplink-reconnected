@@ -244,8 +244,8 @@ check more surprise state
 def test_menu_says_which_version_this_is(tmp_path):
     ask = LEAVE.replace("quit", "text mainmenu_version\ntext login_int_version\npicture menu\nquit")
     report = play(tmp_path, "menu", NEW_GAME + ask)[0]
-    assert "text mainmenu_version = Reconnected 1.4" in report
-    assert "text login_int_version = Uplink: Reconnected 1.4" in report
+    assert "text mainmenu_version = Reconnected 1.5" in report
+    assert "text login_int_version = Uplink: Reconnected 1.5" in report
     picture = next(tmp_path.rglob("menu.ppm")).read_bytes()
     head, pixels = picture.split(b" 255\n", 1)
     assert head == b"P6 1280 1024" and len(pixels) == 1280 * 1024 * 3 and any(pixels)

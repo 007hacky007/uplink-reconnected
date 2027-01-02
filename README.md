@@ -118,7 +118,7 @@ with versions and prices.
 
 | | |
 |---|---|
-| **Software** | 194 entries in the shop instead of 73. Packet Sniffer, DNS Poisoner, Token Cloner, Retina Printer, ARP Poisoner, VSEC Cracker, Trace Jammer, Backdoor, faster password breakers, compressors, and tools against each new kind of security. |
+| **Software** | 195 entries in the shop instead of 73. Packet Sniffer, DNS Poisoner, Token Cloner, Retina Printer, ARP Poisoner, VSEC Cracker, Trace Jammer, Backdoor, faster password breakers, compressors, and tools against each new kind of security. |
 | **Compilers** | Steal source code and turn it into better tools than the shop sells. |
 | **Hardware** | Processors up to 500 GHz, microwave and qBit modems, RAM, liquid nitrogen cooling. Uplink Laboratories sells the rarest things. |
 | **Gateways** | Up to five for one agent. Each has an address of its own, and a new one after you had to blow it up. |
@@ -135,6 +135,7 @@ with versions and prices.
 | **Surprises** | The administrator logs in, the file has moved, or the client did not tell you everything. |
 | **Stories** | Two new ones beside the one you know: a dead agent of Uplink, and a dangerous medicine. Each has two ends, and you decide. |
 | **Desktop** | A list of songs, of your backdoors and of your copied eyes and voices, notes, a mission list, a mail archive, a connection manager and your own keyboard shortcuts. |
+| **Comfort** | Drag and zoom the maps with the mouse, right-click a file or a log for a menu, and start programs with a click in the Connection Analyser. |
 | **Music** | Eight new songs beside those of Uplink, and your own: put OGG, XM, IT, S3M or MOD files into the folder `music` beside your saved agents. |
 | **World** | 120 companies instead of 30, thousands of names, 110 faces instead of 50, spam in your mail, and only addresses that a server could really have. |
 | **Saved games** | A damaged one can still be played, a crash while saving does not destroy the last one, and a busy year stays under 6 MB. |

@@ -3,7 +3,9 @@
 Prices are in credits (c). The size of a program is the memory it takes, and a running one needs
 half of that as RAM. The [README](README.md) has the short version.
 
-Version 1.4 brings satellites: they cross the map, some places can only be reached over them, and there are six
+Version 1.5 is about comfort and repairs: drag and zoom the maps, a menu for the right mouse button, programs that start from the
+Connection Analyser, and a page where you select the command key of a satellite. See "Interface", "Satellites" and "Repaired bugs of Uplink".
+Version 1.4 brought satellites: they cross the map, some places can only be reached over them, and there are six
 kinds of jobs for them. See "Satellites". Your gateway also has an address of its own now, which changes when you lose it, see "Your address".
 Version 1.3 made you the target: others frame you, break into your gateway
 and set traps, and you can find out who it was. See "You are the target". Version 1.2 added companies that remember you, a rival,
@@ -12,7 +14,7 @@ of everything here.
 
 ## Software
 
-Uplink's shop has 194 entries instead of 73 (an entry is one version of one program). Every software company sells 5 more, and Uplink Laboratories 15. No program of 1.55 costs more or less than before.
+Uplink's shop has 195 entries instead of 73 (an entry is one version of one program). Every software company sells 5 more, and Uplink Laboratories 15. No program of 1.55 costs more or less than before.
 
 ### Sold by Uplink
 
@@ -53,6 +55,7 @@ Uplink's shop has 194 entries instead of 73 (an entry is one version of one prog
 | PC SHA-512Crack | v1: 17000 | 2 | cracks the "root" password |
 | HUD AdministrationPanel | v1: 7500 | 2 | manages RAM and several gateways, see "Interface" |
 | PATCH SystemProcessor | v1: 7500, v2: 12500 | 3, 5 | lets the gateway use Nano (v1) and Hyper (v2) processors |
+| SYS AnalyserLink | v1: 10000 | 1 | with HUD ConnectionAnalysis: a click on a security system starts the program against it, see "Interface" |
 | HUD PcSecure | v1: 15000 | 4 | panel that protects your own gateway, with a first lock. See "You are the target" |
 | PC Firewall | v1-3: 8000, 18000, 35000 | 2, 3, 3 | holds a thief up for 20, 40 or 60 seconds more |
 | PC Vault | v1-2: 12000, 26000 | 2, 3 | keeps 4 or 8 files and programs from thieves |
@@ -76,13 +79,13 @@ Uplink's shop has 194 entries instead of 73 (an entry is one version of one prog
 
 | Program | Price | What it does |
 |---|---|---|
-| Proxy Killer | 7500 | always works against a proxy. Takes longer when more systems run |
+| Proxy Killer | 7500 | works against every version of a proxy, but slowly: it takes twice as long as Proxy Disable |
 | Firewall Killer | 5000 | the same for a firewall |
 | Encryption Killer | 7000 | the same for active encryption |
 | Sentry Killer | 7500 | the same for a sentry |
 | B.Monitor Killer | 6500 | the same for a bandwidth monitor |
 | Denial | 6500 | takes a computer down with other computers that you infected before |
-| Compressor v5 | 6000 | compresses programs too |
+| Compressor v5 | 6000 | compresses programs too. They run only with SYS Z+ FileSystem |
 | SYS Z+ FileSystem | 3000 | compressed programs can run, for more RAM |
 | SYS ChaosLib | 12000 | makes a random route for your connection |
 | PATCH ConnectionAnalysis | 7500 | the connection analyser shows how strong each security system is |
@@ -108,6 +111,8 @@ The laboratories also sell the VDPIN Cracker for the same price as Uplink.
 - The Dictionary Hacker tries words 40 times faster.
 - The Log Modifier can also write deposit and withdrawal logs.
 - Programs need RAM now. The shop shows how much.
+- The Killers are slow since 1.5: twice the time of a Disable of the same kind, for any number of systems. In return they work against every version.
+- Everything you buy is paid by your current account, in every shop and for shares too. When another account has enough, the message says so. Nobody is overdrawn by buying.
 
 ## Hardware and gateways
 
@@ -260,7 +265,8 @@ somebody who can reach them, and Uplink explains it in a mail. None of it is eve
 - Orbit: a small change moves the next passes for 3 days, a big one brings the satellite down. A new one comes weeks later.
 - Power: more for the line or more for the camera, for this pass.
 - Memory and log, as on other servers.
-- Camera, orbit and power need the command key: a file on the internal server of the owner. It changes every 14 days.
+- Camera, orbit and power need the command key: a file on the internal server of the owner. It changes every 14 days, and when they notice a visit.
+- Key: here you select that file in the memory of your gateway. The satellite takes a moment to check it, and says what is wrong if it refuses. An accepted key counts until you disconnect, after that it has to be selected again. Until 1.4 a key in your memory was used by itself.
 
 ### Places without a cable
 
@@ -270,7 +276,7 @@ somebody who can reach them, and Uplink explains it in a mail. None of it is eve
 ### Your own dish
 
 - No rent, no station, and twice the speed, or three times with the Phased Array. Moving it to another city costs 2000 and takes a day.
-- The logs name no address of yours. But a live trace needs only 60 seconds from a satellite and 90 from a place below it, whatever your route is.
+- The logs name no address of yours. But a live trace needs only 63 seconds from a satellite and 90 from a place below it, whatever your route is.
 
 ### Jobs
 
@@ -420,6 +426,11 @@ The plot of ARC and Arunmor from 1.55 is still there.
 - The software menu and the shops have more groups, for example disablers and PC tools.
 - Options for each screen size that your system has. 1.55 had a fixed list.
 - Options for vsync, sound effects, volume, random music, mission kinds and more missions at the start.
+- World map: hold the left button on a free place and move the map with the mouse. The wheel zooms to the place under the pointer. The edges and buttons work as before.
+- Local networks: move the map the same way. The wheel moves it up and down, with Shift left and right.
+- Right mouse button on a file or a log: a menu with what your programs can do with it, for example Copy, Delete, Decrypt or View. It starts the newest version you have. A program from this menu closes when it is done.
+- SYS AnalyserLink: with an empty hand, a click on a system in the Connection Analyser starts your best Bypass for it, or your best Disable if you have no Bypass. You still start the Disable yourself. It does not tell you the level of the system.
+- The random route on the world map goes over InterNIC first and keeps your target at the end, like the one in the Connection Manager.
 - Three world maps instead of two. The new one is finer and is the standard.
 - Eight more pieces of music and a playlist. Your own music comes from the folder `music` beside your saved agents, as OGG, XM, IT, S3M, MOD or UNI files. The music list names the musician, and the tip of a song its licence.
 - IRC: server, port, channel and names are saved. More commands, for example /nick and /msg.
@@ -446,6 +457,7 @@ The plot of ARC and Arunmor from 1.55 is still there.
 - About 980 surnames instead of 235, about 210 names of agents instead of 56, and about 100 more parts of company names.
 - Every address is one that a public server could really have. 1.55 had addresses such as 234.773.0.666.
 - People have mail addresses, and phone numbers are places of their own.
+- Computers look through their logs about every four hours and not every eight, so a log that you forget is found sooner.
 - You cannot route through a phone, a gateway of an agent or a computer that is down.
 - New agents start with the rating Novice instead of Registered.
 - Bigger companies than before are content with a warning or a fine: up to size 10 and 24 instead of 5 and 12.
@@ -476,3 +488,14 @@ The plot of ARC and Arunmor from 1.55 is still there.
 - The game no longer ends when the computer of one of your jobs is gone, or when you quit while the phone is dialling.
 - A record that you have on the screen stays the same person. When somebody new came into that database meanwhile, a change or a copy could hit the next one in the list.
 - Other agents who cover their tracks no longer leave a damaged log behind.
+- Changes in a note are saved.
+- A transfer job never names the same bank twice.
+- A job that asks for a number only counts when the number stands alone in your mail. A 0 in any other number was enough.
+- Files that you put on a backup server yourself no longer count as a backup of the company.
+- The news about a saved computer names the backup it came from.
+- When the game ends because of an unpaid fine, it says so.
+- Two logs that point at each other no longer stop the game.
+- The contact page refuses a job to trace yourself, as the list of jobs does.
+- Trace Tracker and Voice Analyser stand still while the game is paused.
+- A file that you deleted while a sentry was running comes back when you disconnect, also when you switch the sentry off in between. It could stay invisible, and the job could not be finished.
+- On the zoomed world map the names stay beside their computers.

@@ -73,9 +73,6 @@ source. Whoever repairs one can take it off this list. [CHANGES.md](CHANGES.md) 
 - **Archives with more than 16384 files.** `UncompressedArchive::AllocNewFile`
   gives nothing for a file above that number, and `ExtractArchive` uses the
   result without a check.
-- **The message of the disavowed screen.** With two of its three texts, for Miah
-  and for Darwinia, `DisavowedInterface::Update` does not start its timer again.
-  The exit button appears at once instead of after four seconds.
 - **The start of a name is enough to retire an agent.** `RetireAgentClick`
   compares only as many letters as were typed, so "Jo" finds "John.db" and
   the question names "Jo".
@@ -197,6 +194,8 @@ source. Whoever repairs one can take it off this list. [CHANGES.md](CHANGES.md) 
 - **The Darwin Monitor can name the wrong island.** The chosen island is remembered when
   the tool is closed, but the button always starts with "Garden" (`CreateInterface`).
   Squad and Engineer then go to the island that was chosen before.
+- **The Voice Analyser goes on listening elsewhere.** While it records it takes every screen
+  for the one of the phone, also after the player has gone to another one. (`VoiceAnalyser`)
 - **The Voice Analyser loses memory.** `VoiceAnalyser::SetTarget` makes the new file
   first and forgets it when it does not fit into the gateway.
 - **Three messages are misspelled.** "Unkown Status" when IP Lookup, IP Probe or Denial
@@ -266,9 +265,6 @@ source. Whoever repairs one can take it off this list. [CHANGES.md](CHANGES.md) 
   the two lists of access codes it makes for a finished mission.
 - **A mission is skipped.** After a finished mission is taken off the player's list,
   `Person::Update` goes on with the next number and misses the one that moved up.
-- **Visited computers are not remembered.** `LogBank::TraceLog` keeps a list of the
-  addresses it has seen, but stores an empty value with each, which looks like "not
-  seen". A computer can be found twice, and then the trace counts as failed.
 - **The chaos button of the world map loses memory.** `WorldMapInterface::RandomClick`
   makes its own list of the known computers for each click and never frees it.
 - **Scrolling the mailbox redraws the wrong rows.** `InboxInterface::ScrollChange` marks
