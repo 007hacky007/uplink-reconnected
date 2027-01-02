@@ -1,7 +1,7 @@
 uplink-patch 2
 file uplink/src/game/data/data.cpp
 base-sha256 3052ce27a90142038ab26535531f196675ccab81776244dcbc4bd5309a5d85cc
-result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
+result-sha256 c84c4d4029bef04146d89a14136600037763b09182962ef75dd9a8b0222022c7
 @@ 39 1 1 -
 +								"Veteran",			1000,  
 @@ 73 1 7 -
@@ -614,7 +614,7 @@ result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 @@ 493 2 2 -
 +							"Proxy_Disable",			6,		10000,	3,		5,	"PROXY DISABLE V5.0\n"
 +                                                                                        "TYPE: software.Disabler\n\n"
-@@ 497 1 151 -
+@@ 497 1 156 -
 +
 +							"Record_Monitor",			15,		12000,	2,		1,	"RECORD MONITOR V1.0\n"
 +                                                                                        "TYPE: software.Other\n\n"
@@ -706,6 +706,11 @@ result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 +                                                                                        "TYPE: software.Disabler\n\n"
 +                                                                                        "Disables a sentry with a security level of 5 or below\n"
 +                                                                                        "This action will be detected immediately",
++
++							"SYS_AnalyserLink",			13,		10000,	1,		1,	"ANALYSER LINK V1.0\n"
++                                                                                        "TYPE: software.SystemUpgrade\n\n"
++                                                                                        "Click a security system in the Connection Analyser to start your best program against it.\n"
++                                                                                        "Needs HUD_ConnectionAnalysis.",
 +
 +							"SYS_MapShowTrace",			13,		5000,	1,		1,	"MAP SHOW TRACE V1.0\n"
 +                                                                                        "TYPE: software.SystemUpgrade\n\n"
@@ -964,7 +969,7 @@ result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 +							"B.Monitor_Killer",			6,		6500,	5,		1,	"BANDWIDTH MONITOR KILLER V1.0\n"
 +                                                                                        "TYPE: software.Disabler\n\n"
 +                                                                                        "Guaranteed to eventually disable any bandwidth monitor\n"
-+                                                                                        "This process may take a very long time.\n"
++                                                                                        "Slow: it takes twice as long as a Disable, but works against every version.\n"
 +                                                                                        "This action will be detected immediately",
 +
 +							"Compressor",				1,		6000,	5,		5,	"COMPRESSOR V5.0\n"
@@ -979,7 +984,7 @@ result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 +							"Encryption_Killer",		6,		7000,	5,		1,	"ACTIVE SERVER ENCRYPTION KILLER V1.0\n"
 +                                                                                        "TYPE: software.Disabler\n\n"
 +                                                                                        "Guaranteed to eventually disable any Active Server Encryption system\n"
-+                                                                                        "This process may take a very long time.\n"
++                                                                                        "Slow: it takes twice as long as a Disable, but works against every version.\n"
 +                                                                                        "This action will be detected immediately",
 +
 +							"File_Catalogue",			1,		100,	2,		1,	"FILE CATALOGUE V1.0\n"
@@ -991,7 +996,7 @@ result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 +							"Firewall_Killer",			6,		5000,	4,		1,	"FIREWALL KILLER V1.0\n"
 +                                                                                        "TYPE: software.Disabler\n\n"
 +                                                                                        "Guaranteed to eventually disable any Firewall system\n"
-+                                                                                        "This process may take a very long time.\n"
++                                                                                        "Slow: it takes twice as long as a Disable, but works against every version.\n"
 +                                                                                        "This action will be detected immediately",
 +
 +							"LAN_Spike",				9,		30000,	3,		1,	"LAN SPIKE V1.0\n"
@@ -1007,13 +1012,13 @@ result-sha256 aeaec84944844fc2daafb2f0957d5977cfa94d2642b7eecbd75583cf3f1468dd
 +							"Proxy_Killer",				6,		7500,	4,		1,	"PROXY KILLER V1.0\n"
 +                                                                                        "TYPE: software.Disabler\n\n"
 +                                                                                        "Guaranteed to eventually disable any Proxy system\n"
-+                                                                                        "This process may take a very long time.\n"
++                                                                                        "Slow: it takes twice as long as a Disable, but works against every version.\n"
 +                                                                                        "This action will be detected immediately",
 +
 +							"Sentry_Killer",			6,		7500,	4,		1,	"SENTRY KILLER V1.0\n"
 +                                                                                        "TYPE: software.Disabler\n\n"
 +                                                                                        "Guaranteed to eventually disable any Sentry system\n"
-+                                                                                        "This process may take a very long time.\n"
++                                                                                        "Slow: it takes twice as long as a Disable, but works against every version.\n"
 +                                                                                        "This action will be detected immediately",
 +
 +							"SYS_ChaosLib",				13,		12000,	6,		1,	"MUHARO'S CHAOS LIBRARY EXTENSION PACKTYPE: software.SystemUpgrade\n\n"

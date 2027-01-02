@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/world/company/company.cpp
 base-sha256 5e5115b214ce89c517ba5292664f2b5609b9e16bedeb455a4b051a9f5cd66054
-result-sha256 07c727bb77a2b33fc1595383aba897e22c68716a22442c29e599967f57cf5c05
+result-sha256 057d93f45a9c6bb712cfa21e71d34ec0dac937f2bd6a74302b5c2fe231afd3e9
 @@ 7 0 2 -
 +#include <algorithm>
 +
@@ -177,7 +177,7 @@ result-sha256 07c727bb77a2b33fc1595383aba897e22c68716a22442c29e599967f57cf5c05
 +	Dirty ();
 @@ 227 3 1 Company::Print
 +}
-@@ 231 1 231 Company::Print
+@@ 231 1 232 Company::Print
 +void Company::SetNeighbours ( std::string const &newpartners, std::string const &newrivals )
 +{
 +
@@ -332,6 +332,7 @@ result-sha256 07c727bb77a2b33fc1595383aba897e22c68716a22442c29e599967f57cf5c05
 +			if ( strcmp ( title, "SYS_MapShowTrace" ) == 0 && gateway->HasSYSUpgrade ( SYSUPGRADE_MAPSHOWTRACE ) ) continue;
 +			if ( strcmp ( title, "SYS_ChaosLib" ) == 0 && gateway->HasSYSUpgrade ( SYSUPGRADE_CHAOSLIB ) ) continue;
 +			if ( strcmp ( title, "SYS_VDPINView" ) == 0 && gateway->HasSYSUpgrade ( SYSUPGRADE_VDPINVIEW ) ) continue;
++			if ( strcmp ( title, "SYS_AnalyserLink" ) == 0 && gateway->HasSYSUpgrade ( SYSUPGRADE_ANALYSERLINK ) ) continue;
 +			if ( strcmp ( title, "SYS_Z+_FileSystem" ) == 0 && gateway->HasSYSUpgrade ( SYSUPGRADE_FILESYSTEM ) ) continue;
 +			if ( strcmp ( title, "PATCH_ConnectionAnalysis" ) == 0 && gateway->HasSYSUpgrade ( SYSUPGRADE_CONNECTIONANALYSIS ) ) continue;
 +			if ( strcmp ( title, "PATCH_SystemProcessor" ) == 0 && v == 1 && gateway->HasSYSUpgrade ( SYSUPGRADE_PROCESSORPATCH1 ) ) continue;

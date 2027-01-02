@@ -34,6 +34,7 @@
 #include "interface/scrollbox.h"
 
 #define protected public
+#include "world/computer/gateway.h"
 #include "interface/localinterface/hud_interface.h"
 #include "interface/localinterface/lan_interface.h"
 #include "interface/localinterface/worldmap/worldmap_layout.h"
@@ -1172,6 +1173,222 @@ static void Menus ( std::string const &what, std::string const &value )
 }
 
 // ============================================================================
+// Clicks in the Connection Analyser
+
+
+struct Kind { int type; char const *title; };
+static Kind const KINDS [] = {
+	{ SECURITY_TYPE_PROXY, "Proxy" }, { SECURITY_TYPE_FIREWALL, "Firewall" }, { SECURITY_TYPE_ENCRYPTION, "Encryption" },
+	{ SECURITY_TYPE_SENTRY, "Sentry" }, { SECURITY_TYPE_BANDWIDTHMONITOR, "B.Monitor" }, { SECURITY_TYPE_MONITOR, "Monitor" } };
+static int const NUM_KINDS = sizeof ( KINDS ) / sizeof ( KINDS [0] );
+
+static char const *const TOOLS [] = { "Bypass", "Disable", "Killer" };
+
+static void CloseSecurityTasks ()
+{
+
+	for ( int k = 0; k < NUM_KINDS; ++k )
+		for ( int t = 0; t < 3; ++t ) {
+			std::string const title = std::string ( KINDS [k].title ) + "_" + TOOLS [t];
+			while ( SvbGetTask ( title.c_str () ) ) SvbRemoveTask ( SvbGetTask ( title.c_str () ) );
+		}
+	CloseTasks ();
+
+}
+
+// A server with these systems and the analyser beside it. Returns the button of the first system
+
+static EclButton *Analyse ( int type, float level, int systems = 1 )
+{
+
+	CloseSecurityTasks ();
+	Empty ( Mine ()->databank );
+	Server ()->security.RemoveAllSystems ();
+	Server ()->security.AddSystem ( type, level );
+	for ( int i = 1; i < systems; ++i ) {
+		Server ()->security.AddSystem ( SECURITY_TYPE_AUDIT, 1.0f );
+		Server ()->security.GetSystem (i)->Disable ();
+	}
+	Server ()->security.GetSystem (0)->Enable ();
+	Go ( Server ()->ip );
+	LocalInterface *panel = game->GetInterface ()->GetLocalInterface ();
+	panel->RunScreen ( SCREEN_NONE );
+	panel->RunScreen ( SCREEN_ANALYSER );
+	panel->GetInterfaceScreen ()->Update ();
+	Mine ()->GiveHUDUpgrade ( HUDUPGRADE_CONNECTIONANALYSIS );
+	Mine ()->GiveSYSUpgrade ( SYSUPGRADE_ANALYSERLINK );
+	Mine ()->SYSActivate ( SYSUPGRADE_ANALYSERLINK );
+	return EclGetButton ( "analyser_system 0" );
+
+}
+
+static std::string Running ()								// All of them, and what they do
+{
+
+	std::ostringstream all;
+	EclUpdateAllAnimations ();
+	for ( int k = 0; k < NUM_KINDS; ++k )
+		for ( int t = 0; t < 3; ++t ) {
+			std::string const title = std::string ( KINDS [k].title ) + "_" + TOOLS [t];
+			UplinkTask *task = (UplinkTask *) SvbGetTask ( title.c_str () );
+			if ( task ) all << title << " v" << task->version << ", ";
+		}
+	if ( all.str ().empty () ) all << "nothing, ";
+	SecuritySystem *first = Server ()->security.GetSystem (0);
+	all << ( first->bypassed ? "bypassed" : first->enabled ? "on" : "off" ) << ", " << ( Tasks ()->GetTargetProgram () ? "in the hand" : "hand empty" ) << ", "
+		<< ( Me ()->GetConnection ()->TraceInProgress () ? "trace" : "no trace" ) << ", " << BoxText ();
+	return all.str ();
+
+}
+
+static void OwnTools ( char const *kind, char const *tool, int first, int step, int last )
+{
+
+	for ( int v = first; v <= last; v += step ) Own ( ( std::string ( kind ) + "_" + tool ).c_str (), (float) v );
+
+}
+
+static void Link ( std::string const &what, std::string const &value )
+{
+
+	if ( what == "bypass" )
+		for ( int k = 0; k < NUM_KINDS; ++k ) {
+			EclButton *button = Analyse ( KINDS [k].type, 5 );
+			OwnTools ( KINDS [k].title, "Bypass", 1, 2, 5 );
+			OwnTools ( KINDS [k].title, "Disable", 5, 1, 5 );
+			OwnTools ( KINDS [k].title, "Killer", 1, 1, 1 );
+			button->MouseUp ();
+			printf ( "Driver: check comfort link bypass %s\n", Running ().c_str () );
+		}
+	else if ( what == "low" ) {
+		EclButton *button = Analyse ( SECURITY_TYPE_PROXY, 3 );
+		OwnTools ( "Proxy", "Bypass", 1, 1, 1 );
+		button->MouseUp ();
+		printf ( "Driver: check comfort link low %s\n", Running ().c_str () );
+	}
+	else if ( what == "disable" )
+		for ( int k = 0; k < NUM_KINDS - 1; ++k ) {
+			EclButton *button = Analyse ( KINDS [k].type, 3 );
+			OwnTools ( KINDS [k].title, "Disable", 2, 2, 4 );
+			OwnTools ( KINDS [k].title, "Killer", 1, 1, 1 );
+			button->MouseUp ();
+			printf ( "Driver: check comfort link disable %s\n", Running ().c_str () );
+			for ( int i = 0; i < 20; ++i ) SvbCycle ( 5 );
+			usleep ( 1100000 );
+			EclUpdateAllAnimations ();
+			UplinkTask *task = (UplinkTask *) SvbGetTask ( ( std::string ( KINDS [k].title ) + "_Disable" ).c_str () );
+			if ( !task ) {
+				printf ( "Driver: check comfort link waits no window\n" );
+				continue;
+			}
+			char name [64];
+			UplinkSnprintf ( name, sizeof ( name ), "securitydisable_title %d", SvbLookupPID ( task ) );
+			EclButton *title = EclGetButton ( name );
+			printf ( "Driver: check comfort link waits %.0f, %d %d from the system, ", task->progress, title->x - button->x, title->y - button->y - button->height );
+			title->MouseUp ();
+			int ticks = 0;
+			while ( ticks < 2000 && SvbGetTask ( ( std::string ( KINDS [k].title ) + "_Disable" ).c_str () ) && task->progress < 3 ) { ++ticks; SvbCycle ( 2 ); }
+			printf ( "then %s\n", Server ()->security.GetSystem (0)->enabled ? "on" : "off" );
+		}
+	else if ( what == "none" ) {
+		EclButton *button = Analyse ( SECURITY_TYPE_PROXY, 1 );
+		OwnTools ( "Proxy", "Killer", 1, 1, 1 );
+		OwnTools ( "Firewall", "Bypass", 5, 1, 5 );
+		button->MouseUp ();
+		printf ( "Driver: check comfort link none %s\n", Running ().c_str () );
+	}
+	else if ( what == "nothing" ) {
+		EclButton *button = Analyse ( SECURITY_TYPE_PROXY, 1 );
+		OwnTools ( "Proxy", "Bypass", 5, 1, 5 );
+		if ( value == "without" )		{ Mine ()->sysupgrades = 0; Mine ()->sysactive = 0; }
+		else if ( value == "off" )		Mine ()->SYSDeactivate ( SYSUPGRADE_ANALYSERLINK );
+		else if ( value == "bypassed" )	Server ()->security.GetSystem (0)->Bypass ();
+		else if ( value == "disabled" )	Server ()->security.GetSystem (0)->Disable ();
+		button->MouseUp ();
+		printf ( "Driver: check comfort link nothing %s: %s\n", value.c_str (), Running ().c_str () );
+	}
+	else if ( what == "hand" ) {
+		EclButton *button = Analyse ( SECURITY_TYPE_PROXY, 1 );
+		OwnTools ( "Proxy", "Bypass", 1, 4, 5 );
+		Tasks ()->RunSoftware ( "Proxy_Bypass", 1.0f );
+		button->MouseUp ();
+		printf ( "Driver: check comfort link hand %s, %d running\n", Running ().c_str (), SvbNumTasks () );
+	}
+	else if ( what == "ram" ) {
+		EclButton *button = Analyse ( SECURITY_TYPE_PROXY, 1 );
+		OwnTools ( "Proxy", "Bypass", 5, 1, 5 );
+		int const free = FreeRAM ();
+		Mine ()->AllocateRAM ( free );
+		button->MouseUp ();
+		printf ( "Driver: check comfort link ram %s\n", Running ().c_str () );
+		Mine ()->AllocateRAM ( -free );
+		CloseSecurityTasks ();
+	}
+	else if ( what == "shop" ) {
+
+		// Bought, in the panel, switched off and on, and not offered again
+
+		CloseSecurityTasks ();
+		Mine ()->sysupgrades = Mine ()->sysactive = 0;
+		std::string told;
+		for ( int again = 0; again < 2; ++again ) {
+			Accounts ( std::vector <int> ( 1, 50000 ) );
+			ShowScreen ( At ( IP_UPLINKINTERNALSERVICES ), SCREEN_SWSALESSCREEN, 1 );
+			CompanyUplink *shop = Uplink ();
+			int found = -1;
+			for ( int i = 0; shop->GetSWUpgrade (i); ++i ) if ( strcmp ( shop->GetSWUpgrade (i)->title, "SYS_AnalyserLink" ) == 0 ) found = i;
+			told += found == -1 ? "not offered" : "offered";
+			if ( found != -1 ) {
+				SWSalesScreenInterface::currentselect = found;
+				SWSalesScreenInterface::currentversion = 1;
+				SWSalesScreenInterface::AcceptClick ( NULL );
+				std::ostringstream paid;
+				paid << " for " << 50000 - AccountOf ( 0 )->balance << ", ";
+				told += paid.str ();
+			}
+		}
+		LocalInterface *panel = game->GetInterface ()->GetLocalInterface ();
+		panel->RunScreen ( SCREEN_ADMIN );
+		Press ( "admin_systembutton" );
+		std::string row = "no row";
+		for ( int i = 0; i < 8; ++i ) {
+			char name [64];
+			UplinkSnprintf ( name, sizeof ( name ), "admin_disableitems %d", i + 1 );
+			if ( EclGetButton ( name ) && strcmp ( EclGetButton ( name )->caption, "Analyser Link" ) == 0 ) row = "a row";
+		}
+		bool const on = Mine ()->SYSActive ( SYSUPGRADE_ANALYSERLINK );
+		if ( !on ) Press ( "admin_sysactivelight 4" );
+		bool const first = Mine ()->SYSActive ( SYSUPGRADE_ANALYSERLINK );
+		int const with = FreeRAM ();
+		Press ( "admin_sysactivelight 4" );
+		bool const second = Mine ()->SYSActive ( SYSUPGRADE_ANALYSERLINK );
+		int const without = FreeRAM ();
+		Press ( "admin_sysactivelight 4" );
+		printf ( "Driver: check comfort link shop %s, %s, %s %s %s, %d ram\n", told.c_str (), row.c_str (), first ? "on" : "off", second ? "on" : "off", Mine ()->SYSActive ( SYSUPGRADE_ANALYSERLINK ) ? "on" : "off", without - with );
+		panel->RunScreen ( SCREEN_NONE );
+	}
+	else if ( what == "owned" )
+		printf ( "Driver: check comfort link owned %s, %s\n", Mine ()->HasSYSUpgrade ( SYSUPGRADE_ANALYSERLINK ) ? "yes" : "no", Mine ()->SYSActive ( SYSUPGRADE_ANALYSERLINK ) ? "on" : "off" );
+	else if ( what == "killer" )
+		for ( int k = 0; k < NUM_KINDS - 1; ++k )
+			for ( int systems = 1; systems <= 8; systems = systems == 1 ? 4 : systems * 2 ) {
+				Analyse ( KINDS [k].type, 9, systems );
+				std::string const title = std::string ( KINDS [k].title ) + "_Killer";
+				Own ( title.c_str (), 1 );
+				Tasks ()->RunSoftware ( title.c_str (), 1 );
+				UplinkTask *task = (UplinkTask *) SvbGetTask ( title.c_str () );
+				char name [64];
+				UplinkSnprintf ( name, sizeof ( name ), "securitykiller_title %d", SvbLookupPID ( task ) );
+				Press ( name );
+				int ticks [2] = { 0, 0 };
+				while ( task->progress == 1 && ticks [0] < 9000 ) { ++ticks [0]; task->Tick (1); }
+				while ( task->progress == 2 && ticks [1] < 9000 ) { ++ticks [1]; task->Tick (1); }
+				printf ( "Driver: check comfort link killer %s %d: %d %d %s\n", KINDS [k].title, systems, ticks [0], ticks [1], Server ()->security.GetSystem (0)->enabled ? "on" : "off" );
+			}
+
+}
+
+// ============================================================================
 
 
 void ComfortCheck ( char const *what, char const *step );
@@ -1189,6 +1406,7 @@ void ComfortCheck ( char const *what, char const *step )
 	else if ( name == "lan" )		ShowLan ( first, second );
 	else if ( name == "same" || name == "entries" || name == "refused" || name == "change" || name == "copier" || name == "show" || name == "state" )
 									Menus ( name, first );
+	else if ( name == "link" )		Link ( first, second );
 	else if ( name == "banks" )		Banks ();
 	else if ( name == "answers" )	Answers ( first, atoi ( second.c_str () ) );
 	else if ( name == "backup" )	Backup ( first, second == "job" );

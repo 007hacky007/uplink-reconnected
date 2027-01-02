@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/securitykiller.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 9fe89a6e4aef77b4377a461a645a9e613deb553dffbff92a766bcca3341cd30d
-@@ 1 0 227 -
+result-sha256 b6a9b82087eba16a94f01b01b30b4d413c4baece72899ba144385635019a7c66
+@@ 1 0 226 -
 =1 19 uplink/src/interface/taskmanager/firewalldisable.cpp
 +#include "world/world.h"
 +#include "world/vlocation.h"
@@ -75,16 +75,15 @@ result-sha256 9fe89a6e4aef77b4377a461a645a9e613deb553dffbff92a766bcca3341cd30d
 +
 +					if ( ss && ss->TYPE == TYPE ) {
 +
-+						float each, start;
++						// Slow, but the level does not matter: twice the time of a Disable
 +
-+						if		( ss->TYPE == SECURITY_TYPE_PROXY ) {				each = 60; start = 70; }
-+						else if ( ss->TYPE == SECURITY_TYPE_FIREWALL ) {			each = 50; start = 70; }
-+						else if ( ss->TYPE == SECURITY_TYPE_ENCRYPTION ) {			each = 70; start = 70; }
-+						else if ( ss->TYPE == SECURITY_TYPE_BANDWIDTHMONITOR ) {	each = 90; start = 70; }
-+						else if ( ss->TYPE == SECURITY_TYPE_SENTRY ) {				each = 80; start = 70; }
-+						else UplinkAbort ( "Unsupported Killer" );
++						float each;
 +
-+						numticksrequired = (float) comp->security.NumSystems () * each + start;
++						if		( ss->TYPE == SECURITY_TYPE_PROXY )		each = TICKSREQUIRED_DISABLEPROXY;
++						else if ( ss->TYPE == SECURITY_TYPE_FIREWALL )	each = TICKSREQUIRED_DISABLEFIREWALL;
++						else											each = TICKSREQUIRED_DISABLESECURITY;
++
++						numticksrequired = (float) comp->security.NumSystems () * 2 * each;
 =225 1 uplink/src/interface/taskmanager/firewalldisable.cpp
 +						break;
 +

@@ -1,7 +1,7 @@
 uplink-patch 1
 file uplink/src/interface/remoteinterface/swsalesscreen_interface.cpp
 base-sha256 4392e2449b2b767aabc9ab78c881dfafb1fdb4f2a301e2170d259c98a970b294
-result-sha256 dd89e9da36fdbe8fe99938a174fe746810d76a48dd02ed594d29f5d131ff3488
+result-sha256 725805aacf2a586bae48874ad2dfae1209f16b56207320f2238b8f28b3efe0c8
 @@ 36 0 1 -
 +#include "world/generator/breakin.h"
 @@ 50 1 1 SWSalesScreenInterface::ClickSWButton
@@ -244,7 +244,7 @@ result-sha256 dd89e9da36fdbe8fe99938a174fe746810d76a48dd02ed594d29f5d131ff3488
 +					game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->GiveHUDUpgrade ( HUDUPGRADE_PCFORCE );
 +
 +				}
-@@ 259 0 141 SWSalesScreenInterface::AcceptClick
+@@ 259 0 152 SWSalesScreenInterface::AcceptClick
 +			else if ( sale->swhwTYPE == SOFTWARETYPE_SYSUPGRADE ) {
 +
 +				//
@@ -282,6 +282,17 @@ result-sha256 dd89e9da36fdbe8fe99938a174fe746810d76a48dd02ed594d29f5d131ff3488
 +					}
 +
 +					game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->GiveSYSUpgrade ( SYSUPGRADE_CHAOSLIB );
++
++				}
++				else if ( strcmp ( sale->title, "SYS_AnalyserLink" ) == 0 ) {
++
++					if ( !game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->HasRamFor ( RAMCHECK_SYS, SYSUPGRADE_ANALYSERLINK ) ) {
++						SgPlaySound ( "sounds/failure.wav", true );
++						EclRegisterCaptionChange ( "swsales_details", "You do not have enough RAM for this upgrade." );
++						return;
++					}
++
++					game->GetWorld ()->GetPlayer ()->GetGateway ( GATEWAYSTATUS_SOFTWARE )->GiveSYSUpgrade ( SYSUPGRADE_ANALYSERLINK );
 +
 +				}
 +				else if ( strcmp ( sale->title, "SYS_Z+_FileSystem" ) == 0 ) {

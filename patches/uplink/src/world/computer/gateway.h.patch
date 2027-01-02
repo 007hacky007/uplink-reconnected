@@ -1,11 +1,11 @@
 uplink-patch 1
 file uplink/src/world/computer/gateway.h
 base-sha256 26c1229fd0308adef9c95f5bd1d773e9fc72cda49a8233756e1e8d18bd81bf89
-result-sha256 96cb9da97cfcdaec384d802a0f74d503bbddd0e479b5054e3d9c62ef336c60dd
+result-sha256 687622c34561b50c5ba7f1e15e4dff70e95ead53fbb9919f66b2e400b7e06a5e
 @@ 18 0 2 -
 +#include "world/computer/computer.h"
 +#include "world/computer/computerhardware.h"
-@@ 22 4 16 -
+@@ 22 4 17 -
 +#define HUDUPGRADE_ADMINISTRATION			1
 +#define HUDUPGRADE_TERMINAL					2
 +#define HUDUPGRADE_IRCCLIENT				4
@@ -18,6 +18,7 @@ result-sha256 96cb9da97cfcdaec384d802a0f74d503bbddd0e479b5054e3d9c62ef336c60dd
 +#define SYSUPGRADE_MAPSHOWTRACE				1
 +#define SYSUPGRADE_VDPINVIEW				2
 +#define SYSUPGRADE_CHAOSLIB					4
++#define SYSUPGRADE_ANALYSERLINK				8
 +#define SYSUPGRADE_FILESYSTEM				16
 +#define SYSUPGRADE_PROCESSORPATCH1			32
 +#define SYSUPGRADE_PROCESSORPATCH2			64

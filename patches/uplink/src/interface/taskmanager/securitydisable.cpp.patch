@@ -1,8 +1,8 @@
 uplink-patch 3
 file uplink/src/interface/taskmanager/securitydisable.cpp
 base-sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-result-sha256 e81bcfedc8d808c1452ea07a0376f87d6f5d549f473ce5043d143ae9d05fa311
-@@ 1 0 220 -
+result-sha256 49e6d8b67126c6c0990091717778d9842edce2fe4f81924d5800a3820b217fb5
+@@ 1 0 243 -
 =1 19 uplink/src/interface/taskmanager/firewalldisable.cpp
 +#include "options/options.h"
 +
@@ -15,6 +15,8 @@ result-sha256 e81bcfedc8d808c1452ea07a0376f87d6f5d549f473ce5043d143ae9d05fa311
 +#include "interface/taskmanager/securitydisable.h"
 +
 +#include "mmgr.h"
++
++static int const WIDTH = 155;							// With all its buttons
 +
 +
 +void SecurityDisable::GoClick ( EclButton *button )
@@ -61,6 +63,27 @@ result-sha256 e81bcfedc8d808c1452ea07a0376f87d6f5d549f473ce5043d143ae9d05fa311
 +{
 +
 +	TYPE = newTYPE;
++
++}
++
++void SecurityDisable::StandBelow ( EclButton const *place )
++{
++
++	if ( !place || !IsInterfaceVisible () ) return;
++
++	// All of it stays on the screen
++
++	int const right = app->GetOptions ()->GetOptionValue ( "graphics_screenwidth" ) - WIDTH;
++	int const x = place->x < right ? place->x : right, y = place->y + place->height;
++	static char const *const PARTS [] = { "title", "border", "progress", "close" };
++	static int const ACROSS [] = { 0, 20, 20, 140 }, DOWN [] = { 0, 0, 1, 1 };
++
++	for ( int i = 0; i < 4; ++i ) {
++		char name [128];
++		UplinkSnprintf ( name, sizeof ( name ), "securitydisable_%s %d", PARTS [i], SvbLookupPID ( this ) );
++		EclButtonBringToFront ( name );
++		EclRegisterMovement ( name, x + ACROSS [i], y + DOWN [i], 1000 );
++	}
 +
 +}
 +

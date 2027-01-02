@@ -40,7 +40,7 @@ char const *AdminInterface::sysUpgrades [8] = {
 	"Map Shows Trace",
 	"VDPIN View",
 	"Chaos Library",
-	"Master Key",
+	"Analyser Link",
 	"Z+FS I/O Extension",
 	"",
 	"",

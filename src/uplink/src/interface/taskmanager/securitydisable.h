@@ -46,6 +46,8 @@ public:
 
 	bool IsInterfaceVisible ();
 
+	void StandBelow ( EclButton const *place );	// Where the Connection Analyser opens it
+
 };
 
 

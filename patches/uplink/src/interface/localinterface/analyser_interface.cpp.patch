@@ -1,7 +1,9 @@
 uplink-patch 1
 file uplink/src/interface/localinterface/analyser_interface.cpp
 base-sha256 d3c00dad5248922a3f174800963fae8e4b65ec6c63cb1226355e65c5a5daf2d8
-result-sha256 d9b0aaf09d24aea8470f63616da5235d90581afe72dd825f17915d3174486f38
+result-sha256 bba78d211abc3e28d6182c9a99ad27e1dce37330e97f5f7fa994f164c1c327d5
+@@ 28 0 1 -
++#include "interface/taskmanager/analyserlink.h"
 @@ 34 0 3 -
 +#include "world/generator/sniffers.h"
 +#include <algorithm>
@@ -12,6 +14,11 @@ result-sha256 d9b0aaf09d24aea8470f63616da5235d90581afe72dd825f17915d3174486f38
 +void AnalyserInterface::SystemClick ( EclButton *button )
 @@ 76 1 1 AnalyserInterface::SystemClick
 +	sscanf ( button->name, "%*s %d", &systemindex );
+@@ 83 1 4 AnalyserInterface::SystemClick
++	if ( game->GetInterface ()->GetTaskManager ()->GetTargetProgram () )
++		game->GetInterface ()->GetTaskManager ()->SetProgramTarget ( (UplinkObject *) &(comp->security), button->name, systemindex );
++	else
++		AnalyserLink::Start ( &(comp->security), systemindex, button->name );
 @@ 87 1 1 AnalyserInterface::ConnectionDraw
 +void AnalyserInterface::ConnectionDraw ( EclButton *button, bool highlighted, bool clicked )
 @@ 89 5 0 AnalyserInterface::ConnectionDraw
