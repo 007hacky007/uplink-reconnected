@@ -65,6 +65,7 @@ void WorldCheck ( char const *what, char const *step );
 void TargetCheck ( char const *what, char const *step );
 void SatelliteCheck ( char const *what, char const *step );
 void AddressCheck ( char const *what, char const *step );
+void ComfortCheck ( char const *what, char const *step );
 
 static bool IsPublic ( char const *ip )
 {
@@ -643,6 +644,7 @@ void SelfCheck ( char const *what )
 	else if ( strcmp ( name, "target" ) == 0 )		TargetCheck ( word, step );
 	else if ( strcmp ( name, "satellite" ) == 0 )	SatelliteCheck ( word, step );
 	else if ( strcmp ( name, "address" ) == 0 )		AddressCheck ( word, step );
+	else if ( strcmp ( name, "comfort" ) == 0 )		ComfortCheck ( word, step );
 	else if ( strcmp ( name, "buy" ) == 0 )			BuyCheck ( word, number );
 	else if ( strcmp ( name, "locks" ) == 0 )		CheckLocks ();
 	else if ( strcmp ( name, "give" ) == 0 )		Give ( word, number );
