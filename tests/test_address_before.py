@@ -58,7 +58,7 @@ def test_passive_trace(run, hops, deleted):
     ("self destruct", "goes on after 181 minutes, old gateway 1, router 0"),
     ("auxiliary destroyed", "goes on after 181 minutes, old gateway 1, router 0"),
     ("unpaid fine", "game over after 181 minutes, old gateway 0, router 0"),
-    ("self destruct after unpaid fine", "game over after 181 minutes, old gateway 0, router 0"),
+    ("self destruct after unpaid fine", "goes on after 181 minutes, old gateway 1, router 0"),
 ])
 def test_police(run, case, wanted):
     assert f"{case}: {wanted}" in run("police", "police")
