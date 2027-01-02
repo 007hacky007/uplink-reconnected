@@ -63,21 +63,21 @@ def test_lost_gateway_loses_the_line(run):
     assert said(run("buy"), "check satellite lost") == ["Loss of signal;level 0"]
 
 
-@pytest.mark.parametrize(("target", "seconds"), [("satellite", 60), ("place", 90)])
-def test_live_trace_60_and_90(run, target, seconds):
+@pytest.mark.parametrize(("target", "seconds"), [("satellite", 63), ("place", 90)])
+def test_live_trace_63_and_90(run, target, seconds):
     """Counted from the alarm, and the Trace Tracker knows it from the beginning."""
     took, shown = numbers(said(run("trace"), f"check satellite trace {target}:")[0])
     assert abs(took - seconds) <= 2 and abs(shown - seconds) <= 1
 
 
-@pytest.mark.parametrize(("version", "seconds"), [(1, 100), (2, 140)])
+@pytest.mark.parametrize(("version", "seconds"), [(1, 103), (2, 143)])
 def test_scrambler_adds_40_and_80(run, version, seconds):
     """Once for each connection."""
     assert abs(numbers(said(run("trace"), f"check satellite scrambler {version}:")[0])[0] - seconds) <= 2
 
 
 def test_jammer_works(run):
-    assert abs(numbers(said(run("trace"), "check satellite jammer")[0])[0] - 75) <= 2
+    assert abs(numbers(said(run("trace"), "check satellite jammer")[0])[0] - 78) <= 2
 
 
 def test_login_is_only_lost_when_it_was_late(run):

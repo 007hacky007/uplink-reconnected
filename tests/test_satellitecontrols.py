@@ -35,10 +35,10 @@ def run(tmp_path_factory):
 def test_tabs_by_kind(run):
     """A control that a satellite does not have is not there."""
     assert said(run("use"), "check satellite tabs") == [
-        "relay: Transponder Orbit Power Memory Log",
-        "weather: Camera Orbit Power Memory Log",
-        "communication: Transponder Camera Orbit Power Memory Log",
-        "spy: Camera Orbit Memory Log",
+        "relay: Transponder Orbit Power Key Memory Log",
+        "weather: Camera Orbit Power Key Memory Log",
+        "communication: Transponder Camera Orbit Power Key Memory Log",
+        "spy: Camera Orbit Key Memory Log",
         "lantern: Memory Log",
     ]
 
@@ -48,9 +48,10 @@ def test_command_key_opens_three_controls(run):
     where, size, level, without, locked, with_key, old = said(run("use"), "check satellite key")[0].split(";")
     assert where == "on the internal server" and size == "1 GB" and level in ("level 3", "level 5")
     assert without.startswith("Command key needed. ") and without.endswith(" keeps it on their internal server.")
-    assert locked == without  # still encrypted
+    assert locked == without  # still encrypted, so it was refused
+    assert "Select it under Key." in without
     assert with_key == "camera orbit power"
-    assert old == without
+    assert old == without  # handed over again, but it is not the right one any more
 
 
 def test_picture_comes_line_by_line(run):
